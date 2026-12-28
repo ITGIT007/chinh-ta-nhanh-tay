@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="54260919d745">
+<meta name="build" content="9eb2f9bbca4c">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#4f9fe0">
 <title>Chính Tả Nhanh Tay – Chuyến Đi Hứng Chữ</title>
@@ -71,12 +71,67 @@
 </style>
 </head>
 <body>
-<script>/* ===== Cảm giác app: màn khởi động, chuyển cảnh, báo bản mới, nút nảy, rung nhẹ, linh vật Bông ===== */
+<script>/* ===== Cảm giác app: màn khởi động, chuyển cảnh, báo bản mới, nút nảy, rung nhẹ, icon động từng game, bảng thiết lập, giảm tải cho điện thoại ===== */
 (function () {
   if (window.__apf) return; window.__apf = 1;
   const isHome = location.pathname === '/' || location.pathname === '/index.html' || /\/home\/?(index\.html)?$/.test(location.pathname);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SLUG = location.pathname.split('/').filter(Boolean)[0] || 'home';
+  const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+
+  /* ---- Giảm tải cho điện thoại, để trình duyệt không đóng trang giữa chừng ----
+     1. giới hạn độ phân giải khi vẽ (mắt thường không thấy khác), 2. không vẽ quá 60 hình/giây, mở bảng lâu thì 30,
+     3. trang bị đóng đột ngột: ghi lại, lần sau tự chạy nhẹ hơn và mở lại đúng màn đang chơi. */
+  if (!isHome) {
+    const RUN = 'apf_run_' + SLUG, old = LS.get(RUN, null), small = Math.min(screen.width, screen.height) < 1100 && matchMedia('(pointer: coarse)').matches;
+    LS.set(RUN, null);
+    if (old && old.t && Date.now() - old.t < 3 * 60e3) { const log = LS.get('apf_crash', []); log.unshift({ s: SLUG, t: old.t, secs: Math.round((old.t - old.t0) / 1000), lv: old.lv, cam: old.cam, dpr: old.dpr }); LS.set('apf_crash', log.slice(0, 12)); LS.set('apf_lite_' + SLUG, Date.now()); window.apfBack = old; }
+    const lite = Date.now() - LS.get('apf_lite_' + SLUG, 0) < 14 * 864e5;
+    if (small) { const real = window.devicePixelRatio || 1, cap = Math.min(real, lite ? 1.75 : 2.5); if (cap < real) try { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => cap }); } catch (e) { } }
+    const raf0 = window.requestAnimationFrame.bind(window), Q = new Map(); let id = 0, on = false, last = 0, openAt = 0;
+    const run = t => { const scr = document.getElementById('screen'), open = scr && !scr.classList.contains('hidden'); if (!open) openAt = 0; else if (!openAt) openAt = t;
+      if (t - last < (open && t - openAt > 6000 ? 28 : 10.5)) return raf0(run);
+      last = t; on = false; const L = [...Q.values()]; Q.clear(); for (const f of L) try { f(t); } catch (e) { setTimeout(() => { throw e; }); } };
+    window.requestAnimationFrame = f => { Q.set(++id, f); if (!on) { on = true; raf0(run); } return id; };
+    window.cancelAnimationFrame = i => { Q.delete(i); };
+    const t0 = Date.now(); let left = false;
+    const beat = () => { if (left || document.hidden) return; let a = null, lv = null, cam = 0; try { a = app; } catch (e) { } try { lv = LV; } catch (e) { } try { cam = camReady ? 1 : 0; } catch (e) { }
+      LS.set(RUN, a === 'play' ? { t: Date.now(), t0, lv, cam, dpr: Math.round(window.devicePixelRatio * 100) / 100 } : null); };
+    setInterval(beat, 3000); addEventListener('pagehide', () => { left = true; LS.set(RUN, null); }); addEventListener('pageshow', () => { left = false; });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) LS.set(RUN, null); });
+  }
+
   const css = `
+  .mrow { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 10px; }
+  .mrow .btn { margin: 0 !important; padding: 8px 4px !important; min-height: 44px; width: auto; font-size: 15px !important; display: flex; align-items: center; justify-content: center; gap: 5px; text-align: center; line-height: 1.2; white-space: normal; text-decoration: none; }
+  .mrow i { font-style: normal; } @media (max-height: 460px) and (orientation: landscape) {
+    #card:has(.mrow [data-act=set]) { padding-top: 8px !important; padding-bottom: 10px !important; width: min(720px, 96vw) !important; max-width: 96vw !important; max-height: 97vh !important; }
+    #card:has(.mrow [data-act=set]) h1 { font-size: 25px !important; margin: 0 0 4px !important; line-height: 1.15 !important; }
+    #card:has(.mrow [data-act=set]) h1 + .sub { display: none; }
+    #card:has(.mrow [data-act=set]) .lv { max-height: 118px !important; margin: 5px 0 !important; }
+    #card:has(.mrow [data-act=set]) .row { margin: 5px 0 0 !important; } #card:has(.mrow [data-act=set]) .row .btn { margin: 0 4px !important; padding: 7px 14px !important; }
+    .mrow { margin-top: 6px; } .mrow .btn { min-height: 38px; padding: 4px !important; font-size: 14px !important; } .mrow.m3 .btn { flex-direction: row; }
+  }
+  .mrow ~ details:not([open]), .howd.hid:not([open]) { display: none !important; }
+  .howd.hid > summary, .mrow ~ details > summary, .mrow ~ ul.how:not(.open) { display: none !important; }
+  @media (max-width: 460px) { .mrow { gap: 8px 6px; } .mrow .btn { padding: 6px 2px !important; font-size: 14.5px !important; } .mrow.m3 .btn { flex-direction: column; gap: 1px; } .mrow.m4 { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } }
+  html.nohint #btnHint, html.nohint .hintui { display: none !important; }
+  #apfSet { position: fixed; inset: 0; z-index: 99970; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(10,14,24,.55); font-family: "Baloo 2", "Segoe UI", sans-serif; }
+  #apfSet .bx { width: min(380px, 100%); max-height: 90vh; overflow: auto; background: #fffaf0; color: #2a1c10; border: 3px solid #26213a; border-radius: 22px; box-shadow: 0 7px 0 #26213a; padding: 14px 16px 16px; animation: apfPop .3s cubic-bezier(.3,1.5,.5,1) both; }
+  #apfSet h3 { margin: 0 0 8px; font-size: 23px; font-weight: 800; text-align: center; }
+  #apfSet label { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 7px 10px; border-radius: 14px; background: #f3e6cd; margin-top: 8px; cursor: pointer; font-size: 17px; font-weight: 700; line-height: 1.2; text-align: left; }
+  #apfSet label > i { font-style: normal; font-size: 22px; } #apfSet label > span { flex: 1; } #apfSet small { display: block; font-size: 13.5px; font-weight: 600; color: #6b5337; }
+  #apfSet input { appearance: none; -webkit-appearance: none; flex: none; width: 52px; height: 30px; margin: 0; border-radius: 99px; background: #b9a88f; position: relative; cursor: pointer; transition: background .15s; }
+  #apfSet input::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform .15s; } #apfSet input:checked { background: #2f9e5b; } #apfSet input:checked::after { transform: translateX(22px); }
+  #apfSet input:focus-visible, #apfSet button:focus-visible { outline: 3px solid #1577d2; outline-offset: 2px; }
+  #apfSet button { width: 100%; min-height: 46px; margin-top: 12px; border: 2.5px solid #26213a; border-radius: 14px; background: #ffd54f; color: #2a1700; font: 800 17px "Baloo 2", "Segoe UI", sans-serif; cursor: pointer; }
+  .apfI g { transform-box: fill-box; transform-origin: 50% 50%; }
+  .apfI .hop { animation: aiHop .8s ease-in-out infinite; } .apfI .spin { animation: aiSpin 3.2s linear infinite; } .apfI .swing { animation: aiSwing 1.1s ease-in-out infinite alternate; transform-origin: 50% 0; }
+  .apfI .tilt { animation: aiSwing .7s ease-in-out infinite alternate; transform-origin: 50% 100%; } .apfI .pulse { animation: aiPulse .9s ease-in-out infinite; } .apfI .drive { animation: aiDrive 2.4s ease-in-out infinite; }
+  .apfI .fall { animation: aiFall 1.4s ease-in infinite; } .apfI .rise { animation: aiRise 1.6s ease-out infinite; } .apfI .chop { animation: aiChop .7s ease-in-out infinite; } .apfI .blink { animation: aiBlink 1.2s ease-in-out infinite; } .apfI .shake { animation: aiShake .35s linear infinite; }
+  @keyframes aiHop { 50% { transform: translateY(-12px); } } @keyframes aiSpin { to { transform: rotate(360deg); } } @keyframes aiSwing { from { transform: rotate(-13deg); } to { transform: rotate(13deg); } } @keyframes aiPulse { 50% { transform: scale(1.14); } }
+  @keyframes aiDrive { 0%, 100% { transform: translateX(-20px); } 50% { transform: translateX(20px); } } @keyframes aiFall { 0% { transform: translateY(-30px); opacity: 0; } 25%, 80% { opacity: 1; } 100% { transform: translateY(16px); opacity: 0; } }
+  @keyframes aiRise { 0% { transform: translateY(14px) scale(.7); opacity: 0; } 35%, 70% { opacity: 1; } 100% { transform: translateY(-24px) scale(1.1); opacity: 0; } } @keyframes aiChop { 50% { transform: translate(-7px, 8px) rotate(-24deg); } } @keyframes aiBlink { 50% { opacity: .15; } } @keyframes aiShake { 25% { transform: translateX(-2px) rotate(-3deg); } 75% { transform: translateX(2px) rotate(3deg); } }
   @view-transition { navigation: auto; }
   ::view-transition-old(root) { animation: apfOut .2s ease both; } ::view-transition-new(root) { animation: apfIn .3s ease both; }
   @keyframes apfOut { to { opacity: 0; transform: scale(.985); } } @keyframes apfIn { from { opacity: 0; transform: scale(1.015); } }
@@ -108,27 +163,69 @@
   @media (prefers-reduced-motion: reduce) { *, ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; transition: none !important; } }`;
   const st = document.createElement('style'); st.textContent = css; (document.head || document.documentElement).appendChild(st);
 
-  /* ---- Linh vật Bông: chú gà con tròn màu vàng ---- */
-  const BONG = (eyes) => `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <ellipse cx="60" cy="112" rx="30" ry="6" fill="rgba(0,0,0,.18)"/>
-    <path d="M44 104 l-6 8 h12z M76 104 l-6 8 h12z" fill="#ff8f00" stroke="#26213a" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M58 18 q-6 -12 4 -14 q-2 8 6 6 q-4 6 -10 8z" fill="#ffca28" stroke="#26213a" stroke-width="3" stroke-linejoin="round"/>
-    <circle cx="60" cy="64" r="44" fill="#ffd54f" stroke="#26213a" stroke-width="4"/>
-    <path d="M20 66 q-12 -4 -10 12 q8 2 14 -4z M100 66 q12 -4 10 12 q-8 2 -14 -4z" fill="#ffca28" stroke="#26213a" stroke-width="3" stroke-linejoin="round"/>
-    <ellipse cx="60" cy="84" rx="24" ry="16" fill="#fff3c4"/>
-    ${eyes === 'happy' ? '<path d="M36 56 q8 -10 16 0 M68 56 q8 -10 16 0" fill="none" stroke="#26213a" stroke-width="5" stroke-linecap="round"/>'
-      : '<circle cx="44" cy="56" r="7" fill="#26213a"/><circle cx="76" cy="56" r="7" fill="#26213a"/><circle cx="46" cy="53" r="2.4" fill="#fff"/><circle cx="78" cy="53" r="2.4" fill="#fff"/>'}
-    <circle cx="32" cy="70" r="6" fill="#ff8a80" opacity=".7"/><circle cx="88" cy="70" r="6" fill="#ff8a80" opacity=".7"/>
-    <path d="M52 66 l8 10 l8 -10z" fill="#ff8f00" stroke="#26213a" stroke-width="3" stroke-linejoin="round"/></svg>`;
+  /* ---- Icon động riêng của từng game: [màu nền, hình chính, cách động, x, y, cỡ, hình phụ, cách động, x, y, cỡ] ---- */
+  const ICON = {
+    'home': ['#ffd98a', '🎮', 'tilt', 60, 66, 58, '✨', 'blink', 92, 30, 26],
+    'am-nhac-ban-tay': ['#f3c6ff', '🎹', 'pulse', 58, 72, 54, '🎵', 'rise', 88, 36, 28],
+    'ban-do-kho-bau': ['#ffe0a3', '🗺️', '', 60, 68, 60, '🧭', 'swing', 86, 40, 32],
+    'ban-xe-tang': ['#c9d6a4', '🪖', 'hop', 56, 70, 56, '💥', 'pulse', 91, 38, 30],
+    'bang-chuyen-phan-loai': ['#bfe3ff', '📦', 'drive', 60, 50, 42, '♻️', 'spin', 60, 88, 34],
+    'bep-cua-ba': ['#ffd0b0', '🍲', '', 60, 74, 56, '🥄', 'chop', 82, 38, 32],
+    'bi-lan-me-cung': ['#f0cf9c', '🔵', 'drive', 60, 48, 32, '🪵', '', 60, 84, 44],
+    'can-thang-bang': ['#d6e6b8', '⚖️', 'tilt', 60, 64, 62, '🎃', 'hop', 90, 32, 24],
+    'cat-hoa-giay': ['#ffc4c4', '🌺', 'spin', 52, 68, 50, '✂️', 'chop', 87, 42, 36],
+    'cau-ca': ['#a9def5', '🎣', 'tilt', 50, 54, 50, '🐟', 'hop', 82, 86, 34],
+    'cau-thang-domino': ['#ffe6a8', '🔔', 'swing', 66, 48, 48, '🁫', 'tilt', 36, 80, 40],
+    'chem-hoa-qua': ['#c9f0b4', '🍉', 'shake', 54, 70, 54, '⚔️', 'chop', 88, 40, 34],
+    'chia-banh': ['#ffd3e2', '🍰', 'hop', 60, 68, 56, '🍴', 'chop', 92, 40, 28],
+    'chinh-ta-nhanh-tay': ['#fff0b8', '📖', '', 56, 76, 54, '✏️', 'chop', 84, 42, 36],
+    'cho-que': ['#ffdca8', '🧺', '', 56, 72, 54, '🪙', 'fall', 60, 38, 28],
+    'co-may-bi-an': ['#d5d9f2', '⚙️', 'spin', 50, 70, 52, '❓', 'pulse', 88, 38, 30],
+    'dao-vang-2': ['#ffe08a', '💎', 'pulse', 46, 80, 38, '⛏️', 'chop', 74, 48, 48],
+    'den-long-guong': ['#ffc9a8', '🏮', 'swing', 54, 64, 58, '✨', 'blink', 92, 40, 28],
+    'dong-ho-ga': ['#cfe4f5', '🚂', 'drive', 60, 84, 42, '⏰', 'shake', 60, 42, 40],
+    'dong-nuoc-gieng-lang': ['#b8e6f2', '🪣', '', 60, 80, 48, '💧', 'fall', 60, 42, 28],
+    'dua-xe': ['#d9dde6', '🏎️', 'drive', 60, 72, 50, '🏁', 'tilt', 88, 36, 28],
+    'gian-hang-may-rui': ['#ffcbe6', '🎡', 'spin', 54, 66, 56, '🎲', 'hop', 92, 88, 26],
+    'hoa-si-bong': ['#e3d2f5', '🖼️', '', 54, 68, 54, '🖌️', 'chop', 86, 44, 34],
+    'hung-trung': ['#ffe9a8', '🧺', '', 60, 84, 48, '🥚', 'fall', 60, 44, 28],
+    'kien-truc-su': ['#ffdcae', '🏠', '', 52, 78, 46, '🏗️', 'swing', 76, 46, 44],
+    'mach-nuoc': ['#b5e3d2', '🌱', 'tilt', 60, 84, 44, '💧', 'fall', 60, 44, 28],
+    'mam-ngu-qua': ['#ffe0a6', '🍊', 'hop', 42, 76, 38, '🍌', 'tilt', 78, 64, 44],
+    'mat-thu-tham-hiem': ['#f2dcae', '🔐', 'shake', 54, 72, 52, '🔍', 'drive', 72, 40, 32],
+    'may-tinh-cua-be': ['#c4dcff', '💻', '', 54, 68, 58, '🔧', 'chop', 90, 44, 32],
+    'ngay-dem-bon-mua': ['#c3d6ff', '🌍', 'spin', 54, 70, 52, '🌞', 'pulse', 92, 36, 30],
+    'ngo-ket-xe': ['#ffcfc4', '🚒', 'drive', 60, 80, 48, '🚦', 'blink', 60, 38, 32],
+    'nha-cua-tu': ['#d9f0c0', '🏡', '', 60, 76, 52, '💬', 'hop', 88, 38, 32],
+    'nha-kho': ['#e6d3b3', '🏭', '', 48, 70, 50, '📦', 'hop', 88, 80, 34],
+    'nha-khoa-hoc-nhi': ['#c6efe2', '🔬', '', 50, 66, 54, '🧪', 'tilt', 90, 72, 34],
+    'pho-den-ghi-nho': ['#ffd2a1', '🏮', 'blink', 38, 58, 42, '🏮', 'swing', 80, 66, 48],
+    'que-diem': ['#ffe3b0', '🔥', 'pulse', 78, 44, 34, '🧮', '', 50, 80, 42],
+    'robot-lap-trinh': ['#cfe0ea', '🤖', 'hop', 54, 72, 54, '⚡', 'blink', 94, 38, 28],
+    'rubik-cua-be': ['#ffe0b0', '🧩', 'spin', 60, 62, 54, '✨', 'blink', 92, 34, 26],
+    'tham-tu-vuon-thu': ['#d8ecb4', '🦁', '', 50, 74, 50, '🔎', 'drive', 74, 44, 38],
+    'thanh-pho-nho': ['#bfe6ff', '🏙️', '', 60, 66, 60, '🚕', 'drive', 60, 96, 24],
+    'theu-mot-net': ['#ffd0d8', '🧵', 'tilt', 48, 72, 46, '🪡', 'chop', 84, 46, 38],
+    'tho-moc-nhi': ['#f0d0a0', '🪵', '', 56, 82, 46, '🪚', 'drive', 60, 50, 42],
+    'tranh-bo-ruong': ['#d4ecaa', '🌾', 'tilt', 48, 68, 54, '🐲', 'hop', 86, 76, 38],
+    'tuan-tra-an-toan': ['#ffe39c', '🦺', '', 52, 72, 52, '🔦', 'swing', 90, 50, 34],
+    'vuon-rau': ['#cfeeb0', '🥕', 'hop', 44, 72, 44, '🥬', 'tilt', 82, 74, 42],
+    'xay-cau': ['#bfe0f5', '🌉', '', 60, 76, 56, '🚚', 'drive', 60, 40, 30],
+    'xep-hang-len-tau': ['#b9def2', '🚢', 'tilt', 60, 80, 52, '📦', 'fall', 60, 40, 28],
+    'xuong-lap-rap': ['#d8dfe6', '⚙️', 'spin', 48, 72, 46, '🔧', 'chop', 82, 48, 40]
+  };
+  /* tên hàm giữ như cũ để các game khỏi phải sửa; Rubik tự thay bằng khối Rubik có mặt cười */
+  const BONG = () => { const k = ICON[SLUG] || ICON.home, e = (h, m, x, y, z) => `<g class="${m}"><text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" dominant-baseline="central">${h}</text></g>`;
+    return `<svg class="apfI" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="overflow:visible"><circle cx="60" cy="62" r="54" fill="${k[0]}" stroke="#26213a" stroke-width="4"/><ellipse cx="44" cy="30" rx="20" ry="8" fill="#fff" opacity=".45" transform="rotate(-24 44 30)"/>${e(...k.slice(1, 6))}${e(...k.slice(6, 11))}</svg>`; };
   window.apfBong = BONG;
 
   /* ---- Màn khởi động ---- */
   let next = null; try { next = JSON.parse(sessionStorage.getItem('apfNext') || 'null'); sessionStorage.removeItem('apfNext'); } catch (e) { }
   const firstHome = isHome && !sessionStorage.getItem('apfSeen');
   if (!reduce && (firstHome || !isHome)) {
-    const title = (next && next.t) || (isHome ? 'Góc Game Cử Chỉ' : document.title.split(/\s[–-]\s/)[0]);
+    const title = (next && next.t) || (isHome ? 'Góc Game' : document.title.split(/\s[–-]\s/)[0]);
     const sp = document.createElement('div'); sp.id = 'apfSplash';
-    sp.innerHTML = `<div class="m">${BONG()}</div>${next && next.e ? `<div class="e">${next.e}</div>` : ''}<div class="t">${title.replace(/</g, '&lt;')}</div><div class="bar"><i></i></div>`;
+    sp.innerHTML = `<div class="m">${BONG()}</div><div class="t">${title.replace(/</g, '&lt;')}</div><div class="bar"><i></i></div>`;
     const put = () => document.body ? document.body.appendChild(sp) : document.documentElement.appendChild(sp); put();
     const t0 = performance.now(); let gone = false;
     const hide = () => { if (gone) return; gone = true; const wait = Math.max(0, (firstHome ? 900 : 450) - (performance.now() - t0)); setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 400); }, wait); };
@@ -195,12 +292,27 @@
   /* ---- Rung nhẹ (điện thoại Android) ---- */
   window.apfVibe = p => { try { if (localStorage.getItem('apf_vibe') !== '0' && navigator.vibrate) navigator.vibrate(p); } catch (e) { } };
 
-  /* ---- Linh vật ăn mừng ---- */
+  /* ---- Icon của game nhảy ra ăn mừng ---- */
   let mT = null;
   window.apfCheer = (say) => { if (reduce) return; let m = document.getElementById('apfMascot');
     if (!m) { m = document.createElement('div'); m.id = 'apfMascot'; document.body.appendChild(m); }
-    m.innerHTML = BONG('happy') + `<span class="say">${say || 'Giỏi quá!'}</span>`; m.classList.remove('show'); void m.offsetWidth; m.classList.add('show');
+    m.innerHTML = BONG('happy') + `<span class="say">${say || 'Chính xác!'}</span>`; m.classList.remove('show'); void m.offsetWidth; m.classList.add('show');
     clearTimeout(mT); mT = setTimeout(() => m.classList.remove('show'), 3200); };
+
+  /* ---- Thiết lập dùng chung ---- */
+  window.apfHintOn = () => { try { return localStorage.getItem('apf_hint') !== '0'; } catch (e) { return true; } };
+  window.apfSetHint = v => { try { localStorage.setItem('apf_hint', v ? '1' : '0'); } catch (e) { } document.documentElement.classList.toggle('nohint', !v); };
+  document.documentElement.classList.toggle('nohint', !apfHintOn());
+  /* rows: [icon, tên, đang bật?, đổi(v), ghi chú] ; hint: game có gợi ý thì thêm công tắc Gợi ý */
+  window.apfSettings = (rows, hint) => { const o = document.getElementById('apfSet'); if (o) o.remove(); rows = rows.slice();
+    if (hint) rows.push(['💡', 'Gợi ý', apfHintOn(), v => { apfSetHint(v); if (typeof hint === 'function') hint(v); }, 'Tắt: ẩn nút gợi ý, game không tự nhắc. Áp dụng cho mọi game.']);
+    const d = document.createElement('div'); d.id = 'apfSet'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Thiết lập');
+    d.innerHTML = `<div class="bx"><h3>⚙️ Thiết lập</h3>${rows.map((r, i) => `<label><i>${r[0]}</i><span>${r[1]}${r[4] ? `<small>${r[4]}</small>` : ''}</span><input type="checkbox" role="switch" data-i="${i}" ${r[2] ? 'checked' : ''}></label>`).join('')}<button>Xong</button></div>`;
+    d.querySelectorAll('input').forEach(c => c.onchange = () => rows[+c.dataset.i][3](c.checked)); const close = () => { d.remove(); removeEventListener('keydown', esc, true); }, esc = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    d.querySelector('button').onclick = close; d.onclick = e => { if (e.target === d) close(); }; addEventListener('keydown', esc, true); document.body.appendChild(d); d.querySelector('button').focus({ preventScroll: true }); };
+  /* hàng nút cuối menu: 3 hoặc 4 ô đều nhau */
+  window.apfRow = (home, cls) => { const b = (a, i, t) => `<button class="btn ghost ${cls || ''}" data-act="${a}"><i>${i}</i>${t}</button>`; return `<div class="mrow ${home ? 'm4' : 'm3'}">${home ? `<a class="btn ghost ${cls || ''}" href="${home}"><i>🏠</i>Trang chủ</a>` : ''}${b('board', '🏆', 'Xếp hạng')}${b('set', '⚙️', 'Thiết lập')}${b('how', '❓', 'Cách chơi')}</div>`; };
+  window.apfHow = card => { const d = card.querySelector('details') || card.querySelector('ul.how'); if (!d) return; if (d.tagName === 'UL') d.open = d.classList.contains('open'); d.open = !d.open; if (d.tagName === 'UL') d.classList.toggle('open', d.open); if (d.open) d.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); };
 })();
 </script>
 <canvas id="game"></canvas>
@@ -273,7 +385,7 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const rint = (a, b) => Math.floor(rand(a, b + 1));
 const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function roundRect(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function roundRect(c, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function escH(s) { return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
 function shadeHex(h, k) { const n = parseInt(h.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255; if (k > 0) { r += (255 - r) * k; g += (255 - g) * k; b += (255 - b) * k; } else { r *= 1 + k; g *= 1 + k; b *= 1 + k; } return `rgb(${r | 0},${g | 0},${b | 0})`; }
 function mkCanvas(w, h) { const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.ceil(w)); cv.height = Math.max(1, Math.ceil(h)); return cv; }
@@ -393,11 +505,15 @@ async function initCamera() {
   const vision = await mod.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
   const o = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d }, runningMode: 'VIDEO', numHands: GAME.hands || 1 });
   try { landmarker = await mod.HandLandmarker.createFromOptions(vision, o('GPU')); } catch (e) { landmarker = await mod.HandLandmarker.createFromOptions(vision, o('CPU')); }
-  camReady = true; $('cam').classList.remove('hidden'); requestAnimationFrame(camLoop);
+  camReady = true; $('cam').classList.remove('hidden'); if (!camRun) { camRun = true; requestAnimationFrame(camLoop); }
 }
+let camRun = false, camIdle = 0;
+/* đổi sang chuột / chạm: tắt hẳn camera và bộ nhận diện tay để trả lại bộ nhớ, pin */
+function stopCamera() { if (!camReady) return; camReady = false; hand.seen = false; hand.hands = []; try { video.srcObject.getTracks().forEach(t => t.stop()); video.srcObject = null; } catch (e) { } try { landmarker.close(); } catch (e) { } landmarker = null; }
 const mapX = x => clamp((1 - x - 0.12) / 0.76, 0, 1) * W, mapY = y => clamp((y - 0.1) / 0.72, 0, 1) * H;
 function camLoop() {
-  requestAnimationFrame(camLoop);
+  if (!camReady) { camRun = false; return; } requestAnimationFrame(camLoop);
+  if (app !== 'play') { const n = performance.now(); if (n - camIdle < 500) return; camIdle = n; } // đang mở bảng: chỉ nhận diện 2 lần/giây
   if (window.__camSkip && __camSkip()) return;
   if (!camReady || video.readyState < 2 || video.currentTime === lastVT) return; lastVT = video.currentTime;
   let res; try { res = landmarker.detectForVideo(video, performance.now()); } catch (e) { return; }
@@ -439,7 +555,7 @@ function armAuto() { const nx = card.querySelector('[data-act=next]'); if (!nx |
   const tick = () => { sp.textContent = `(tự qua sau ${n}s)`; if (n-- <= 0) { stopAuto(); if (!screenEl.classList.contains('hidden') && card.contains(nx)) nx.click(); } }; tick(); autoT = setInterval(tick, 1000);
   const cancel = e => { if (nx.contains(e.target)) return; stopAuto(); }; card.addEventListener('pointerdown', cancel, { once: true }); card.addEventListener('input', cancel, { once: true }); card.addEventListener('keydown', cancel, { once: true }); }
 function tidyCard() {
-  card.querySelectorAll('ul.how').forEach(u => { if (u.closest('details')) return; const d = document.createElement('details'); d.className = 'howd'; d.open = innerWidth >= 720 && innerHeight >= 820; d.innerHTML = '<summary>❓ Cách chơi</summary>'; u.replaceWith(d); d.appendChild(u); });
+  card.querySelectorAll('ul.how').forEach(u => { if (u.closest('details')) return; const d = document.createElement('details'); const hb = card.querySelector('[data-act=how]'); d.className = 'howd' + (hb ? ' hid' : ''); d.open = !hb && innerWidth >= 720 && innerHeight >= 820; d.innerHTML = '<summary>❓ Cách chơi</summary>'; u.replaceWith(d); d.appendChild(u); });
   const lv = card.querySelector('.lv'), cur = lv && lv.querySelector('.cur'); if (cur) requestAnimationFrame(() => { lv.style.scrollBehavior = 'auto'; lv.scrollTop = Math.max(0, cur.offsetTop - lv.offsetTop - lv.clientHeight / 2 + cur.offsetHeight / 2); lv.style.scrollBehavior = ''; });
 }
 function showCard(html) { stopAuto(); if (window.FX) FX.handStop(); card.innerHTML = html; screenEl.classList.remove('hidden'); card.scrollTop = 0; card.querySelectorAll('[data-act]').forEach(el => el.onclick = () => doAction(el.dataset.act, el)); const cb = $('optMusic'); if (cb) cb.onchange = () => setMusic(cb.checked); tidyCard(); if (GAME.chOf) setTimeout(kitLastCh, 0); setTimeout(armAuto, 0); }
@@ -460,18 +576,18 @@ function kitStarsSync() { try { if (!KPROG) return; const p = JSON.parse(localSt
   const slug = location.pathname.split('/').filter(Boolean)[0] || 'game', old = JSON.parse(localStorage.getItem('kstars_' + slug) || '{}');
   let nx = 0; while (st[nx] > 0) nx++; localStorage.setItem('kstars_' + slug, JSON.stringify({ got, max: KLV || old.max || 0, nx })); } catch (e) { } }
 let missN = 0, idleT = 0;
-function kitMiss() { if (window.apfVibe) apfVibe([35, 45, 35]); missN++; idleT = Math.max(idleT, 20); $('btnHint').classList.add('pulse'); if (missN >= 2) { missN = 0; setTimeout(kitNudge, 700); } }
+function kitMiss() { if (window.apfVibe) apfVibe([35, 45, 35]); missN++; idleT = Math.max(idleT, 20); if (!apfHintOn()) return; $('btnHint').classList.add('pulse'); if (missN >= 2) { missN = 0; setTimeout(kitNudge, 700); } }
 // gợi ý tự bật chỉ chỉ hướng, không làm hộ; bấm 💡 mới hiện cách làm (và màn đó tối đa 2 sao)
 let kitHinted = false, nudgeAt = 0;
-function kitNudge() { if (app !== 'play' || performance.now() - nudgeAt < 6000) return; nudgeAt = performance.now(); let n = null; try { n = GAME.nudge ? GAME.nudge() : null; } catch (e) { }
+function kitNudge() { if (!apfHintOn() || app !== 'play' || performance.now() - nudgeAt < 6000) return; nudgeAt = performance.now(); let n = null; try { n = GAME.nudge ? GAME.nudge() : null; } catch (e) { }
   toast('🤔 ' + (typeof n === 'string' && n ? n : 'Dừng lại một chút, quan sát thật kỹ rồi thử lại nhé!') + ' <small style="opacity:.75">(Cần thì bấm 💡)</small>', 5000); }
-function kitCap(s) { const r = kitHinted ? Math.min(s, 2) : s; if (window.apfCheer) setTimeout(() => { apfVibe([20, 40, 20, 40, 70]); apfCheer(r >= 3 ? 'Tuyệt vời! ⭐⭐⭐' : r === 2 ? 'Giỏi quá! ⭐⭐' : 'Cố lên nhé! ⭐'); }, 350); if (kitHinted && s > 2) setTimeout(() => toast('💡 Màn này đã dùng gợi ý nên được tối đa 2 sao. Chơi lại tự làm để lấy 3 sao nhé!', 4500), 900); kitHinted = false; return r; }
+function kitCap(s) { const r = kitHinted ? Math.min(s, 2) : s; if (window.apfCheer) setTimeout(() => { apfVibe([20, 40, 20, 40, 70]); apfCheer(r >= 3 ? 'Tuyệt vời! ⭐⭐⭐' : r === 2 ? 'Rất tốt! ⭐⭐' : 'Cố lên nhé! ⭐'); }, 350); if (kitHinted && s > 2) setTimeout(() => toast('💡 Màn này đã dùng gợi ý nên được tối đa 2 sao. Chơi lại tự làm để lấy 3 sao nhé!', 4500), 900); kitHinted = false; return r; }
 /* GAME.chOf(i) = chủ đề của màn i. Màn đầu của mỗi chủ đề luôn mở; trong một chủ đề thì mở dần. */
 function kitUnlocked(st, i) { if (i === 0 || st[i - 1] > 0 || st[i] > 0 || (i <= 4 && st[0] >= 3)) return true; if (!GAME.chOf) return false; const c = GAME.chOf(i); let j = i - 1; while (j >= 0 && GAME.chOf(j) !== c) j--; return j < 0 || st[j] > 0; }
 function kitPickCh() { const L = [...card.querySelectorAll('.lv [data-act=lv]:not(.hide):not(.lock)')], d = L.find(e => !(prog.stars[+e.dataset.i] > 0)) || L[0]; if (d && GAME.action) GAME.action('lv', d); }
 function kitLastCh() { if (!GAME.chOf || app === 'play' || screenEl.classList.contains('hidden') || !card.querySelector('.lv [data-act=lv]')) return; const k = loadLS(GAME.id + '_ch', { i: -1 }).i, b = card.querySelector(`.chs [data-act=chap][data-i="${k}"]`); if (!b) return; if (!b.classList.contains('on') || +GAME.chOf(GAME.sel || 0) !== k) GAME.action('chap', b); kitPickCh(); }
 function kitGood() { if (window.apfVibe) apfVibe(14); missN = 0; idleT = 0; $('btnHint').classList.remove('pulse'); }
-function showHint(auto) { if (app !== 'play') return; if (!auto) kitHinted = true; kitSfx.click(); $('btnHint').classList.remove('pulse'); idleT = 0;
+function showHint(auto) { if (app !== 'play' || !apfHintOn()) return; if (!auto) kitHinted = true; kitSfx.click(); $('btnHint').classList.remove('pulse'); idleT = 0;
   let h = GAME.hint ? GAME.hint() : GAME.tutorial ? GAME.tutorial() : null; if (h === false) return; if (typeof h === 'string') return toast('💡 ' + h, 5000);
   if (h && h.length && window.FX) { FX.hand(h, { loops: 2, icon: ctlMode === 'camera' ? '☝️' : '👆' }); if (auto) toast('💡 Gợi ý nhỏ đây!', 2200); }
   else toast('💡 Thử quan sát kỹ lại từng chi tiết nhé!', 3000); }
@@ -486,17 +602,21 @@ function submitScore(s, extra) {
   setTimeout(() => { const pn = $('pname'); if (pn) pn.oninput = () => { const v = pn.value.trim().slice(0, 16); entry.n = v || GAME.player || 'Người chơi'; prof.name = v; saveLS(GAME.id + '_board', board); saveLS(GAME.id + '_prof', prof); const td = card.querySelector('tr.me td:nth-child(2)'); if (td) td.textContent = entry.n; }; }, 0);
   return { html: `<p class="rank">🏆 Bạn đứng <b>hạng ${rank + 1}</b>! Tên: <input id="pname" maxlength="16" value="${escH(entry.n)}"></p>${boardTable(board.list.slice(0, 5), entry)}`, rank };
 }
-function menuButtons() { return `<div class="row play"><button class="btn" data-act="cam">📷 Bằng bàn tay</button><button class="btn alt" data-act="mouse">🖱 Chuột / chạm</button></div>
-  <div class="row sec"><button class="btn ghost" data-act="board">🏆 Xếp hạng</button>${HOME ? `<a class="btn ghost" href="${HOME}">🏠 Trang chủ</a>` : ''}<label class="opt"><input type="checkbox" id="optMusic" ${opts.music ? 'checked' : ''}> 🎵 Nhạc</label></div>`; }
+function menuButtons(extra) { return `<div class="row play"><button class="btn" data-act="cam">📷 Bằng bàn tay</button><button class="btn alt" data-act="mouse">🖱 Chuột / chạm</button></div>
+  ${extra ? `<div class="mrow m${(extra.match(/<button/g) || []).length}">${extra}</div>` : ''}${apfRow(HOME)}`; }
+function setMute(v) { if (muted !== v) $('btnMute').click(); }
+function showSettings() { apfSettings([['🎵', 'Nhạc nền', opts.music, v => { audio(); setMusic(v); }], ['🔊', 'Âm thanh', !muted, v => setMute(!v)]], v => { if (!v) { $('btnHint').classList.remove('pulse'); if (window.FX) FX.handStop(); } }); }
 function showMenu() { if (window.FX) { FX.ambStop(); FX.handStop(); } app = 'menu'; $('hud').classList.add('hidden'); GAME.menu ? GAME.menu() : showCard(`<h1>${GAME.title}</h1>${menuButtons()}`); kitStarsSync(); }
 function showBoard() { showCard(`<h2>🏆 Bảng xếp hạng</h2><p class="sub">${GAME.boardTitle || ''}</p>${boardTable(board.list.slice(0, 10))}<button class="btn" data-act="menu">‹ Quay lại</button>`); }
 let pendingStart = null;
 function doAction(act, el) {
-  audio(); kitSfx.click(); if (act !== 'resume' && act !== 'board') kitHinted = false;
+  audio(); kitSfx.click(); if (act !== 'resume' && act !== 'board' && act !== 'set' && act !== 'how') kitHinted = false;
   if (act === 'board') return showBoard();
   if (act === 'menu') return showMenu();
+  if (act === 'set') return showSettings();
+  if (act === 'how' && card.querySelector('details.howd')) return apfHow(card);
   if (act === 'resume') { app = 'play'; hideCard(); return; }
-  if (act === 'mouse') { ctlMode = 'mouse'; $('cam').classList.add('hidden'); return beginPlay(); }
+  if (act === 'mouse') { ctlMode = 'mouse'; stopCamera(); $('cam').classList.add('hidden'); return beginPlay(); }
   if (act === 'cam') {
     ctlMode = 'camera'; if (camReady) { $('cam').classList.remove('hidden'); return beginPlay(); }
     initCamera().then(() => { beginPlay(); toast(GAME.camHint || '☝️ Ngón trỏ di con trỏ · 🤏 chụm ngón cái và ngón trỏ (hoặc nắm tay) để bấm/cầm', 5000); }).catch(err => {
@@ -509,11 +629,10 @@ function doAction(act, el) {
   if (act === 'chap' && GAME.chOf && card.querySelector('.lv [data-act=lv]')) { saveLS(GAME.id + '_ch', { i: +el.dataset.i }); kitPickCh(); }
 }
 function beginPlay() { hideCard(); audio(); startMusic(); $('hud').classList.remove('hidden'); app = 'play'; GAME.start(); if (window.FX && GAME.amb) FX.amb(GAME.amb); if (window.FX && GAME.tutorial) FX.handOnce(GAME.id, GAME.tutorial, { icon: ctlMode === 'camera' ? '☝️' : '👆' }); }
-function pauseMenu() { if (app !== 'play') return; app = 'pause'; showCard(`<h2>⏸ Tạm dừng</h2><div class="row"><button class="btn" data-act="resume">▶ Tiếp tục</button>${GAME.pauseExtra ? GAME.pauseExtra() : ''}<button class="btn ghost" data-act="menu">☰ Menu</button></div><div class="pz"><button class="btn ghost" id="pzMusic">${opts.music ? '🎵 Nhạc: bật' : '🎵 Nhạc: tắt'}</button><button class="btn ghost" id="pzMute">${muted ? '🔇 Âm thanh: tắt' : '🔊 Âm thanh: bật'}</button></div>`);
-  const pm = $('pzMusic'), pu = $('pzMute'); if (pm) pm.onclick = () => { audio(); setMusic(!opts.music); pm.textContent = opts.music ? '🎵 Nhạc: bật' : '🎵 Nhạc: tắt'; }; if (pu) pu.onclick = () => { $('btnMute').click(); pu.textContent = muted ? '🔇 Âm thanh: tắt' : '🔊 Âm thanh: bật'; }; }
+function pauseMenu() { if (app !== 'play') return; app = 'pause'; showCard(`<h2>⏸ Tạm dừng</h2><div class="row"><button class="btn" data-act="resume">▶ Tiếp tục</button>${GAME.pauseExtra ? GAME.pauseExtra() : ''}<button class="btn ghost" data-act="menu">☰ Menu</button></div><div class="pz"><button class="btn ghost" data-act="set">⚙️ Thiết lập</button></div>`); }
 function setMusic(on, init) { opts.music = on; saveLS(GAME.id + '_opts', opts); const b = $('btnMusic'); b.style.opacity = on ? 1 : 0.45; const cb = $('optMusic'); if (cb) cb.checked = on; if (init) return; if (on) startMusic(); else stopMusic(); }
 $('btnMenu').onclick = pauseMenu; $('btnMusic').onclick = () => { audio(); setMusic(!opts.music); };
-$('btnMute').onclick = () => { muted = !muted; if (master) master.gain.setTargetAtTime(muted ? 0 : 0.9, AC.currentTime, 0.05); $('btnMute').textContent = muted ? '🔇' : '🔊'; if (!muted) startMusic(); };
+$('btnMute').onclick = () => { muted = !muted; opts.mute = muted; saveLS(GAME.id + '_opts', opts); if (master) master.gain.setTargetAtTime(muted ? 0 : 0.9, AC.currentTime, 0.05); $('btnMute').textContent = muted ? '🔇' : '🔊'; if (!muted) startMusic(); };
 $('btnFull').onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); };
 function resize() { DPR = Math.min(window.devicePixelRatio || 1, 3); W = window.innerWidth; H = window.innerHeight; canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR); canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; U = clamp(Math.min(W / 1000, H / 700), 0.45, 1.6); GAME.resize && GAME.resize(); }
 let lastT = performance.now();
@@ -524,14 +643,16 @@ function frame(now) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); GAME.draw(ctx, now / 1000); drawHandCursor(ctx);
 }
 $('btnHint').onclick = () => showHint(false);
-setInterval(() => { if (app === 'play') { idleT++; if (idleT === 45) $('btnHint').classList.add('pulse'); } }, 1000);
+setInterval(() => { if (app === 'play') { idleT++; if (idleT === 45 && apfHintOn()) $('btnHint').classList.add('pulse'); } }, 1000);
 document.addEventListener('pointerdown', () => { if (idleT < 45) idleT = Math.min(idleT, 20); }, true);
 function kitWrap() { try { const w = (o, k, f) => { const g = o[k]; if (typeof g === 'function' && !g._kw) { o[k] = function () { f(); return g.apply(this, arguments); }; o[k]._kw = 1; } };
   w(kitSfx, 'fail', kitMiss); if (typeof sfx !== 'undefined' && sfx) for (const k of Object.keys(sfx)) if (/^(bad|wrong|wrongNote|fail|err|buzz|miss|oops)$/i.test(k)) w(sfx, k, kitMiss);
   if (window.FX) w(FX, 'progress', kitGood);
   const st0 = GAME.start; GAME.start = function () { kitGood(); kitHinted = false; return st0.apply(this, arguments); };
   if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => { }); } catch (e) { } }
-function boot() { if (!document.fullscreenEnabled) document.body.classList.add('nofs'); kitWrap(); opts = loadLS(GAME.id + '_opts', { music: true }); prof = loadLS(GAME.id + '_prof', { name: '' }); board = loadLS(GAME.id + '_board', { list: [] }); setMusic(opts.music, true); window.addEventListener('resize', resize); resize(); showMenu(); requestAnimationFrame(frame); document.addEventListener('pointerdown', () => { if (audio()) startMusic(); }, { once: true }); }
+/* trang vừa bị trình duyệt đóng đột ngột: chọn sẵn đúng màn đang chơi */
+function kitBack() { const b = window.apfBack; if (!b) return; const e = b.lv != null && card.querySelector(`.lv [data-act=lv][data-i="${+b.lv}"]:not(.lock)`); if (e && GAME.action) GAME.action('lv', e); toast(`Trình duyệt vừa tải lại trang. ${e ? `Đã chọn sẵn màn ${+b.lv + 1}, bấm chơi để tiếp tục.` : 'Bấm chơi để tiếp tục.'}`, 4500); }
+function boot() { if (!document.fullscreenEnabled) document.body.classList.add('nofs'); kitWrap(); opts = loadLS(GAME.id + '_opts', { music: true }); prof = loadLS(GAME.id + '_prof', { name: '' }); board = loadLS(GAME.id + '_board', { list: [] }); if (opts.mute) { muted = true; $('btnMute').textContent = '🔇'; } setMusic(opts.music, true); window.addEventListener('resize', resize); resize(); showMenu(); kitBack(); requestAnimationFrame(frame); document.addEventListener('pointerdown', () => { if (audio()) startMusic(); }, { once: true }); }
 </script>
 <script>
 /* ===== FX: tay ảo hướng dẫn, ăn mừng khi thắng, giai điệu tiến bộ, âm thanh nền (dùng chung) ===== */
@@ -586,11 +707,11 @@ function boot() { if (!document.fullscreenEnabled) document.body.classList.add('
       if (p.y > H + 60 || p.y < -80) p.dead = true;
     }
     parts = parts.filter(p => !p.dead);
-    if (parts.length || performance.now() < endT) raf = requestAnimationFrame(frame); else { raf = 0; cx.clearRect(0, 0, W, H); }
+    if (parts.length || performance.now() < endT) raf = requestAnimationFrame(frame); else { raf = 0; cv.width = cv.height = 1; /* trả lại bộ nhớ */ }
   }
   // kind: fireworks | confetti | lanterns | bubbles | petals | leaves | coins | stars
   FX.celebrate = function (kind, secs) { ensure(); fit(); kindNow = kind || 'confetti'; endT = performance.now() + (secs || 3.5) * 1000; if (kind === 'fireworks') for (let i = 0; i < 3; i++) setTimeout(() => spawn('fireworks'), i * 220); if (!raf) { lastT = 0; raf = requestAnimationFrame(frame); } };
-  window.addEventListener('resize', () => { if (cv) fit(); });
+  window.addEventListener('resize', () => { if (cv && raf) fit(); });
 
   /* ---------- tay ảo hướng dẫn (chỉ hiện lần đầu) ---------- */
   // steps: [{ from:[x,y] | ()=>[x,y], to?:[x,y] | fn, text, kind:'tap'|'drag'|'pinch' }]
@@ -657,20 +778,20 @@ function boot() { if (!document.fullscreenEnabled) document.body.classList.add('
 const GROUPS = {
   sx: { n: 's hay x', tip: 'Nhiều tên cây và con vật viết với s: sen, sim, sung, sóc, sẻ, sáo (riêng xoài, xoan viết x).', d: [
     ['Bầu trời mùa thu ___ ngắt.', 'xanh', 'sanh', 'troi', '“xanh” là tên màu, viết với x. “sanh” là tên một loài cây cảnh.'],
-    ['Em ___ xếp sách vở vào cặp.', 'sắp', 'xắp', 'sach', '“sắp xếp”: tiếng trước viết s, tiếng sau viết x.'],
+    ['Nam ___ xếp sách vở vào cặp.', 'sắp', 'xắp', 'sach', '“sắp xếp”: tiếng trước viết s, tiếng sau viết x.'],
     ['Mặt trời chiếu ___ khắp cánh đồng.', 'sáng', 'xáng', 'mattroi', '“sáng” trái với tối, viết với s.'],
     ['Mẹ ___ rau muống với tỏi.', 'xào', 'sào', 'noi', '“xào” là đảo thức ăn trên chảo nóng. “sào” là cây gậy dài.'],
     ['Chiếc nơ hồng trông thật ___ xắn.', 'xinh', 'sinh', 'no', '“xinh xắn” là đẹp, dễ thương. “sinh” có trong “sinh nhật”.'],
     ['Mùa hè, cây ___ trước sân trĩu quả.', 'xoài', 'soài', 'xoai', '“xoài” là tên cây ăn quả, viết với x.'],
     ['Đàn chim ___ nhặt thóc trên sân.', 'sẻ', 'xẻ', 'chim', '“chim sẻ” viết với s. “xẻ” là cắt dọc ra, như xẻ gỗ.'],
-    ['Giờ chào cờ, chúng em ___ hàng thẳng tắp.', 'xếp', 'sếp', 'co', '“xếp hàng” là đứng theo thứ tự. “sếp” là cách gọi người chỉ huy.'],
+    ['Giờ chào cờ, cả lớp ___ hàng thẳng tắp.', 'xếp', 'sếp', 'co', '“xếp hàng” là đứng theo thứ tự. “sếp” là cách gọi người chỉ huy.'],
     ['Bạn Lan lau bảng rất ___.', 'sạch', 'xạch', 'truong', '“sạch” trái với bẩn, viết với s.'],
-    ['Dòng ___ uốn quanh làng em.', 'sông', 'xông', 'song', '“sông” là dòng nước lớn. “xông” là lao tới, như xông lên.'],
-    ['Bố đưa em đi học bằng ___ đạp.', 'xe', 'se', 'xe', '“xe” dùng để đi lại. “se” là hơi khô, như gió se lạnh.'],
+    ['Dòng ___ uốn quanh làng.', 'sông', 'xông', 'song', '“sông” là dòng nước lớn. “xông” là lao tới, như xông lên.'],
+    ['Bố đưa Nam đi học bằng ___ đạp.', 'xe', 'se', 'xe', '“xe” dùng để đi lại. “se” là hơi khô, như gió se lạnh.'],
     ['Những vì ___ nhấp nháy trên trời đêm.', 'sao', 'xao', 'sao', '“sao” là đốm sáng trên trời đêm. “xao” có trong “xôn xao”.'],
     ['Con ___ đuôi xù nhảy trên cành thông.', 'sóc', 'xóc', 'soc', '“sóc” là con vật đuôi xù. “xóc” là nảy lên, như đường xóc.'],
     ['Đầm ___ nở hoa thơm ngát.', 'sen', 'xen', 'sen', '“sen” là loài hoa mọc dưới nước. “xen” là chen vào giữa.'],
-    ['Bà nhờ em ___ kim để khâu áo.', 'xâu', 'sâu', 'kim', '“xâu kim” là luồn chỉ qua lỗ kim. “sâu” là con sâu, hoặc trái với nông.'],
+    ['Bà nhờ Nam ___ kim để khâu áo.', 'xâu', 'sâu', 'kim', '“xâu kim” là luồn chỉ qua lỗ kim. “sâu” là con sâu, hoặc trái với nông.'],
     ['Con ___ ăn thủng cả lá rau cải.', 'sâu', 'xâu', 'sau', '“sâu” là con vật nhỏ ăn lá. “xâu” là luồn chỉ, như xâu kim.'],
     ['Sáng sớm, giọt ___ đọng trên lá cỏ.', 'sương', 'xương', 'la', '“sương” là hơi nước đọng thành giọt nhỏ. “xương” là phần cứng trong cơ thể.'],
     ['Chú chó đang gặm khúc ___.', 'xương', 'sương', 'cun', '“xương” là phần cứng trong cơ thể. “sương” là hơi nước buổi sớm.'],
@@ -678,30 +799,30 @@ const GROUPS = {
   chtr: { n: 'ch hay tr', tip: 'Đồ dùng trong nhà thường viết với ch: chăn, chiếu, chảo, chổi, chum, chén.', d: [
     ['Đàn ___ bay về tổ lúc chiều tà.', 'chim', 'trim', 'chim', '“chim” là con vật có cánh, biết bay, viết với ch.'],
     ['Mặt ___ vừa mọc, gà đã gáy vang.', 'trời', 'chời', 'mattroi', '“trời” viết với tr: mặt trời, bầu trời.'],
-    ['Em ___ sóc vườn hoa mỗi ngày.', 'chăm', 'trăm', 'hoa', '“chăm sóc” là trông nom cẩn thận. “trăm” là số 100.'],
+    ['Nam ___ sóc vườn hoa mỗi ngày.', 'chăm', 'trăm', 'hoa', '“chăm sóc” là trông nom cẩn thận. “trăm” là số 100.'],
     ['Quả ___ vắt lấy nước rất chua.', 'chanh', 'tranh', 'chanh', '“chanh” là quả có vị chua. “tranh” là bức vẽ.'],
-    ['Em vẽ một bức ___ phong cảnh.', 'tranh', 'chanh', 'tranh', '“tranh” là bức vẽ. “chanh” là quả có vị chua.'],
+    ['Nam vẽ một bức ___ phong cảnh.', 'tranh', 'chanh', 'tranh', '“tranh” là bức vẽ. “chanh” là quả có vị chua.'],
     ['Bạn Nam ___ lời câu hỏi của cô.', 'trả', 'chả', 'be', '“trả lời” là đáp lại câu hỏi. “chả” là món ăn, như giò chả.'],
-    ['Giờ ra ___, chúng em nhảy dây.', 'chơi', 'trơi', 'truong', '“ra chơi” là giờ nghỉ giữa các tiết học, viết với ch.'],
+    ['Giờ ra ___, cả lớp nhảy dây.', 'chơi', 'trơi', 'truong', '“ra chơi” là giờ nghỉ giữa các tiết học, viết với ch.'],
     ['Lũy ___ xanh bao quanh làng.', 'tre', 'che', 'tre', '“tre” là cây thân có đốt. “che” là phủ lên, như che ô.'],
     ['Chú mèo ___ lên cây cau.', 'trèo', 'chèo', 'meo', '“trèo” là leo lên cao. “chèo” là đẩy thuyền bằng mái chèo.'],
     ['Bác lái đò ___ thuyền qua sông.', 'chèo', 'trèo', 'thuyen', '“chèo” là đẩy thuyền bằng mái chèo. “trèo” là leo lên cao.'],
     ['Bà nấu bát ___ hành nóng hổi.', 'cháo', 'tráo', 'bat', '“cháo” là món ăn lỏng nấu từ gạo. “tráo” là lén đổi vật này lấy vật kia.'],
-    ['Trời lạnh, em đắp ___ bông cho ấm.', 'chăn', 'trăn', 'giuong', '“chăn” là đồ dùng để đắp. “trăn” là loài rắn rất lớn.'],
+    ['Trời lạnh, Nam đắp ___ bông cho ấm.', 'chăn', 'trăn', 'giuong', '“chăn” là đồ dùng để đắp. “trăn” là loài rắn rất lớn.'],
     ['Đêm rằm, ___ tròn vành vạnh.', 'trăng', 'chăng', 'trang', '“trăng” là mặt trăng. “chăng” là kéo căng ra, như chăng dây.'],
-    ['Em lấy ___ quét sân.', 'chổi', 'trổi', 'choi', '“chổi” là đồ dùng để quét, viết với ch như các đồ dùng trong nhà.'],
+    ['Nam lấy ___ quét sân.', 'chổi', 'trổi', 'choi', '“chổi” là đồ dùng để quét, viết với ch như các đồ dùng trong nhà.'],
     ['Con ___ kéo cày ngoài ruộng.', 'trâu', 'châu', 'trau', '“trâu” là con vật kéo cày. “châu” có trong “châu báu”.'],
     ['Tiếng ___ trường vang lên: tùng, tùng!', 'trống', 'chống', 'trong', '“trống” là nhạc cụ để đánh. “chống” là đỡ cho khỏi đổ.'],
     ['Con gà ___ gáy ò ó o.', 'trống', 'chống', 'ga', '“gà trống” là gà đực, biết gáy. “chống” là đỡ cho khỏi đổ.'],
-    ['Chúng em xếp hàng chơi cầu ___.', 'trượt', 'chượt', 'be', '“trượt” là lướt đi trên mặt nhẵn, viết với tr.'],
-    ['Nhà em ở phía ___ cổng trường.', 'trước', 'chước', 'nha', '“trước” trái với sau. “chước” có trong “bắt chước”.']] },
+    ['Cả lớp xếp hàng chơi cầu ___.', 'trượt', 'chượt', 'be', '“trượt” là lướt đi trên mặt nhẵn, viết với tr.'],
+    ['Nhà Nam ở phía ___ cổng trường.', 'trước', 'chước', 'nha', '“trước” trái với sau. “chước” có trong “bắt chước”.']] },
   ln: { n: 'l hay n', tip: 'Hai tiếng của từ láy thường cùng âm đầu: lấp lánh, long lanh, no nê, nâng niu.', d: [
-    ['Em ___ xong bài tập toán.', 'làm', 'nàm', 'vo', '“làm” là bắt tay vào việc, viết với l.'],
-    ['Trời ___ bức, em bật quạt.', 'nóng', 'lóng', 'mattroi', '“nóng” trái với lạnh. “lóng” có trong “lóng ngóng”.'],
+    ['Nam ___ xong bài tập toán.', 'làm', 'nàm', 'vo', '“làm” là bắt tay vào việc, viết với l.'],
+    ['Trời ___ bức, Nam bật quạt.', 'nóng', 'lóng', 'mattroi', '“nóng” trái với lạnh. “lóng” có trong “lóng ngóng”.'],
     ['Bà bắc ___ canh lên bếp.', 'nồi', 'lồi', 'noi', '“nồi” là đồ dùng để nấu. “lồi” trái với lõm.'],
-    ['Chú cún chạy ___ ton theo em.', 'lon', 'non', 'cun', '“lon ton” là chạy bằng những bước ngắn. “non” là chưa già.'],
+    ['Chú cún chạy ___ ton theo Nam.', 'lon', 'non', 'cun', '“lon ton” là chạy bằng những bước ngắn. “non” là chưa già.'],
     ['Quả ___ vỏ sần, ruột trắng, hạt đen.', 'na', 'la', 'na', '“na” là tên quả (miền Nam gọi là mãng cầu). “la” là nói to, kêu to.'],
-    ['Năm nay em ___ lớp ba.', 'lên', 'nên', 'truong', '“lên lớp” là học lớp cao hơn. “nên” là cần, như nên chăm học.'],
+    ['Năm nay Nam ___ lớp ba.', 'lên', 'nên', 'truong', '“lên lớp” là học lớp cao hơn. “nên” là cần, như nên chăm học.'],
     ['Cánh đồng ___ chín vàng óng.', 'lúa', 'núa', 'lua', '“lúa” là cây cho hạt gạo, viết với l.'],
     ['Mặt ___ hồ trong như gương.', 'nước', 'lước', 'song', '“nước” là chất lỏng để uống, để tắm, viết với n.'],
     ['Mẹ ___ cơm cho cả nhà.', 'nấu', 'lấu', 'noi', '“nấu” là làm chín thức ăn, viết với n.'],
@@ -713,43 +834,43 @@ const GROUPS = {
     ['Bà đội chiếc ___ lá đi chợ.', 'nón', 'lón', 'non', '“nón” là đồ đội đầu che nắng, che mưa, viết với n.'],
     ['Số 15 đọc là mười ___.', 'lăm', 'năm', 'vo', 'Đứng sau chữ mười, số 5 đọc là “lăm”: mười lăm, hai mươi lăm.'],
     ['Con trâu thong thả gặm cỏ ___.', 'non', 'lon', 'trau', '“cỏ non” là cỏ mới mọc. “lon” là hộp nhỏ đựng nước ngọt.'],
-    ['Được tặng quà, em ___ lời cảm ơn.', 'nói', 'lói', 'qua', '“nói” là phát ra lời, viết với n.'],
+    ['Được tặng quà, Nam ___ lời cảm ơn.', 'nói', 'lói', 'qua', '“nói” là phát ra lời, viết với n.'],
     ['Chiếc thuyền giấy ___ trên mặt ao.', 'nổi', 'lổi', 'thuyen', '“nổi” trái với chìm, viết với n.']] },
   rdgi: { n: 'r, d hay gi', tip: 'r đọc hơi rung lưỡi. d và gi nghe giống nhau nên phải nhớ theo nghĩa: gia đình, giơ tay, dạy học, da dẻ.', d: [
     ['Mẹ mua một mớ ___ muống.', 'rau', ['dau', 'giau'], 'rau', '“rau” là cây lá để nấu ăn, viết với r.'],
-    ['Em ___ tay xin phát biểu.', 'giơ', ['dơ', 'rơ'], 'be', '“giơ tay” là đưa tay lên cao. “dơ” là bẩn.'],
+    ['Nam ___ tay xin phát biểu.', 'giơ', ['dơ', 'rơ'], 'be', '“giơ tay” là đưa tay lên cao. “dơ” là bẩn.'],
     ['Cơn ___ mát từ sông thổi vào.', 'gió', ['dó', 'ró'], 'gio', '“gió” là không khí chuyển động, viết với gi.'],
-    ['Em ___ mặt mỗi sáng.', 'rửa', ['dửa', 'giửa'], 'tay', '“rửa” là làm sạch bằng nước, viết với r.'],
-    ['Em tự buộc dây đôi ___ mới.', 'giày', ['dày', 'rày'], 'giay', '“giày” là đồ đi ở chân. “dày” trái với mỏng.'],
-    ['Cô giáo ___ em tập viết.', 'dạy', ['giạy', 'rạy'], 'cogiao', '“dạy” là chỉ bảo cho biết, viết với d: dạy học, dạy dỗ.'],
-    ['Cả ___ đình em quây quần bên mâm cơm.', 'gia', ['da', 'ra'], 'bat', '“gia đình” viết với gi. “da” bọc ngoài cơ thể; “ra” trái với vào.'],
+    ['Nam ___ mặt mỗi sáng.', 'rửa', ['dửa', 'giửa'], 'tay', '“rửa” là làm sạch bằng nước, viết với r.'],
+    ['Nam tự buộc dây đôi ___ mới.', 'giày', ['dày', 'rày'], 'giay', '“giày” là đồ đi ở chân. “dày” trái với mỏng.'],
+    ['Cô giáo ___ Nam tập viết.', 'dạy', ['giạy', 'rạy'], 'cogiao', '“dạy” là chỉ bảo cho biết, viết với d: dạy học, dạy dỗ.'],
+    ['Cả ___ đình Nam quây quần bên mâm cơm.', 'gia', ['da', 'ra'], 'bat', '“gia đình” viết với gi. “da” bọc ngoài cơ thể; “ra” trái với vào.'],
     ['Con ___ bò chậm mà vẫn tới đích.', 'rùa', ['dùa', 'giùa'], 'rua', '“rùa” là con vật có mai cứng, viết với r.'],
     ['Quả ___ hấu ruột đỏ, mọng nước.', 'dưa', ['giưa', 'rưa'], 'duahau', '“dưa” viết với d: dưa hấu, dưa chuột.'],
     ['Mặt trống được bịt bằng ___ trâu.', 'da', ['gia', 'ra'], 'trong', '“da” là lớp bọc ngoài cơ thể. “gia” có trong “gia đình”.'],
-    ['Sân trường em rất rộng ___.', 'rãi', ['dãi', 'giãi'], 'truong', '“rộng rãi” là từ láy, hai tiếng cùng âm đầu r.'],
+    ['Sân trường rất rộng ___.', 'rãi', ['dãi', 'giãi'], 'truong', '“rộng rãi” là từ láy, hai tiếng cùng âm đầu r.'],
     ['Mẹ dùng con ___ sắc để thái thịt.', 'dao', ['giao', 'rao'], 'dao', '“dao” để cắt. “giao” là trao cho; “rao” là gọi to để bán hàng.'],
     ['Cô bán hàng ___ to: “Ai bánh mì đây!”', 'rao', ['dao', 'giao'], 'choq', '“rao” là gọi to để bán hàng. “dao” để cắt; “giao” là trao cho.'],
-    ['Bác đưa thư ___ tận tay em một lá thư.', 'giao', ['dao', 'rao'], 'thu', '“giao” là trao cho. “dao” để cắt; “rao” là gọi to để bán hàng.'],
+    ['Bác đưa thư ___ tận tay Nam một lá thư.', 'giao', ['dao', 'rao'], 'thu', '“giao” là trao cho. “dao” để cắt; “rao” là gọi to để bán hàng.'],
     ['Quyển sách này rất ___, tới ba trăm trang.', 'dày', ['giày', 'rày'], 'sach', '“dày” trái với mỏng. “giày” là đồ đi ở chân.'],
-    ['Em gấp con thuyền bằng ___ màu.', 'giấy', ['dấy', 'rấy'], 'thuyen', '“giấy” để viết, vẽ, gấp, viết với gi.'],
+    ['Nam gấp con thuyền bằng ___ màu.', 'giấy', ['dấy', 'rấy'], 'thuyen', '“giấy” để viết, vẽ, gấp, viết với gi.'],
     ['Cây ___ cao vút, quả có nước ngọt mát.', 'dừa', ['giừa', 'rừa'], 'dua', '“dừa” là tên cây, viết với d.'],
     ['Lá vàng ___ đầy sân.', 'rơi', ['dơi', 'giơi'], 'la', '“rơi” là rụng xuống. “dơi” là con vật bay ban đêm.'],
     ['Con ___ treo mình ngủ trong hang.', 'dơi', ['rơi', 'giơi'], 'doi', '“dơi” là con vật bay ban đêm. “rơi” là rụng xuống.']] },
   hn: { n: 'dấu hỏi hay dấu ngã', tip: 'Mẹo từ láy: tiếng kia không dấu, dấu sắc thì viết dấu hỏi (vui vẻ, mát mẻ); tiếng kia dấu huyền, dấu nặng thì viết dấu ngã (mạnh mẽ).', d: [
-    ['Em uống một cốc ___ mỗi sáng.', 'sữa', 'sửa', 'sua', '“sữa” là thức uống màu trắng. “sửa” là chữa lại cho tốt.'],
+    ['Nam uống một cốc ___ mỗi sáng.', 'sữa', 'sửa', 'sua', '“sữa” là thức uống màu trắng. “sửa” là chữa lại cho tốt.'],
     ['Bố ___ chiếc quạt bị hỏng.', 'sửa', 'sữa', 'bua', '“sửa” là chữa lại cho tốt. “sữa” là thức uống màu trắng.'],
     ['Thầy ___ bài rất dễ hiểu.', 'giảng', 'giãng', 'cogiao', '“giảng” là nói cho người khác hiểu, viết dấu hỏi.'],
-    ['Bà ___ chuyện cổ tích cho em nghe.', 'kể', 'kễ', 'ba', '“kể” viết dấu hỏi: kể chuyện, kể lại.'],
+    ['Bà ___ chuyện cổ tích cho Nam nghe.', 'kể', 'kễ', 'ba', '“kể” viết dấu hỏi: kể chuyện, kể lại.'],
     ['Cành cây bị gió làm ___ đôi.', 'gãy', 'gảy', 'cay', '“gãy” là đứt rời ra. “gảy” là khẩy dây đàn cho kêu.'],
     ['Anh trai ___ đàn ghi-ta rất hay.', 'gảy', 'gãy', 'dan', '“gảy” là khẩy dây đàn cho kêu. “gãy” là đứt rời ra.'],
     ['Đường trơn quá, bạn Tí bị ___.', 'ngã', 'ngả', 'be', '“ngã” là mất thăng bằng, đổ xuống đất. “ngả” là nghiêng về một phía.'],
     ['Con đường ___ dẫn vào nhà bà.', 'nhỏ', 'nhõ', 'nha', '“nhỏ” trái với to, viết dấu hỏi.'],
-    ['Chúng em hát ca thật vui ___.', 'vẻ', 'vẽ', 'nhac', '“vui vẻ”: tiếng vui không có dấu nên vẻ viết dấu hỏi. “vẽ” là vẽ tranh.'],
-    ['Em ___ ông mặt trời bằng bút màu.', 'vẽ', 'vẻ', 'tranh', '“vẽ” là tạo ra bức tranh. “vẻ” có trong “vui vẻ”.'],
+    ['Cả lớp hát ca thật vui ___.', 'vẻ', 'vẽ', 'nhac', '“vui vẻ”: tiếng vui không có dấu nên vẻ viết dấu hỏi. “vẽ” là vẽ tranh.'],
+    ['Nam ___ ông mặt trời bằng bút màu.', 'vẽ', 'vẻ', 'tranh', '“vẽ” là tạo ra bức tranh. “vẻ” có trong “vui vẻ”.'],
     ['Mẹ mở ___ sổ đón gió mát.', 'cửa', 'cữa', 'cuaso', '“cửa” viết dấu hỏi: cửa sổ, cửa nhà.'],
     ['Con ___ trắng thích ăn cà rốt.', 'thỏ', 'thõ', 'tho', '“thỏ” là con vật tai dài, viết dấu hỏi.'],
     ['Các chú bộ đội dũng ___ giữ biển đảo.', 'cảm', 'cãm', 'bien', '“dũng cảm” là gan dạ: dũng viết dấu ngã, cảm viết dấu hỏi.'],
-    ['Em viết bài vào quyển ___.', 'vở', 'vỡ', 'vo', '“vở” để viết bài. “vỡ” là tan ra nhiều mảnh.'],
+    ['Nam viết bài vào quyển ___.', 'vở', 'vỡ', 'vo', '“vở” để viết bài. “vỡ” là tan ra nhiều mảnh.'],
     ['Chiếc cốc rơi xuống nền gạch, ___ tan.', 'vỡ', 'vở', 'coc', '“vỡ” là tan ra nhiều mảnh. “vở” để viết bài.'],
     ['Mặt ___ xanh rì rào sóng vỗ.', 'biển', 'biễn', 'bien', '“biển” là vùng nước mặn rộng lớn, viết dấu hỏi.'],
     ['Đêm hè, trời mát ___.', 'mẻ', 'mẽ', 'trang', '“mát mẻ”: tiếng mát dấu sắc nên mẻ viết dấu hỏi. “mẽ” có trong “mạnh mẽ”.'],
@@ -758,77 +879,77 @@ const GROUPS = {
   an: { n: 'an hay ang', tip: 'Đọc chậm và để ý lúc hết tiếng: an thì đầu lưỡi chạm lên trên, ang thì miệng vẫn mở.', d: [
     ['Nắng chiều nhuộm ___ cánh đồng.', 'vàng', 'vàn', 'lua', '“vàng” là tên màu, vần ang. “vàn” có trong “vô vàn”.'],
     ['Buổi trưa hè, nắng chói ___.', 'chang', 'chan', 'mattroi', '“chói chang” là nắng rất gắt. “chan” là đổ canh vào cơm.'],
-    ['Em ___ hoa đến tặng cô giáo.', 'mang', 'man', 'hoa', '“mang” là đem theo, vần ang. “man” có trong “miên man”.'],
+    ['Mai ___ hoa đến tặng cô giáo.', 'mang', 'man', 'hoa', '“mang” là đem theo, vần ang. “man” có trong “miên man”.'],
     ['Cả nhà ngồi quanh ___ ăn cơm.', 'bàn', 'bàng', 'ban', '“bàn” là đồ dùng để ăn, để học. “bàng” là cây cho bóng mát.'],
     ['Cây ___ ở sân trường xòe tán như chiếc ô.', 'bàng', 'bàn', 'cay', '“bàng” là cây cho bóng mát. “bàn” là đồ dùng để ăn, để học.'],
     ['Mẹ ___ canh rau ngót vào bát cơm.', 'chan', 'chang', 'bat', '“chan” là đổ canh vào cơm. “chang” có trong “chói chang”.'],
     ['Bà ngồi ___ rổ bằng nan tre.', 'đan', 'đang', 'ro', '“đan” là luồn các nan vào nhau. “đang” chỉ việc chưa làm xong.'],
-    ['Em ___ học bài thì bạn đến chơi.', 'đang', 'đan', 'vo', '“đang” chỉ việc chưa làm xong. “đan” là luồn các nan, sợi vào nhau.'],
+    ['Nam ___ học bài thì bạn đến chơi.', 'đang', 'đan', 'vo', '“đang” chỉ việc chưa làm xong. “đan” là luồn các nan, sợi vào nhau.'],
     ['Ngôi ___ nhỏ nằm bên bờ sông.', 'làng', 'làn', 'nha', '“làng” là nơi nhiều nhà ở quê cùng sống. “làn” là giỏ xách có quai.'],
     ['Mẹ xách chiếc ___ nhựa đi chợ.', 'làn', 'làng', 'ro', '“làn” là giỏ xách có quai. “làng” là nơi nhiều nhà ở quê cùng sống.'],
     ['Đàn kiến bò thành ___ dài.', 'hàng', 'hàn', 'kien', '“hàng” là dãy nối nhau. “hàn” là gắn hai miếng kim loại.'],
     ['Tiếng ve râm ___ suốt mùa hè.', 'ran', 'rang', 've', '“râm ran” là tiếng kêu rộn khắp nơi. “rang” là làm chín trong chảo khô.'],
     ['Mẹ ___ cơm với trứng cho cả nhà.', 'rang', 'ran', 'noi', '“rang” là đảo cho chín trong chảo. “ran” có trong “râm ran”.'],
-    ['Em là học sinh ___.', 'ngoan', 'ngoang', 'be', '“ngoan” là biết nghe lời, vần oan có n ở cuối.'],
-    ['Trời lạnh, em đeo khăn ___ cổ.', 'quàng', 'quàn', 'khan', '“khăn quàng” là khăn đeo ở cổ, có ng ở cuối.'],
+    ['Nam là học sinh ___.', 'ngoan', 'ngoang', 'be', '“ngoan” là biết nghe lời, vần oan có n ở cuối.'],
+    ['Trời lạnh, Mai đeo khăn ___ cổ.', 'quàng', 'quàn', 'khan', '“khăn quàng” là khăn đeo ở cổ, có ng ở cuối.'],
     ['Hoa phượng nở đỏ khi hè ___.', 'sang', 'san', 'hoa', '“hè sang” là mùa hè tới. “san” là chia bớt hoặc làm cho bằng.'],
     ['Trong ___ sâu có nhiều nhũ đá.', 'hang', 'han', 'nui', '“hang” là hốc sâu trong núi, vần ang.'],
     ['Bầu bí leo kín ___ trước sân.', 'giàn', 'giàng', 'la', '“giàn” là khung tre, gỗ cho cây leo, vần an.']] },
   ac: { n: 'ac hay at', tip: 'Đọc chậm và để ý lúc hết tiếng: at thì đầu lưỡi chạm lên trên, ac thì hơi chặn ở trong họng.', d: [
     ['Các bạn ___ múa mừng ngày khai trường.', 'hát', 'hác', 'nhac', '“hát” là cất giọng theo nhạc, vần at.'],
-    ['Em ăn hết một ___ cơm đầy.', 'bát', 'bác', 'bat', '“bát” để đựng cơm. “bác” là anh hoặc chị của bố mẹ.'],
-    ['Cô ___ sĩ khám răng cho em.', 'bác', 'bát', 'bacsi', '“bác sĩ” là người chữa bệnh. “bát” để đựng cơm.'],
-    ['Em nhặt ___ bỏ vào thùng.', 'rác', 'rát', 'rac', '“rác” là đồ bỏ đi. “rát” là đau như bị bỏng.'],
-    ['Hét to quá nên em bị ___ họng.', 'rát', 'rác', 'be', '“rát” là đau như bị bỏng. “rác” là đồ bỏ đi.'],
+    ['Nam ăn hết một ___ cơm đầy.', 'bát', 'bác', 'bat', '“bát” để đựng cơm. “bác” là anh hoặc chị của bố mẹ.'],
+    ['Cô ___ sĩ khám răng cho Nam.', 'bác', 'bát', 'bacsi', '“bác sĩ” là người chữa bệnh. “bát” để đựng cơm.'],
+    ['Nam nhặt ___ bỏ vào thùng.', 'rác', 'rát', 'rac', '“rác” là đồ bỏ đi. “rát” là đau như bị bỏng.'],
+    ['Hét to quá nên Nam bị ___ họng.', 'rát', 'rác', 'be', '“rát” là đau như bị bỏng. “rác” là đồ bỏ đi.'],
     ['Bãi ___ trắng mịn bên bờ biển.', 'cát', 'các', 'bien', '“cát” là những hạt nhỏ ở bãi biển. “các” chỉ nhiều người, nhiều vật.'],
-    ['Em chào ___ bạn trong lớp.', 'các', 'cát', 'truong', '“các” chỉ nhiều người, nhiều vật. “cát” là những hạt nhỏ ở bãi biển.'],
+    ['Nam chào ___ bạn trong lớp.', 'các', 'cát', 'truong', '“các” chỉ nhiều người, nhiều vật. “cát” là những hạt nhỏ ở bãi biển.'],
     ['Gió từ hồ thổi vào rất ___.', 'mát', 'mác', 'gio', '“mát” là dễ chịu, không nóng. “mác” là nhãn ghi tên hàng.'],
     ['Gió thổi, lá cây xào ___.', 'xạc', 'xạt', 'la', '“xào xạc” là tiếng lá chạm vào nhau, vần ac.'],
     ['Dòng ___ đổ ào ào từ trên núi.', 'thác', 'thát', 'nui', '“thác” là dòng nước đổ từ trên cao xuống, vần ac.'],
-    ['Tóc bà em đã ___ trắng.', 'bạc', 'bạt', 'ba', '“bạc” là ngả sang màu trắng. “bạt” là tấm vải dày để che.'],
+    ['Tóc bà đã ___ trắng.', 'bạc', 'bạt', 'ba', '“bạc” là ngả sang màu trắng. “bạt” là tấm vải dày để che.'],
     ['Chú thợ căng tấm ___ che mưa.', 'bạt', 'bạc', 'mua', '“bạt” là tấm vải dày để che. “bạc” là ngả sang màu trắng.'],
-    ['Đi chợ, em nắm tay mẹ kẻo bị ___.', 'lạc', 'lạt', 'choq', '“lạc” là không tìm được đường về. “lạt” là sợi tre mỏng để buộc.'],
+    ['Đi chợ, Nam nắm tay mẹ kẻo bị ___.', 'lạc', 'lạt', 'choq', '“lạc” là không tìm được đường về. “lạt” là sợi tre mỏng để buộc.'],
     ['Bà dùng ___ tre để buộc bánh chưng.', 'lạt', 'lạc', 'banhchung', '“lạt” là sợi tre mỏng để buộc. “lạc” là không tìm được đường về.'],
     ['Các bác nông dân ___ nước vào ruộng.', 'tát', 'tác', 'lua', '“tát nước” là dùng gầu đưa nước lên. “tác” có trong “tác giả”.'],
-    ['Em học đánh đàn trong giờ âm ___.', 'nhạc', 'nhạt', 'dan', '“âm nhạc” là môn học hát, học đàn. “nhạt” trái với mặn.'],
+    ['Nam học đánh đàn trong giờ âm ___.', 'nhạc', 'nhạt', 'dan', '“âm nhạc” là môn học hát, học đàn. “nhạt” trái với mặn.'],
     ['Canh hơi ___, mẹ cho thêm chút muối.', 'nhạt', 'nhạc', 'noi', '“nhạt” trái với mặn. “nhạc” có trong “âm nhạc”.'],
-    ['Con ___ giấy em gấp có đôi cánh dài.', 'hạc', 'hạt', 'hac', '“hạc” là loài chim cổ dài, chân cao. “hạt” là thứ gieo xuống đất để mọc cây.'],
-    ['Em gieo ___ rau xuống luống đất.', 'hạt', 'hạc', 'rau', '“hạt” là thứ gieo xuống đất để mọc cây. “hạc” là loài chim cổ dài.']] },
+    ['Con ___ giấy Nam gấp có đôi cánh dài.', 'hạc', 'hạt', 'hac', '“hạc” là loài chim cổ dài, chân cao. “hạt” là thứ gieo xuống đất để mọc cây.'],
+    ['Nam gieo ___ rau xuống luống đất.', 'hạt', 'hạc', 'rau', '“hạt” là thứ gieo xuống đất để mọc cây. “hạc” là loài chim cổ dài.']] },
   ck: { n: 'c, k hay q', rule: 1, tip: 'k đứng trước i, e, ê. q luôn đi với u thành qu. Đứng trước các chữ còn lại thì viết c.', d: [
     ['Bà luồn chỉ vào lỗ ___.', 'kim', ['cim', 'qim'], 'kim'], ['Con ___ bơi trong bể nước.', 'cá', 'ká', 'ca'], ['Mùa hè ăn que ___ thật mát.', 'kem', ['cem', 'qem'], 'kem'],
-    ['Em dùng ___ cắt giấy thủ công.', 'kéo', ['céo', 'qéo'], 'keo'], ['Ông ___ cho em nghe chuyện ngày xưa.', 'kể', 'cể', 'ong'], ['Đàn ___ nhỏ tha hạt gạo về tổ.', 'kiến', ['ciến', 'qiến'], 'kien'],
+    ['Nam dùng ___ cắt giấy thủ công.', 'kéo', ['céo', 'qéo'], 'keo'], ['Ông ___ cho Nam nghe chuyện ngày xưa.', 'kể', 'cể', 'ong'], ['Đàn ___ nhỏ tha hạt gạo về tổ.', 'kiến', ['ciến', 'qiến'], 'kien'],
     ['Cánh ___ trắng bay trên đồng lúa.', 'cò', 'kò', 'conco'], ['Mẹ cắm hoa ___ vàng vào lọ.', 'cúc', 'kúc', 'hoa'], ['Chiếc ___ bắc qua con suối nhỏ.', 'cầu', ['kầu', 'qầu'], 'cau'],
-    ['Mẹ vắt quả ___ lấy nước cho em uống.', 'cam', 'kam', 'cam'], ['Em dùng thước ___ để gạch chân.', 'kẻ', 'cẻ', 'thuoc'], ['Cô cho em một viên ___ dừa.', 'kẹo', ['cẹo', 'qẹo'], 'keoan'],
-    ['Bà tặng em món ___ sinh nhật.', 'quà', ['cuà', 'qoà'], 'qua', '“quà”: âm đầu “quờ” luôn viết là qu, như quà, quả, quê.'], ['Hè này em về thăm ___ ngoại.', 'quê', ['cuê', 'qê'], 'nha', '“quê”: âm đầu “quờ” luôn viết là qu, như quê, quà, quen.'],
+    ['Mẹ vắt quả ___ lấy nước cho Nam uống.', 'cam', 'kam', 'cam'], ['Nam dùng thước ___ để gạch chân.', 'kẻ', 'cẻ', 'thuoc'], ['Cô cho Nam một viên ___ dừa.', 'kẹo', ['cẹo', 'qẹo'], 'keoan'],
+    ['Bà tặng Nam món ___ sinh nhật.', 'quà', ['cuà', 'qoà'], 'qua', '“quà”: âm đầu “quờ” luôn viết là qu, như quà, quả, quê.'], ['Hè này Nam về thăm ___ ngoại.', 'quê', ['cuê', 'qê'], 'nha', '“quê”: âm đầu “quờ” luôn viết là qu, như quê, quà, quen.'],
     ['Bà ăn trầu với quả ___.', 'cau', 'kau', 'ba'], ['Con ___ bò ngang trên bãi cát.', 'cua', 'kua', 'cua'], ['Trên ___ sách có nhiều truyện hay.', 'kệ', ['cệ', 'qệ'], 'sach'], ['Chú ếch ___ ộp ộp bên bờ ao.', 'kêu', ['cêu', 'qêu'], 'ech']] },
   gh: { n: 'g hay gh', rule: 1, tip: 'gh chỉ đứng trước i, e, ê. Đứng trước các chữ còn lại thì viết g.', d: [
-    ['Cái ___ gỗ có bốn chân.', 'ghế', 'gế', 'ghe'], ['Con ___ mái đẻ trứng hồng.', 'gà', 'ghà', 'ga'], ['Em ___ bài vào vở.', 'ghi', 'gi', 'vo', '“ghi”: đứng trước i phải viết gh. Chữ “gi” lại đọc khác, như trong “gì”.'],
-    ['Con thuyền ___ vào bến lúc trời tối.', 'ghé', 'gé', 'thuyen'], ['Em gối đầu lên chiếc ___ bông.', 'gối', 'ghối', 'giuong'], ['Mẹ nấu ăn bằng bếp ___.', 'ga', 'gha', 'noi'],
+    ['Cái ___ gỗ có bốn chân.', 'ghế', 'gế', 'ghe'], ['Con ___ mái đẻ trứng hồng.', 'gà', 'ghà', 'ga'], ['Nam ___ bài vào vở.', 'ghi', 'gi', 'vo', '“ghi”: đứng trước i phải viết gh. Chữ “gi” lại đọc khác, như trong “gì”.'],
+    ['Con thuyền ___ vào bến lúc trời tối.', 'ghé', 'gé', 'thuyen'], ['Nam gối đầu lên chiếc ___ bông.', 'gối', 'ghối', 'giuong'], ['Mẹ nấu ăn bằng bếp ___.', 'ga', 'gha', 'noi'],
     ['Chị dùng lược ___ tóc rối.', 'gỡ', 'ghỡ', 'me'], ['Ông đẽo khúc ___ thành con thuyền nhỏ.', 'gỗ', 'ghỗ', 'thuyen'], ['Đường ___ ghề làm xe xóc nảy.', 'gồ', 'ghồ', 'xe', '“gồ ghề”: trước ô viết g, trước ê viết gh.'],
-    ['Con đường núi gập ___ nhiều đá.', 'ghềnh', 'gềnh', 'nui', '“gập ghềnh”: trước â viết g, trước ê viết gh.'], ['Trông con sâu róm thật đáng ___.', 'ghê', 'gê', 'sau'], ['Em rất ___ thói nói dối.', 'ghét', 'gét', 'be'],
+    ['Con đường núi gập ___ nhiều đá.', 'ghềnh', 'gềnh', 'nui', '“gập ghềnh”: trước â viết g, trước ê viết gh.'], ['Trông con sâu róm thật đáng ___.', 'ghê', 'gê', 'sau'], ['Nam rất ___ thói nói dối.', 'ghét', 'gét', 'be'],
     ['Chú thợ xây tường bằng ___ đỏ.', 'gạch', 'ghạch', 'gach'], ['Mẹ vo ___ để nấu cơm.', 'gạo', 'ghạo', 'bat'], ['Chiếc ___ nhỏ chở trái cây trên sông.', 'ghe', 'ge', 'thuyen', '“ghe” là thuyền gỗ ở miền Nam. Đứng trước e phải viết gh.'],
-    ['Soi ___, em thấy mình cười.', 'gương', 'ghương', 'guong'], ['Em ___ các mảnh rời thành bức tranh.', 'ghép', 'gép', 'tranh'], ['Cô dạy em ___ thuyền giấy.', 'gấp', 'ghấp', 'thuyen'], ['Nhà bạn Lan ở ___ nhà em.', 'gần', 'ghần', 'nha']] },
+    ['Soi ___, Nam thấy mình cười.', 'gương', 'ghương', 'guong'], ['Nam ___ các mảnh rời thành bức tranh.', 'ghép', 'gép', 'tranh'], ['Cô dạy Nam ___ thuyền giấy.', 'gấp', 'ghấp', 'thuyen'], ['Nhà bạn Lan ở ___ nhà Nam.', 'gần', 'ghần', 'nha']] },
   ng: { n: 'ng hay ngh', rule: 1, tip: 'ngh chỉ đứng trước i, e, ê. Đứng trước các chữ còn lại thì viết ng.', d: [
-    ['Em chăm chú ___ cô giảng bài.', 'nghe', 'nge', 'cogiao'], ['Mùa hè, chúng em được ___ học.', 'nghỉ', 'ngỉ', 'bien'], ['Buổi tối, em đi ___ lúc chín giờ.', 'ngủ', 'nghủ', 'giuong'],
+    ['Nam chăm chú ___ cô giảng bài.', 'nghe', 'nge', 'cogiao'], ['Mùa hè, cả lớp được ___ học.', 'nghỉ', 'ngỉ', 'bien'], ['Buổi tối, Nam đi ___ lúc chín giờ.', 'ngủ', 'nghủ', 'giuong'],
     ['Con ___ chạy theo trâu mẹ.', 'nghé', 'ngé', 'trau', '“nghé” là con của trâu. Đứng trước e phải viết ngh.'], ['Bạn Hoa rất ___ ngoãn.', 'ngoan', 'nghoan', 'be'], ['Bắp ___ nướng thơm lừng.', 'ngô', 'nghô', 'ngo'],
-    ['Cái cột bị ___ sang một bên.', 'nghiêng', 'ngiêng', 'co'], ['Ông em làm ___ thợ mộc.', 'nghề', 'ngề', 'bua'], ['Em ___ mãi mới ra đáp số.', 'nghĩ', 'ngĩ', 'vo'],
+    ['Cái cột bị ___ sang một bên.', 'nghiêng', 'ngiêng', 'co'], ['Ông làm ___ thợ mộc.', 'nghề', 'ngề', 'bua'], ['Nam ___ mãi mới ra đáp số.', 'nghĩ', 'ngĩ', 'vo'],
     ['Con ___ vươn cổ dài kêu quang quác.', 'ngỗng', 'nghỗng', 'vit'], ['Bông hoa tỏa hương thơm ___.', 'ngát', 'nghát', 'hoa'], ['Bầu trời đêm có hàng ___ vì sao.', 'nghìn', 'ngìn', 'sao'],
-    ['Quả xoài chín ăn rất ___.', 'ngọt', 'nghọt', 'xoai'], ['Đi hết con ___ nhỏ là tới nhà bà.', 'ngõ', 'nghõ', 'nha'], ['Gia đình em sống trong ___ nhà ấm áp.', 'ngôi', 'nghôi', 'nha'],
-    ['Các ___ sĩ biểu diễn trên sân khấu.', 'nghệ', 'ngệ', 'nhac'], ['Chúng em đứng ___ trang chào cờ.', 'nghiêm', 'ngiêm', 'co'], ['Con ___ phi nhanh trên đồng cỏ.', 'ngựa', 'nghựa', 'ngua'], ['Bàn tay có năm ___.', 'ngón', 'nghón', 'tay']] },
+    ['Quả xoài chín ăn rất ___.', 'ngọt', 'nghọt', 'xoai'], ['Đi hết con ___ nhỏ là tới nhà bà.', 'ngõ', 'nghõ', 'nha'], ['Gia đình Nam sống trong ___ nhà ấm áp.', 'ngôi', 'nghôi', 'nha'],
+    ['Các ___ sĩ biểu diễn trên sân khấu.', 'nghệ', 'ngệ', 'nhac'], ['Cả lớp đứng ___ trang chào cờ.', 'nghiêm', 'ngiêm', 'co'], ['Con ___ phi nhanh trên đồng cỏ.', 'ngựa', 'nghựa', 'ngua'], ['Bàn tay có năm ___.', 'ngón', 'nghón', 'tay']] },
   iu: { n: 'iu hay ưu', tip: 'Vần ưu ít gặp, nên nhớ: cừu, cứu, lựu, lưu, bưu, sưu, hưu, mưu, cựu, ưu. Phần nhiều các từ còn lại viết iu.', d: [
     ['Con ___ có bộ lông xoăn trắng muốt.', 'cừu', 'cìu', 'cuu', '“cừu” là con vật cho len, vần ưu.'],
     ['Lính ___ hỏa dập tắt đám cháy.', 'cứu', 'cíu', 'cuuhoa', '“cứu” là giúp thoát nguy hiểm, vần ưu.'],
-    ['Mẹ ___ dàng xoa đầu em.', 'dịu', 'dựu', 'me', '“dịu dàng” là nhẹ nhàng, âu yếm, vần iu.'],
+    ['Mẹ ___ dàng xoa đầu Nam.', 'dịu', 'dựu', 'me', '“dịu dàng” là nhẹ nhàng, âu yếm, vần iu.'],
     ['Quả ___ chín có nhiều hạt đỏ mọng.', 'lựu', 'lịu', 'luu', '“lựu” là quả nhiều hạt mọng, vần ưu.'],
     ['Bác đưa thư làm việc ở ___ điện.', 'bưu', 'biu', 'thu', '“bưu điện” là nơi nhận và gửi thư, vần ưu.'],
     ['Cành cây ___ xuống vì sai quả.', 'trĩu', 'trữu', 'cam', '“trĩu” là bị sức nặng kéo xuống, vần iu.'],
-    ['Em ___ giữ những tấm ảnh đẹp.', 'lưu', 'liu', 'tranh', '“lưu giữ” là cất giữ lâu dài, vần ưu.'],
+    ['Nam ___ giữ những tấm ảnh đẹp.', 'lưu', 'liu', 'tranh', '“lưu giữ” là cất giữ lâu dài, vần ưu.'],
     ['Chim hót ___ lo trong vòm lá.', 'líu', 'lứu', 'chim', '“líu lo” tả tiếng chim hót, vần iu.'],
     ['Chăm chỉ là một ___ điểm của bạn Lan.', 'ưu', 'iu', 'be', '“ưu điểm” là điểm tốt, vần ưu.'],
-    ['Ông em đã nghỉ ___, ngày ngày chăm cây.', 'hưu', 'hiu', 'ong', '“nghỉ hưu” là thôi làm việc khi đã lớn tuổi. “hiu” có trong “hiu hiu”.'],
+    ['Ông đã nghỉ ___, ngày ngày chăm cây.', 'hưu', 'hiu', 'ong', '“nghỉ hưu” là thôi làm việc khi đã lớn tuổi. “hiu” có trong “hiu hiu”.'],
     ['Gió chiều thổi hiu ___.', 'hiu', 'hưu', 'gio', '“hiu hiu” là từ láy tả gió nhẹ. “hưu” có trong “nghỉ hưu”.'],
     ['Người tướng giỏi nghĩ ra ___ hay để thắng giặc.', 'mưu', 'miu', 'thuyen', '“mưu” là cách khôn khéo để làm việc khó, vần ưu.'],
-    ['Em thích ___ tầm tem thư.', 'sưu', 'siu', 'thu', '“sưu tầm” là tìm kiếm và gom lại, vần ưu.'],
+    ['Nam thích ___ tầm tem thư.', 'sưu', 'siu', 'thu', '“sưu tầm” là tìm kiếm và gom lại, vần ưu.'],
     ['Bà nâng ___ từng bông hoa.', 'niu', 'nưu', 'hoa', '“nâng niu” là giữ gìn thật nhẹ tay, vần iu.'],
     ['Mèo con ___ chặt vào cành cây.', 'bíu', 'bứu', 'meo', '“bíu” là nắm, bám thật chặt, vần iu.'],
     ['Bác ___ chiến binh kể chuyện ngày xưa.', 'cựu', 'cịu', 'ong', '“cựu” nghĩa là trước đây; cựu chiến binh là người lính ngày trước.'],
@@ -836,93 +957,93 @@ const GROUPS = {
     ['Cây xương rồng ___ được nắng nóng.', 'chịu', 'chựu', 'mattroi', '“chịu” là vẫn sống, vẫn làm được khi khó khăn, vần iu.']] },
   uon: { n: 'ươn hay ương', tip: 'Hết tiếng, đầu lưỡi chạm lên trên là ươn (vườn, lươn); miệng vẫn mở là ương (đường, trường, giường).', d: [
     ['Ông trồng rau trong ___.', 'vườn', 'vường', 'rau', '“vườn” là đất trồng cây quanh nhà, vần ươn.'],
-    ['Mỗi sáng, em đi bộ đến ___ học.', 'trường', 'trườn', 'truong', '“trường” là nơi học tập. “trườn” là bò sát mặt đất.'],
+    ['Mỗi sáng, Nam đi bộ đến ___ học.', 'trường', 'trườn', 'truong', '“trường” là nơi học tập. “trườn” là bò sát mặt đất.'],
     ['Con rắn ___ qua bụi cỏ.', 'trườn', 'trường', 'ran', '“trườn” là bò sát mặt đất. “trường” là nơi học tập.'],
     ['Con ___ trơn tuột trong bùn.', 'lươn', 'lương', 'ran', '“lươn” là con vật mình dài, trơn. “lương” là tiền công làm việc.'],
     ['Con ___ làng rợp bóng tre.', 'đường', 'đườn', 'tre', '“đường” là lối đi, vần ương.'],
-    ['Em nằm ngủ trên ___.', 'giường', 'giườn', 'giuong', '“giường” là đồ dùng để nằm, vần ương.'],
+    ['Nam nằm ngủ trên ___.', 'giường', 'giườn', 'giuong', '“giường” là đồ dùng để nằm, vần ương.'],
     ['Hoa hồng tỏa ___ thơm ngát.', 'hương', 'hươn', 'hoa', '“hương” là mùi thơm, vần ương.'],
     ['Bà yêu ___ các cháu.', 'thương', 'thươn', 'ba', '“yêu thương” là quý mến hết lòng, vần ương.'],
-    ['Em ___ bạn cục tẩy.', 'mượn', 'mượng', 'but', '“mượn” là lấy dùng rồi trả lại, vần ươn.'],
+    ['Nam ___ bạn cục tẩy.', 'mượn', 'mượng', 'but', '“mượn” là lấy dùng rồi trả lại, vần ươn.'],
     ['Con diều ___ vòng trên trời cao.', 'lượn', 'lượng', 'dieu', '“lượn” là bay vòng. “lượng” có trong “số lượng”.'],
     ['Chú voi ___ vòi hái quả.', 'vươn', 'vương', 'voi', '“vươn” là duỗi dài ra. “vương” có trong “vương quốc”.'],
     ['Nhà vua cai trị một ___ quốc rộng lớn.', 'vương', 'vươn', 'thap', '“vương quốc” là đất nước có vua. “vươn” là duỗi dài ra.'],
-    ['Em soi mình trong tấm ___.', 'gương', 'gươn', 'guong', '“gương” là tấm kính để soi, vần ương.'],
+    ['Nam soi mình trong tấm ___.', 'gương', 'gươn', 'guong', '“gương” là tấm kính để soi, vần ương.'],
     ['Đàn dê leo lên ___ núi.', 'sườn', 'sường', 'nui', '“sườn núi” là phần dốc bên núi, vần ươn.'],
     ['Mặt trời mọc ở ___ đông.', 'phương', 'phươn', 'mattroi', '“phương” là hướng: đông, tây, nam, bắc, vần ương.'],
     ['Mẹ ___ cá trên bếp than.', 'nướng', 'nướn', 'ca', '“nướng” là làm chín trên than lửa, vần ương.'],
-    ['Đội bóng lớp em giành huy ___ vàng.', 'chương', 'chươn', 'cup', '“huy chương” là phần thưởng đeo ở cổ, vần ương.'],
+    ['Đội bóng lớp 3A giành huy ___ vàng.', 'chương', 'chươn', 'cup', '“huy chương” là phần thưởng đeo ở cổ, vần ương.'],
     ['Sáng mùa đông, ___ giăng trắng núi.', 'sương', 'sươn', 'nui', '“sương” là hơi nước buổi sớm, vần ương.']] },
   aw: { n: 'ăn hay ăng', tip: 'Hết tiếng, đầu lưỡi chạm lên trên là ăn (khăn, rắn); miệng vẫn mở là ăng (trăng, răng, nắng).', d: [
-    ['Em dùng ___ lau mặt.', 'khăn', 'khăng', 'khan', '“khăn” là miếng vải để lau. “khăng” có trong “khăng khít”.'],
+    ['Nam dùng ___ lau mặt.', 'khăn', 'khăng', 'khan', '“khăn” là miếng vải để lau. “khăng” có trong “khăng khít”.'],
     ['Đêm Trung thu, ___ sáng vằng vặc.', 'trăng', 'trăn', 'trang', '“trăng” là mặt trăng. “trăn” là loài rắn rất lớn.'],
     ['Con ___ khổng lồ quấn mình trên cây.', 'trăn', 'trăng', 'ran', '“trăn” là loài rắn rất lớn. “trăng” là mặt trăng.'],
-    ['Mỗi ngày em đánh ___ hai lần.', 'răng', 'răn', 'rang', '“răng” để nhai. “răn” là khuyên bảo, như răn dạy.'],
-    ['Trời ___ to, em nhớ đội mũ.', 'nắng', 'nắn', 'mattroi', '“nắng” là ánh mặt trời. “nắn” là bóp nhẹ cho đúng hình.'],
-    ['Cô giáo uốn ___ từng nét chữ cho em.', 'nắn', 'nắng', 'cogiao', '“uốn nắn” là sửa cho đúng. “nắng” là ánh mặt trời.'],
+    ['Mỗi ngày Nam đánh ___ hai lần.', 'răng', 'răn', 'rang', '“răng” để nhai. “răn” là khuyên bảo, như răn dạy.'],
+    ['Trời ___ to, Nam nhớ đội mũ.', 'nắng', 'nắn', 'mattroi', '“nắng” là ánh mặt trời. “nắn” là bóp nhẹ cho đúng hình.'],
+    ['Cô giáo uốn ___ từng nét chữ cho Nam.', 'nắn', 'nắng', 'cogiao', '“uốn nắn” là sửa cho đúng. “nắng” là ánh mặt trời.'],
     ['Con ___ lột xác bên bụi cây.', 'rắn', 'rắng', 'ran', '“rắn” là con vật dài, không chân, vần ăn.'],
     ['Cả nhà cùng ___ cơm tối.', 'ăn', 'ăng', 'bat', '“ăn” là đưa thức ăn vào miệng, chỉ có vần ăn.'],
     ['Hoa ban nở ___ cả núi rừng.', 'trắng', 'trắn', 'hoa', '“trắng” là tên màu, vần ăng.'],
     ['Bạn Hùng cố ___ chạy về đích.', 'gắng', 'gắn', 'be', '“cố gắng” là đem hết sức ra làm. “gắn” là làm cho dính vào.'],
-    ['Em ___ ngôi sao lên chiếc đèn.', 'gắn', 'gắng', 'den', '“gắn” là làm cho dính vào. “gắng” có trong “cố gắng”.'],
+    ['Nam ___ ngôi sao lên chiếc đèn.', 'gắn', 'gắng', 'den', '“gắn” là làm cho dính vào. “gắng” có trong “cố gắng”.'],
     ['Cái bút chì này ___ hơn cái kia.', 'ngắn', 'ngắng', 'but', '“ngắn” trái với dài, vần ăn.'],
     ['Rừng cấm ___ bắn thú quý.', 'săn', 'săng', 'voi', '“săn” là đuổi bắt thú, vần ăn.'],
-    ['Mẹ ___ dò em đi đường cẩn thận.', 'dặn', 'dặng', 'me', '“dặn dò” là nhắc nhở kĩ, vần ăn.'],
+    ['Mẹ ___ dò Nam đi đường cẩn thận.', 'dặn', 'dặng', 'me', '“dặn dò” là nhắc nhở kĩ, vần ăn.'],
     ['Mặt sân bằng ___, chạy rất êm.', 'phẳng', 'phẳn', 'truong', '“bằng phẳng” là không gồ ghề, cả hai tiếng đều có ng.'],
     ['Đêm khuya, xóm nhỏ yên ___.', 'lặng', 'lặn', 'nha', '“yên lặng” là không có tiếng động. “lặn” là chìm xuống nước.'],
     ['Chú thợ ___ xuống đáy biển ngắm san hô.', 'lặn', 'lặng', 'bien', '“lặn” là chìm xuống nước. “lặng” có trong “yên lặng”.'],
-    ['Chiếc áo mới vừa ___ với em.', 'vặn', 'vặng', 'ao', '“vừa vặn” là rất hợp, không rộng không chật, vần ăn.']] },
+    ['Chiếc áo mới vừa ___ với Nam.', 'vặn', 'vặng', 'ao', '“vừa vặn” là rất hợp, không rộng không chật, vần ăn.']] },
   et: { n: 'êt hay êch', tip: 'Vần êch ít gặp, nên nhớ: ếch, lệch, hếch, chếch, bệch, kếch xù. Phần nhiều các từ còn lại viết êt.', d: [
     ['Con ___ ngồi trên lá sen.', 'ếch', 'ết', 'ech', '“ếch” là con vật nhảy xa, kêu ộp ộp, vần êch.'],
     ['Ngày ___, cả nhà gói bánh chưng.', 'Tết', 'Tếch', 'banhchung', '“Tết” là ngày đầu năm mới, vần êt.'],
     ['Bà ___ vải bên khung cửi.', 'dệt', 'dệch', 'khan', '“dệt” là đan sợi thành vải, vần êt.'],
-    ['Chạy nhiều quá, em thấy ___.', 'mệt', 'mệch', 'be', '“mệt” trái với khỏe, vần êt.'],
+    ['Chạy nhiều quá, Nam thấy ___.', 'mệt', 'mệch', 'be', '“mệt” trái với khỏe, vần êt.'],
     ['Bức tranh bị treo ___ sang một bên.', 'lệch', 'lệt', 'tranh', '“lệch” là không ngay ngắn, vần êch.'],
     ['Đông đã ___, xuân lại về.', 'hết', 'hếch', 'hoa', '“hết” là không còn nữa. “hếch” là đưa cao lên, như mũi hếch.'],
     ['Chú lợn có cái mũi ___ lên trông ngộ nghĩnh.', 'hếch', 'hết', 'lon', '“hếch” là đưa cao lên. “hết” là không còn nữa.'],
     ['Ốc sên bò để lại một ___ dài.', 'vệt', 'vệch', 'oc', '“vệt” là dấu dài để lại, vần êt.'],
     ['Bạn Mai đẹp người, đẹp ___.', 'nết', 'nếch', 'be', '“nết” là tính tình, như nết na, vần êt.'],
-    ['Chúng em ___ bạn với nhau.', 'kết', 'kếch', 'be', '“kết bạn” là trở thành bạn. “kếch” có trong “kếch xù”.'],
-    ['Mẹ ___ tóc đuôi sam cho em.', 'tết', 'tếch', 'me', '“tết tóc” là đan tóc thành bím, vần êt.'],
+    ['Cả lớp ___ bạn với nhau.', 'kết', 'kếch', 'be', '“kết bạn” là trở thành bạn. “kếch” có trong “kếch xù”.'],
+    ['Mẹ ___ tóc đuôi sam cho Mai.', 'tết', 'tếch', 'me', '“tết tóc” là đan tóc thành bím, vần êt.'],
     ['Bùn dính ___ vào gấu quần.', 'bết', 'bếch', 'mua', '“bết” là dính chặt vào, vần êt.'],
     ['Bị ốm, mặt bạn ấy trắng ___.', 'bệch', 'bệt', 'be', '“trắng bệch” là trắng nhợt nhạt. “bệt” là ngồi sát xuống đất.'],
-    ['Mỏi chân, em ngồi ___ xuống cỏ.', 'bệt', 'bệch', 'la', '“ngồi bệt” là ngồi sát xuống đất. “bệch” có trong “trắng bệch”.'],
+    ['Mỏi chân, Nam ngồi ___ xuống cỏ.', 'bệt', 'bệch', 'la', '“ngồi bệt” là ngồi sát xuống đất. “bệch” có trong “trắng bệch”.'],
     ['Khuya rồi, trăng đã ___ về phía tây.', 'chếch', 'chết', 'trang', '“chếch” là hơi nghiêng về một phía. “chết” là không còn sống.'],
     ['Không được tưới nước, cây sẽ ___.', 'chết', 'chếch', 'cay', '“chết” là không còn sống. “chếch” là hơi nghiêng về một phía.'],
     ['Nhà vua có kho vàng ___ xù.', 'kếch', 'kết', 'thap', '“kếch xù” là rất to, rất nhiều. “kết” có trong “kết bạn”.'],
-    ['Áo em dính một ___ mực.', 'vết', 'vếch', 'ao', '“vết” là dấu bẩn còn lại, vần êt.'],
+    ['Áo Nam dính một ___ mực.', 'vết', 'vếch', 'ao', '“vết” là dấu bẩn còn lại, vần êt.'],
     ['Cả đội đoàn ___ nên đã thắng.', 'kết', 'kếch', 'cup', '“đoàn kết” là đồng lòng với nhau. “kếch” có trong “kếch xù”.']] },
   inh: { n: 'in hay inh', tip: 'Đọc chậm: in thì đầu lưỡi chạm lên trên (chín, xin); inh thì miệng dẹt, tiếng ngân ra mũi (kính, xinh).', d: [
     ['Đèn lồng tỏa ánh sáng lung ___.', 'linh', 'lin', 'den', '“lung linh” là lay động, lấp lánh, vần inh.'],
-    ['Ông em đeo ___ để đọc báo.', 'kính', 'kín', 'kinh', '“kính” là đồ đeo mắt. “kín” là không hở.'],
+    ['Ông đeo ___ để đọc báo.', 'kính', 'kín', 'kinh', '“kính” là đồ đeo mắt. “kín” là không hở.'],
     ['Trời rét, mẹ đóng ___ cửa.', 'kín', 'kính', 'cuaso', '“kín” là không hở. “kính” là đồ đeo mắt.'],
     ['Quả chuối đã ___ vàng.', 'chín', 'chính', 'chuoi', '“chín” là đã ăn được, trái với xanh. “chính” là quan trọng nhất.'],
     ['Nhân vật ___ trong truyện là chú Dế Mèn.', 'chính', 'chín', 'sach', '“chính” là quan trọng nhất. “chín” là đã ăn được, hoặc là số 9.'],
     ['Bạn bè phải ___ tưởng lẫn nhau.', 'tin', 'tinh', 'be', '“tin tưởng” là cho là đúng, là thật. “tinh” là rất rõ, như tinh mắt.'],
     ['Mắt mèo rất ___, nhìn được trong đêm.', 'tinh', 'tin', 'meo', '“tinh” là nhìn rất rõ. “tin” có trong “tin tưởng”.'],
-    ['Cuối tuần, gia ___ em đi công viên.', 'đình', 'đìn', 'nha', '“gia đình” có bố mẹ và các con, vần inh.'],
+    ['Cuối tuần, gia ___ Nam đi công viên.', 'đình', 'đìn', 'nha', '“gia đình” có bố mẹ và các con, vần inh.'],
     ['Bố đóng cái ___ để treo tranh.', 'đinh', 'đin', 'bua', '“đinh” là que sắt nhọn, vần inh.'],
-    ['Em thổi nến mừng ___ nhật.', 'sinh', 'sin', 'banh', '“sinh nhật” là ngày mình ra đời, vần inh.'],
+    ['Nam thổi nến mừng ___ nhật.', 'sinh', 'sin', 'banh', '“sinh nhật” là ngày mình ra đời, vần inh.'],
     ['Đèn không sáng vì hết ___.', 'pin', 'pinh', 'denpin', '“pin” cho điện để đèn sáng, vần in.'],
-    ['Em ___ phép mẹ đi chơi.', 'xin', 'xinh', 'me', '“xin” là hỏi để được cho phép. “xinh” là đẹp, dễ thương.'],
-    ['Búp bê của em trông rất ___.', 'xinh', 'xin', 'no', '“xinh” là đẹp, dễ thương. “xin” là hỏi để được cho phép.'],
+    ['Nam ___ phép mẹ đi chơi.', 'xin', 'xinh', 'me', '“xin” là hỏi để được cho phép. “xinh” là đẹp, dễ thương.'],
+    ['Búp bê của Mai trông rất ___.', 'xinh', 'xin', 'no', '“xinh” là đẹp, dễ thương. “xin” là hỏi để được cho phép.'],
     ['Cô giáo ___ bài tập ra giấy.', 'in', 'inh', 'vo', '“in” là làm chữ hiện lên giấy bằng máy, chỉ có vần in.'],
-    ['Em cắm hoa vào chiếc ___ sứ.', 'bình', 'bìn', 'hoa', '“bình” là đồ dùng để cắm hoa, đựng nước, vần inh.'],
-    ['Chiếc máy ___ giúp em học bài.', 'tính', 'tín', 'maytinh', '“máy tính” vần inh. “tín” có trong “tín hiệu”.'],
+    ['Mai cắm hoa vào chiếc ___ sứ.', 'bình', 'bìn', 'hoa', '“bình” là đồ dùng để cắm hoa, đựng nước, vần inh.'],
+    ['Chiếc máy ___ giúp Nam học bài.', 'tính', 'tín', 'maytinh', '“máy tính” vần inh. “tín” có trong “tín hiệu”.'],
     ['Chú ___ gác đứng trước cổng.', 'lính', 'lín', 'co', '“lính” là người trong quân đội, vần inh.'],
-    ['Từ trên ___ núi, em thấy cả ngôi làng.', 'đỉnh', 'đỉn', 'nui', '“đỉnh” là chỗ cao nhất, vần inh.']] },
+    ['Từ trên ___ núi, Nam thấy cả ngôi làng.', 'đỉnh', 'đỉn', 'nui', '“đỉnh” là chỗ cao nhất, vần inh.']] },
   uong: { n: 'uôn hay uông', tip: 'Hết tiếng, đầu lưỡi chạm lên trên là uôn (muốn, cuốn); tiếng ngân ra mũi là uông (chuông, uống, ruộng).', d: [
     ['Tiếng ___ chùa ngân vang.', 'chuông', 'chuôn', 'chuong', '“chuông” gõ vào kêu ngân dài, vần uông.'],
-    ['Chạy xong, em ___ một cốc nước.', 'uống', 'uốn', 'coc', '“uống” là đưa nước vào miệng. “uốn” là làm cho cong.'],
+    ['Chạy xong, Nam ___ một cốc nước.', 'uống', 'uốn', 'coc', '“uống” là đưa nước vào miệng. “uốn” là làm cho cong.'],
     ['Bác thợ ___ cong thanh tre.', 'uốn', 'uống', 'tre', '“uốn” là làm cho cong. “uống” là đưa nước vào miệng.'],
     ['Mẹ nhặt rau ___ để luộc.', 'muống', 'muốn', 'rau', '“rau muống” vần uông. “muốn” là mong được.'],
-    ['Lớn lên, em ___ làm cô giáo.', 'muốn', 'muống', 'cogiao', '“muốn” là mong được. “muống” có trong “rau muống”.'],
+    ['Lớn lên, Mai ___ làm cô giáo.', 'muốn', 'muống', 'cogiao', '“muốn” là mong được. “muống” có trong “rau muống”.'],
     ['Bác nông dân ra đồng cày ___.', 'ruộng', 'ruộn', 'lua', '“ruộng” là đất cấy lúa, vần uông.'],
     ['Con ___ chuồn đậu trên ngọn cỏ.', 'chuồn', 'chuồng', 'chuon', '“chuồn chuồn” là con vật có bốn cánh mỏng. “chuồng” là chỗ nhốt trâu, gà.'],
     ['Tối đến, gà vịt vào ___.', 'chuồng', 'chuồn', 'ga', '“chuồng” là chỗ nhốt gà, trâu. “chuồn” có trong “chuồn chuồn”.'],
     ['Bà trồng hai ___ rau cải.', 'luống', 'luốn', 'rau', '“luống” là dải đất đắp cao để trồng rau, vần uông.'],
-    ['Em cầm ___ lá sen giơ lên che nắng.', 'cuống', 'cuốn', 'sen', '“cuống” là phần nối lá, hoa với cây. “cuốn” dùng cho sách, truyện.'],
-    ['Em đọc xong một ___ truyện tranh.', 'cuốn', 'cuống', 'sach', '“cuốn” dùng cho sách, truyện. “cuống” là phần nối lá, hoa với cây.'],
+    ['Nam cầm ___ lá sen giơ lên che nắng.', 'cuống', 'cuốn', 'sen', '“cuống” là phần nối lá, hoa với cây. “cuốn” dùng cho sách, truyện.'],
+    ['Nam đọc xong một ___ truyện tranh.', 'cuốn', 'cuống', 'sach', '“cuốn” dùng cho sách, truyện. “cuống” là phần nối lá, hoa với cây.'],
     ['Mặt trời lặn ___ sau dãy núi.', 'xuống', 'xuốn', 'nui', '“xuống” trái với lên, vần uông.'],
     ['Con suối bắt ___ từ trên núi.', 'nguồn', 'nguồng', 'song', '“nguồn” là nơi dòng nước bắt đầu, vần uôn.'],
     ['Chú mèo ngáp dài vì ___ ngủ.', 'buồn', 'buồng', 'meo', '“buồn ngủ” là muốn ngủ. “buồng” là gian phòng, hoặc chùm quả chuối.'],
@@ -937,205 +1058,205 @@ const GROUPS = {
     ['Vịnh ___ có hàng nghìn đảo đá.', 'Hạ Long', ['hạ long', 'Hạ long'], 'bien', 'Tên vịnh có hai tiếng, viết hoa cả hai: Hạ Long.'],
     ['Lễ hội đền ___ ở tỉnh Phú Thọ.', 'Hùng', 'hùng', 'nha', 'Đền Hùng thờ các vua Hùng. Hùng là tên riêng nên viết hoa.'],
     ['Chị ___ là nữ anh hùng trẻ tuổi.', 'Võ Thị Sáu', ['võ thị sáu', 'Võ thị Sáu'], 'hoa', 'Tên người: viết hoa cả họ, chữ đệm và tên: Võ Thị Sáu.'],
-    ['Bạn thân của em tên là ___.', 'Mai', 'mai', 'be', 'Mai ở đây là tên người nên viết hoa.'],
+    ['Bạn thân của Nam tên là ___.', 'Mai', 'mai', 'be', 'Mai ở đây là tên người nên viết hoa.'],
     ['Sông ___ chảy qua Hà Nội.', 'Hồng', 'hồng', 'song', 'Hồng ở đây là tên con sông nên viết hoa.'],
-    ['Hè này, nhà em đi biển ___.', 'Nha Trang', ['nha trang', 'Nha trang'], 'bien', 'Tên thành phố biển có hai tiếng, viết hoa cả hai: Nha Trang.'],
+    ['Hè này, nhà Nam đi biển ___.', 'Nha Trang', ['nha trang', 'Nha trang'], 'bien', 'Tên thành phố biển có hai tiếng, viết hoa cả hai: Nha Trang.'],
     ['Núi ___ ở tỉnh Tây Ninh.', 'Bà Đen', ['bà đen', 'Bà đen'], 'nui', 'Tên núi có hai tiếng, viết hoa cả hai: Bà Đen.'],
     ['Cầu Rồng ở thành phố ___.', 'Đà Nẵng', ['đà nẵng', 'Đà nẵng'], 'cau', 'Tên thành phố có hai tiếng, viết hoa cả hai: Đà Nẵng.'],
     ['Vua ___ dời đô về Thăng Long.', 'Lý Thái Tổ', ['lý thái tổ', 'Lý thái tổ'], 'thap', 'Tên vua có ba tiếng, viết hoa cả ba: Lý Thái Tổ.'],
     ['Ngô Quyền thắng giặc trên sông ___.', 'Bạch Đằng', ['bạch đằng', 'Bạch đằng'], 'thuyen', 'Tên sông có hai tiếng, viết hoa cả hai: Bạch Đằng.'],
     ['Chú ___ nhà bên hay sang chơi.', 'Tuấn', 'tuấn', 'ong', 'Tuấn là tên người nên viết hoa. Chữ “nhà bên” không phải tên nên không viết hoa.'],
     ['Chợ nổi Cái Răng ở thành phố ___.', 'Cần Thơ', ['cần thơ', 'Cần thơ'], 'choq', 'Tên thành phố có hai tiếng, viết hoa cả hai: Cần Thơ.'],
-    ['Bạn ___ ngồi cạnh em trong lớp.', 'Thu Hà', ['thu hà', 'Thu hà'], 'be', 'Tên người có hai tiếng, viết hoa cả hai: Thu Hà.'],
+    ['Bạn ___ ngồi cạnh Nam trong lớp.', 'Thu Hà', ['thu hà', 'Thu hà'], 'be', 'Tên người có hai tiếng, viết hoa cả hai: Thu Hà.'],
     ['Làng gốm ___ ở bên sông Hồng.', 'Bát Tràng', ['bát tràng', 'Bát tràng'], 'bat', 'Tên làng có hai tiếng, viết hoa cả hai: Bát Tràng.'],
     ['Đảo lớn nhất nước ta là đảo ___.', 'Phú Quốc', ['phú quốc', 'Phú quốc'], 'bien', 'Tên đảo có hai tiếng, viết hoa cả hai: Phú Quốc.'],
     ['Vua ___ trả gươm cho Rùa Vàng.', 'Lê Lợi', ['lê lợi', 'Lê lợi'], 'rua', 'Tên người: viết hoa cả họ và tên: Lê Lợi.'],
-    ['Tổ quốc của em là ___.', 'Việt Nam', ['việt nam', 'Việt nam'], 'co', 'Tên nước ta có hai tiếng, viết hoa cả hai: Việt Nam.'],
+    ['Tổ quốc của chúng ta là ___.', 'Việt Nam', ['việt nam', 'Việt nam'], 'co', 'Tên nước ta có hai tiếng, viết hoa cả hai: Việt Nam.'],
     ['Thành phố ___ có nhiều hoa và rừng thông.', 'Đà Lạt', ['đà lạt', 'Đà lạt'], 'hoa', 'Tên thành phố có hai tiếng, viết hoa cả hai: Đà Lạt.']] },
   dau: { n: 'dấu câu cuối câu', tip: 'Kể một việc: dấu chấm. Hỏi điều chưa biết: dấu chấm hỏi. Kêu lên vui, ngạc nhiên: dấu chấm than.', d: [
     ['Bạn tên là gì___', '?', ['.', '!'], 'be', 'Câu có từ để hỏi “gì” nên cuối câu dùng dấu chấm hỏi.'],
-    ['Mẹ em là bác sĩ___', '.', ['?', '!'], 'bacsi', 'Câu này kể về mẹ nên cuối câu dùng dấu chấm.'],
+    ['Mẹ là bác sĩ___', '.', ['?', '!'], 'bacsi', 'Câu này kể về mẹ nên cuối câu dùng dấu chấm.'],
     ['Ôi, bông hoa đẹp quá___', '!', ['.', '?'], 'hoa', 'Có “Ôi” và “quá” tỏ ý khen, ngạc nhiên nên dùng dấu chấm than.'],
     ['Mấy giờ rồi hả mẹ___', '?', ['.', '!'], 'me', 'Câu có từ để hỏi “mấy” nên cuối câu dùng dấu chấm hỏi.'],
-    ['Em đi học bằng xe đạp___', '.', ['?', '!'], 'xe', 'Câu này kể việc em đi học nên cuối câu dùng dấu chấm.'],
+    ['Nam đi học bằng xe đạp___', '.', ['?', '!'], 'xe', 'Câu này kể việc Nam đi học nên cuối câu dùng dấu chấm.'],
     ['A, mẹ đã về rồi___', '!', ['.', '?'], 'me', 'Có “A” là tiếng reo vui nên dùng dấu chấm than.'],
     ['Vì sao lá cây rụng vào mùa thu___', '?', ['.', '!'], 'la', 'Câu có từ để hỏi “vì sao” nên cuối câu dùng dấu chấm hỏi.'],
     ['Con mèo nằm sưởi nắng bên thềm___', '.', ['?', '!'], 'meo', 'Câu này kể về con mèo nên cuối câu dùng dấu chấm.'],
     ['Ôi trời, lạnh quá___', '!', ['.', '?'], 'gio', 'Có “Ôi trời” là tiếng kêu lên nên dùng dấu chấm than.'],
     ['Ai đang hát ngoài sân thế___', '?', ['.', '!'], 'nhac', 'Câu có từ để hỏi “ai” nên cuối câu dùng dấu chấm hỏi.'],
-    ['Nhà em có bốn người___', '.', ['?', '!'], 'nha', 'Câu này kể về nhà em nên cuối câu dùng dấu chấm.'],
+    ['Nhà Nam có bốn người___', '.', ['?', '!'], 'nha', 'Câu này kể về nhà Nam nên cuối câu dùng dấu chấm.'],
     ['Ôi chao, diều bay cao quá___', '!', ['.', '?'], 'dieu', 'Có “Ôi chao” tỏ ý ngạc nhiên nên dùng dấu chấm than.'],
     ['Bao giờ thì đến Tết hả bà___', '?', ['.', '!'], 'banhchung', 'Câu có từ để hỏi “bao giờ” nên cuối câu dùng dấu chấm hỏi.'],
     ['Mùa thu, lá bàng chuyển sang màu đỏ___', '.', ['?', '!'], 'la', 'Câu này kể về lá bàng nên cuối câu dùng dấu chấm.'],
     ['Hoan hô, đội mình thắng rồi___', '!', ['.', '?'], 'cup', 'Có “Hoan hô” là tiếng reo mừng nên dùng dấu chấm than.'],
     ['Quyển sách này của ai___', '?', ['.', '!'], 'sach', 'Câu có từ để hỏi “ai” nên cuối câu dùng dấu chấm hỏi.'],
-    ['Bà em trồng rau sau nhà___', '.', ['?', '!'], 'rau', 'Câu này kể việc bà làm nên cuối câu dùng dấu chấm.'],
+    ['Bà trồng rau sau nhà___', '.', ['?', '!'], 'rau', 'Câu này kể việc bà làm nên cuối câu dùng dấu chấm.'],
     ['Chà, dưa hấu ngọt tuyệt___', '!', ['.', '?'], 'duahau', 'Có “Chà” và “tuyệt” tỏ ý khen nên dùng dấu chấm than.'],
     ['Bạn có thích đá cầu không___', '?', ['.', '!'], 'be', 'Câu có “có … không” là để hỏi nên cuối câu dùng dấu chấm hỏi.'],
-    ['Hôm qua, lớp em đi thăm vườn thú___', '.', ['?', '!'], 'voi', 'Câu này kể việc đã xảy ra nên cuối câu dùng dấu chấm.']] }
+    ['Hôm qua, lớp 3A đi thăm vườn thú___', '.', ['?', '!'], 'voi', 'Câu này kể việc đã xảy ra nên cuối câu dùng dấu chấm.']] }
 };
 /* ---------- câu có HAI chỗ trống: [câu, [đúng, sai], [đúng, sai], hình, giải thích từ 1, giải thích từ 2] ---------- */
 const DOI = {
   a: [
     ['Đàn ___ bay qua dòng ___.', ['chim', 'trim'], ['sông', 'xông'], 'chim', '“chim” viết ch.', '“sông” viết s; “xông” là lao tới.'],
     ['Mẹ ___ rau, bà nấu ___.', ['xào', 'sào'], ['cháo', 'tráo'], 'noi', '“xào” là đảo trên chảo; “sào” là gậy dài.', '“cháo” là món ăn; “tráo” là lén đổi.'],
-    ['Em đội ___ lá đi trong ___.', ['nón', 'lón'], ['nắng', 'lắng'], 'non', '“nón” là đồ đội đầu, viết n.', '“nắng” là ánh mặt trời; “lắng” có trong “lắng nghe”.'],
+    ['Nam đội ___ lá đi trong ___.', ['nón', 'lón'], ['nắng', 'lắng'], 'non', '“nón” là đồ đội đầu, viết n.', '“nắng” là ánh mặt trời; “lắng” có trong “lắng nghe”.'],
     ['Đêm rằm, ___ tròn, ___ lấp lánh.', ['trăng', 'chăng'], ['sao', 'xao'], 'trang', '“trăng” viết tr; “chăng” là kéo căng.', '“sao” viết s; “xao” có trong “xôn xao”.'],
     ['Bác lái đò ___ thuyền trên ___.', ['chèo', 'trèo'], ['sông', 'xông'], 'thuyen', '“chèo” thuyền viết ch; “trèo” là leo lên.', '“sông” viết s; “xông” là lao tới.'],
     ['Chú mèo ___ cây rình ___ sẻ.', ['trèo', 'chèo'], ['chim', 'trim'], 'meo', '“trèo” là leo lên; “chèo” là đẩy thuyền.', '“chim” viết ch.'],
     ['Ngoài vườn có ___, dưới ao có ___.', ['xoài', 'soài'], ['sen', 'xen'], 'sen', '“xoài” viết x.', '“sen” là loài hoa; “xen” là chen vào giữa.'],
-    ['Trời ___, em ăn quả ___ ngọt lịm.', ['nóng', 'lóng'], ['na', 'la'], 'na', '“nóng” trái với lạnh, viết n.', '“na” là tên quả; “la” là nói to.'],
+    ['Trời ___, Nam ăn quả ___ ngọt lịm.', ['nóng', 'lóng'], ['na', 'la'], 'na', '“nóng” trái với lạnh, viết n.', '“na” là tên quả; “la” là nói to.'],
     ['Cánh đồng ___ ngập ___ sau cơn mưa.', ['lúa', 'núa'], ['nước', 'lước'], 'lua', '“lúa” viết l.', '“nước” viết n.'],
-    ['Mẹ đi ___, mua cho em cái ___ đồ chơi.', ['chợ', 'trợ'], ['trống', 'chống'], 'trong', '“chợ” là nơi mua bán; “trợ” có trong “trợ giúp”.', '“trống” để đánh; “chống” là đỡ cho khỏi đổ.']],
+    ['Mẹ đi ___, mua cho Nam cái ___ đồ chơi.', ['chợ', 'trợ'], ['trống', 'chống'], 'trong', '“chợ” là nơi mua bán; “trợ” có trong “trợ giúp”.', '“trống” để đánh; “chống” là đỡ cho khỏi đổ.']],
   b: [
-    ['Em ___ sạch mớ ___ muống.', ['rửa', 'dửa'], ['rau', 'dau'], 'rau', '“rửa” viết r.', '“rau” viết r.'],
-    ['Cô ___ em làm hoa bằng ___.', ['dạy', 'giạy'], ['giấy', 'dấy'], 'hoa', '“dạy” học viết d.', '“giấy” viết gi.'],
+    ['Nam ___ sạch mớ ___ muống.', ['rửa', 'dửa'], ['rau', 'dau'], 'rau', '“rửa” viết r.', '“rau” viết r.'],
+    ['Cô ___ Nam làm hoa bằng ___.', ['dạy', 'giạy'], ['giấy', 'dấy'], 'hoa', '“dạy” học viết d.', '“giấy” viết gi.'],
     ['Con ___ gáy vang, cả nhà thức ___.', ['gà', 'ghà'], ['dậy', 'giậy'], 'ga', 'Đứng trước a viết g, không viết gh.', '“thức dậy” viết d.'],
-    ['Em ngồi trên ___ ăn que ___.', ['ghế', 'gế'], ['kem', 'cem'], 'kem', 'Đứng trước ê phải viết gh.', 'Đứng trước e phải viết k.'],
+    ['Nam ngồi trên ___ ăn que ___.', ['ghế', 'gế'], ['kem', 'cem'], 'kem', 'Đứng trước ê phải viết gh.', 'Đứng trước e phải viết k.'],
     ['Con ___ tha mồi qua ___ đá.', ['kiến', 'ciến'], ['kẽ', 'cẽ'], 'kien', 'Đứng trước i phải viết k.', '“kẽ” là khe nhỏ. Đứng trước e phải viết k.'],
-    ['Em ngồi ___ bà ___ chuyện.', ['nghe', 'nge'], ['kể', 'cể'], 'ba', 'Đứng trước e phải viết ngh.', 'Đứng trước ê phải viết k.'],
+    ['Nam ngồi ___ bà ___ chuyện.', ['nghe', 'nge'], ['kể', 'cể'], 'ba', 'Đứng trước e phải viết ngh.', 'Đứng trước ê phải viết k.'],
     ['Chị dùng ___ cắt ___ màu.', ['kéo', 'céo'], ['giấy', 'dấy'], 'keo', 'Đứng trước e phải viết k.', '“giấy” viết gi.'],
     ['Con ___ gặm cỏ, con ___ bơi dưới ao.', ['nghé', 'ngé'], ['cá', 'ká'], 'trau', 'Đứng trước e phải viết ngh.', 'Đứng trước a thì viết c.'],
-    ['Em về ___ vào dịp ___ hè.', ['quê', 'cuê'], ['nghỉ', 'ngỉ'], 'nha', 'Âm đầu “quờ” luôn viết là qu.', 'Đứng trước i phải viết ngh.'],
+    ['Nam về ___ vào dịp ___ hè.', ['quê', 'cuê'], ['nghỉ', 'ngỉ'], 'nha', 'Âm đầu “quờ” luôn viết là qu.', 'Đứng trước i phải viết ngh.'],
     ['Bà ngồi trên ___ xâu ___.', ['ghế', 'gế'], ['kim', 'cim'], 'kim', 'Đứng trước ê phải viết gh.', 'Đứng trước i phải viết k.']],
   c: [
-    ['Em ___ con mèo vào quyển ___.', ['vẽ', 'vẻ'], ['vở', 'vỡ'], 'tranh', '“vẽ” tranh dấu ngã; “vẻ” có trong “vui vẻ”.', '“vở” để viết bài; “vỡ” là tan ra nhiều mảnh.'],
+    ['Nam ___ con mèo vào quyển ___.', ['vẽ', 'vẻ'], ['vở', 'vỡ'], 'tranh', '“vẽ” tranh dấu ngã; “vẻ” có trong “vui vẻ”.', '“vở” để viết bài; “vỡ” là tan ra nhiều mảnh.'],
     ['Bố ___ lại cánh ___ gỗ.', ['sửa', 'sữa'], ['cửa', 'cữa'], 'cuaso', '“sửa” là chữa lại; “sữa” là thức uống.', '“cửa” viết dấu hỏi.'],
-    ['Cô ___ sĩ dặn em uống ___.', ['bác', 'bát'], ['sữa', 'sửa'], 'bacsi', '“bác sĩ” chữa bệnh; “bát” để đựng cơm.', '“sữa” là thức uống; “sửa” là chữa lại.'],
+    ['Cô ___ sĩ dặn Nam uống ___.', ['bác', 'bát'], ['sữa', 'sửa'], 'bacsi', '“bác sĩ” chữa bệnh; “bát” để đựng cơm.', '“sữa” là thức uống; “sửa” là chữa lại.'],
     ['Cả nhà ngồi quanh ___, mỗi người một ___ cơm.', ['bàn', 'bàng'], ['bát', 'bác'], 'bat', '“bàn” để ngồi ăn; “bàng” là tên cây.', '“bát” để đựng cơm; “bác” là anh, chị của bố mẹ.'],
-    ['Chúng em ___ vang, ai cũng vui ___.', ['hát', 'hác'], ['vẻ', 'vẽ'], 'nhac', '“hát” vần at.', '“vui vẻ” dấu hỏi; “vẽ” là vẽ tranh.'],
-    ['Em nhặt ___ trên bãi ___.', ['rác', 'rát'], ['cát', 'các'], 'bien', '“rác” là đồ bỏ đi; “rát” là đau như bỏng.', '“cát” ở bãi biển; “các” chỉ số nhiều.'],
+    ['Cả lớp ___ vang, ai cũng vui ___.', ['hát', 'hác'], ['vẻ', 'vẽ'], 'nhac', '“hát” vần at.', '“vui vẻ” dấu hỏi; “vẽ” là vẽ tranh.'],
+    ['Nam nhặt ___ trên bãi ___.', ['rác', 'rát'], ['cát', 'các'], 'bien', '“rác” là đồ bỏ đi; “rát” là đau như bỏng.', '“cát” ở bãi biển; “các” chỉ số nhiều.'],
     ['Nắng ___ trải khắp ngôi ___.', ['vàng', 'vàn'], ['làng', 'làn'], 'nha', '“vàng” là tên màu, vần ang.', '“làng” là nơi nhiều nhà ở; “làn” là giỏ xách.'],
     ['Gió biển ___ rượi, sóng ___ rì rào.', ['mát', 'mác'], ['vỗ', 'vổ'], 'bien', '“mát” vần at; “mác” là nhãn hàng.', '“vỗ” viết dấu ngã.'],
-    ['Em ___ quà về, bà cười vui ___.', ['mang', 'man'], ['vẻ', 'vẽ'], 'ba', '“mang” là đem theo, vần ang.', '“vui vẻ” dấu hỏi; “vẽ” là vẽ tranh.'],
+    ['Nam ___ quà về, bà cười vui ___.', ['mang', 'man'], ['vẻ', 'vẽ'], 'ba', '“mang” là đem theo, vần ang.', '“vui vẻ” dấu hỏi; “vẽ” là vẽ tranh.'],
     ['Ngôi nhà ___ nằm cạnh cây ___.', ['nhỏ', 'nhõ'], ['bàng', 'bàn'], 'cay', '“nhỏ” viết dấu hỏi.', '“bàng” là tên cây; “bàn” là đồ dùng.']],
   d: [
     ['Con ___ nhảy tõm xuống ao, con ___ trườn vào bụi.', ['ếch', 'ết'], ['rắn', 'rắng'], 'ech', '“ếch” vần êch.', '“rắn” vần ăn.'],
     ['Rau ___ mọc xanh bên bờ ___.', ['muống', 'muốn'], ['ruộng', 'ruộn'], 'rau', '“muống” vần uông; “muốn” là mong được.', '“ruộng” vần uông.'],
     ['Con ___ lông xoăn ngủ trong ___.', ['cừu', 'cìu'], ['chuồng', 'chuồn'], 'cuu', '“cừu” vần ưu.', '“chuồng” là chỗ nhốt; “chuồn” có trong “chuồn chuồn”.'],
-    ['Đêm ___ sáng, em nằm trên ___ nghe bà kể chuyện.', ['trăng', 'trăn'], ['giường', 'giườn'], 'trang', '“trăng” ở trên trời; “trăn” là rắn lớn.', '“giường” vần ương.'],
+    ['Đêm ___ sáng, Nam nằm trên ___ nghe bà kể chuyện.', ['trăng', 'trăn'], ['giường', 'giườn'], 'trang', '“trăng” ở trên trời; “trăn” là rắn lớn.', '“giường” vần ương.'],
     ['Tiếng ___ reo vang khắp sân ___.', ['chuông', 'chuôn'], ['trường', 'trườn'], 'truong', '“chuông” vần uông.', '“trường” là nơi học; “trườn” là bò sát đất.'],
     ['Ông đeo ___, đọc ___ sách dày.', ['kính', 'kín'], ['cuốn', 'cuống'], 'kinh', '“kính” đeo mắt; “kín” là không hở.', '“cuốn” sách vần uôn; “cuống” là phần nối lá với cây.'],
     ['Quả mít ___ thơm khắp ___.', ['chín', 'chính'], ['vườn', 'vường'], 'cay', '“chín” trái với xanh; “chính” là quan trọng nhất.', '“vườn” vần ươn.'],
-    ['Ngày ___, em mặc chiếc áo ___ mới.', ['Tết', 'Tếch'], ['trắng', 'trắn'], 'ao', '“Tết” vần êt.', '“trắng” vần ăng.'],
+    ['Ngày ___, Nam mặc chiếc áo ___ mới.', ['Tết', 'Tếch'], ['trắng', 'trắn'], 'ao', '“Tết” vần êt.', '“trắng” vần ăng.'],
     ['Chim hót ___ lo, diều ___ trên cao.', ['líu', 'lứu'], ['lượn', 'lượng'], 'dieu', '“líu lo” vần iu.', '“lượn” là bay vòng; “lượng” có trong “số lượng”.'],
-    ['Em ___ nước rồi ngồi ___ xuống cỏ.', ['uống', 'uốn'], ['bệt', 'bệch'], 'coc', '“uống” nước vần uông; “uốn” là làm cho cong.', '“ngồi bệt” là ngồi sát đất, vần êt.']]
+    ['Nam ___ nước rồi ngồi ___ xuống cỏ.', ['uống', 'uốn'], ['bệt', 'bệch'], 'coc', '“uống” nước vần uông; “uốn” là làm cho cong.', '“ngồi bệt” là ngồi sát đất, vần êt.']]
 };
 /* ---------- ghép âm đầu + vần: [lời đố, âm đầu, vần, âm đầu sai, vần sai, hình] ---------- */
 const GHEP = {
   a: [['Loài hoa mọc dưới ao, lá tròn to', 's', 'en', 'x', 'eng', 'sen'], ['Cây thân có đốt, dùng để đan rổ', 'tr', 'e', 'ch', 'ê', 'tre'], ['Đồ dùng để quét nhà', 'ch', 'ổi', 'tr', 'ỗi', 'choi'], ['Quả chua, vắt nước để uống', 'ch', 'anh', 'tr', 'an', 'chanh'], ['Đồ đội đầu làm bằng lá', 'n', 'ón', 'l', 'óng', 'non'],
     ['Cây cho hạt gạo', 'l', 'úa', 'n', 'ứa', 'lua'], ['Con vật giúp người kéo cày', 'tr', 'âu', 'ch', 'ao', 'trau'], ['Dòng nước lớn, thuyền bè qua lại', 's', 'ông', 'x', 'ôn', 'song'], ['Vật tròn, sáng trên trời đêm rằm', 'tr', 'ăng', 'ch', 'ăn', 'trang'], ['Có bánh lăn, dùng để đi lại', 'x', 'e', 's', 'ê', 'xe']],
   b: [['Đồ dùng để ngồi, có bốn chân', 'gh', 'ế', 'g', 'é', 'ghe'], ['Con của trâu', 'ngh', 'é', 'ng', 'ế', 'trau'], ['Con vật nhỏ xíu, hay tha mồi thành hàng', 'k', 'iến', 'c', 'iếng', 'kien'], ['Đồ dùng để cắt giấy', 'k', 'éo', 'c', 'áo', 'keo'], ['Việc làm bằng đôi tai', 'ngh', 'e', 'ng', 'ê', 'nhac'], ['Con vật gáy ò ó o', 'g', 'à', 'gh', 'àn', 'ga'],
-    ['Món ăn lạnh và ngọt của mùa hè', 'k', 'em', 'c', 'êm', 'kem'], ['Con vật có bờm, chạy rất nhanh', 'ng', 'ựa', 'ngh', 'ụa', 'ngua'], ['Nơi ông bà ở, có đồng lúa, lũy tre', 'qu', 'ê', 'c', 'e', 'nha'], ['Đồ mềm để kê đầu khi ngủ', 'g', 'ối', 'gh', 'ói', 'giuong'], ['Thổi mát rượi, làm lá cây lay động', 'gi', 'ó', 'd', 'ỏ', 'gio']],
+    ['Món ăn lạnh và ngọt của mùa hè', 'k', 'Nam', 'c', 'êm', 'kem'], ['Con vật có bờm, chạy rất nhanh', 'ng', 'ựa', 'ngh', 'ụa', 'ngua'], ['Nơi ông bà ở, có đồng lúa, lũy tre', 'qu', 'ê', 'c', 'e', 'nha'], ['Đồ mềm để kê đầu khi ngủ', 'g', 'ối', 'gh', 'ói', 'giuong'], ['Thổi mát rượi, làm lá cây lay động', 'gi', 'ó', 'd', 'ỏ', 'gio']],
   c: [['Miếng vải để lau mặt', 'kh', 'ăn', 'k', 'ăng', 'khan'], ['Dùng để nhai thức ăn', 'r', 'ăng', 'd', 'ăn', 'rang'], ['Con vật dài, không chân, biết trườn', 'r', 'ắn', 'd', 'ắng', 'ran'], ['Đồ đeo trước mắt để nhìn rõ hơn', 'k', 'ính', 'c', 'ín', 'kinh'], ['Quả đã ăn được, trái với xanh', 'ch', 'ín', 'tr', 'ính', 'chuoi'],
     ['Đan sợi thành vải', 'd', 'ệt', 'gi', 'ệch', 'khan'], ['Màu của bông, của mây', 'tr', 'ắng', 'ch', 'ắn', 'troi'], ['Que sắt nhọn đóng lên tường', 'đ', 'inh', 'd', 'in', 'bua'], ['Trái với dài', 'ng', 'ắn', 'ngh', 'ắng', 'but'], ['Không ngay ngắn, bị nghiêng', 'l', 'ệch', 'n', 'ệt', 'tranh'], ['Ánh sáng ấm áp của mặt trời', 'n', 'ắng', 'l', 'ắn', 'mattroi']],
-  d: [['Đất trồng cây, trồng rau quanh nhà', 'v', 'ườn', 'd', 'ường', 'rau'], ['Nơi em đến học mỗi ngày', 'tr', 'ường', 'ch', 'ườn', 'truong'], ['Gõ vào kêu boong boong ở chùa', 'ch', 'uông', 'tr', 'uôn', 'chuong'], ['Đất để cấy lúa', 'r', 'uộng', 'd', 'uộn', 'lua'], ['Con vật lông xoăn, cho len', 'c', 'ừu', 'k', 'ìu', 'cuu'],
+  d: [['Đất trồng cây, trồng rau quanh nhà', 'v', 'ườn', 'd', 'ường', 'rau'], ['Nơi đến học mỗi ngày', 'tr', 'ường', 'ch', 'ườn', 'truong'], ['Gõ vào kêu boong boong ở chùa', 'ch', 'uông', 'tr', 'uôn', 'chuong'], ['Đất để cấy lúa', 'r', 'uộng', 'd', 'uộn', 'lua'], ['Con vật lông xoăn, cho len', 'c', 'ừu', 'k', 'ìu', 'cuu'],
     ['Đồ dùng để nằm ngủ', 'gi', 'ường', 'd', 'ườn', 'giuong'], ['Quả có nhiều hạt đỏ mọng', 'l', 'ựu', 'n', 'ịu', 'luu'], ['Con vật mình dài, trơn, sống trong bùn', 'l', 'ươn', 'n', 'ương', 'ran'], ['Chỗ nhốt gà, nhốt lợn', 'ch', 'uồng', 'tr', 'uồn', 'ga'], ['Tấm kính để soi mặt', 'g', 'ương', 'gh', 'ươn', 'guong'], ['Mong được có, được làm', 'm', 'uốn', 'n', 'uống', 'qua']]
 };
 /* ---------- xếp thành câu: các mảnh theo đúng thứ tự, hình; [2] = thứ tự khác cũng đúng ---------- */
 const XEP = {
-  a: [[['Chim sẻ', 'nhặt', 'thóc', 'trên sân.'], 'chim'], [['Em', 'giúp', 'mẹ', 'nhặt rau.'], 'rau'], [['Bà', 'kể', 'chuyện', 'cho em nghe.'], 'ba'], [['Chú mèo', 'trèo', 'lên', 'cây cau.'], 'meo'], [['Mẹ', 'đi chợ', 'mua', 'rau muống.'], 'choq'], [['Ông', 'trồng', 'cây xoài', 'trước sân.'], 'xoai'], [['Dòng sông', 'chảy', 'quanh', 'làng em.'], 'song'], [['Mặt trăng', 'tròn', 'như', 'quả bóng.'], 'trang'], [['Em', 'tưới nước', 'cho', 'vườn hoa.'], 'hoa'], [['Cô giáo', 'dạy', 'chúng em', 'tập viết.'], 'cogiao']],
-  b: [[['Bác nông dân', 'gặt lúa', 'ngoài', 'đồng.'], 'lua'], [['Con thuyền', 'chở', 'đầy', 'dưa hấu.'], 'thuyen'], [['Các bạn', 'thả diều', 'trên', 'bờ đê.'], 'dieu'], [['Chú ếch', 'ngồi', 'trên', 'lá sen.'], 'ech'], [['Gà trống', 'gáy', 'vang', 'cả xóm.'], 'ga'], [['Bố', 'sửa', 'chiếc xe đạp', 'cho em.'], 'xe'], [['Mùa xuân', 'đến,', 'trăm hoa', 'đua nở.'], 'hoa'], [['Mưa', 'rơi', 'lộp độp', 'trên mái nhà.'], 'mua', [['Mưa', 'lộp độp', 'rơi', 'trên mái nhà.']]], [['Cả nhà', 'quây quần', 'bên', 'mâm cơm.'], 'bat'], [['Đèn lồng', 'thắp sáng', 'cả', 'con ngõ.'], 'den']],
-  c: [[['Ngày Tết,', 'cả nhà', 'cùng', 'gói', 'bánh chưng.'], 'banhchung'], [['Buổi chiều,', 'em', 'dắt trâu', 'về', 'chuồng.'], 'trau'], [['Những', 'cánh cò', 'bay', 'trên', 'đồng lúa.'], 'conco'], [['Đêm rằm,', 'chúng em', 'rước đèn', 'quanh', 'làng.'], 'den'], [['Bạn Nam', 'tặng', 'em', 'một', 'quyển sách.'], 'sach'], [['Con đường', 'làng', 'rợp', 'bóng', 'tre.'], 'tre'], [['Bà', 'ngồi', 'đan', 'rổ', 'bên thềm.'], 'ro', [['Bà', 'đan', 'rổ', 'ngồi', 'bên thềm.']]], [['Đàn trâu', 'thong thả', 'gặm', 'cỏ', 'non.'], 'trau']]
+  a: [[['Chim sẻ', 'nhặt', 'thóc', 'trên sân.'], 'chim'], [['Nam', 'giúp', 'mẹ', 'nhặt rau.'], 'rau'], [['Bà', 'kể', 'chuyện', 'cho cháu nghe.'], 'ba'], [['Chú mèo', 'trèo', 'lên', 'cây cau.'], 'meo'], [['Mẹ', 'đi chợ', 'mua', 'rau muống.'], 'choq'], [['Ông', 'trồng', 'cây xoài', 'trước sân.'], 'xoai'], [['Dòng sông', 'chảy', 'quanh', 'làng.'], 'song'], [['Mặt trăng', 'tròn', 'như', 'quả bóng.'], 'trang'], [['Nam', 'tưới nước', 'cho', 'vườn hoa.'], 'hoa'], [['Cô giáo', 'dạy', 'cả lớp', 'tập viết.'], 'cogiao']],
+  b: [[['Bác nông dân', 'gặt lúa', 'ngoài', 'đồng.'], 'lua'], [['Con thuyền', 'chở', 'đầy', 'dưa hấu.'], 'thuyen'], [['Các bạn', 'thả diều', 'trên', 'bờ đê.'], 'dieu'], [['Chú ếch', 'ngồi', 'trên', 'lá sen.'], 'ech'], [['Gà trống', 'gáy', 'vang', 'cả xóm.'], 'ga'], [['Bố', 'sửa', 'chiếc xe đạp', 'cho con.'], 'xe'], [['Mùa xuân', 'đến,', 'trăm hoa', 'đua nở.'], 'hoa'], [['Mưa', 'rơi', 'lộp độp', 'trên mái nhà.'], 'mua', [['Mưa', 'lộp độp', 'rơi', 'trên mái nhà.']]], [['Cả nhà', 'quây quần', 'bên', 'mâm cơm.'], 'bat'], [['Đèn lồng', 'thắp sáng', 'cả', 'con ngõ.'], 'den']],
+  c: [[['Ngày Tết,', 'cả nhà', 'cùng', 'gói', 'bánh chưng.'], 'banhchung'], [['Buổi chiều,', 'Nam', 'dắt trâu', 'về', 'chuồng.'], 'trau'], [['Những', 'cánh cò', 'bay', 'trên', 'đồng lúa.'], 'conco'], [['Đêm rằm,', 'cả lớp', 'rước đèn', 'quanh', 'làng.'], 'den'], [['Bạn Lan', 'tặng', 'Nam', 'một', 'quyển sách.'], 'sach'], [['Con đường', 'làng', 'rợp', 'bóng', 'tre.'], 'tre'], [['Bà', 'ngồi', 'đan', 'rổ', 'bên thềm.'], 'ro', [['Bà', 'đan', 'rổ', 'ngồi', 'bên thềm.']]], [['Đàn trâu', 'thong thả', 'gặm', 'cỏ', 'non.'], 'trau']]
 };
 /* ---------- bảy chương: chỗ nào cũng chạm vào từ là nhận ngay, khác nhau ở việc bạn nhỏ làm ---------- */
 /* ---------- NGÂN HÀNG BỔ SUNG: câu | đúng | sai,sai | hình | giải thích ---------- */
 const MORE = {
 sx: `Con ốc ___ bò chậm trên lá.|sên|xên|oc|“ốc sên” viết với s.
-Mẹ mua cho em chiếc áo màu ___.|xám|sám|ao|“xám” là tên màu, viết với x.
+Mẹ mua cho Nam chiếc áo màu ___.|xám|sám|ao|“xám” là tên màu, viết với x.
 Bà ___ kim để vá áo.|xỏ|sỏ|kim|“xỏ” là luồn sợi chỉ qua lỗ kim, viết với x.
 Chiếc ___ nhựa đựng đầy nước.|xô|sô|coc|“xô” là đồ đựng nước, viết với x.
 Tiếng ___ nổ ầm ầm trong cơn mưa.|sấm|xấm|mua|“sấm” là tiếng nổ lớn trên trời, viết với s.
 Mặt hồ phẳng lặng, không một gợn ___.|sóng|xóng|song|“sóng” là nước nhấp nhô, viết với s.
-Em ___ lỗi bạn vì làm gãy bút.|xin|sin|but|“xin lỗi” viết với x.
+Nam ___ lỗi bạn vì làm gãy bút.|xin|sin|but|“xin lỗi” viết với x.
 Mẹ nấu canh chua với quả ___.|sấu|xấu|qua|“sấu” là quả chua để nấu canh. “xấu” là trái với đẹp.
-Em làm ___ bài rồi mới đi chơi.|xong|song|vo|“xong” là đã làm hết. “song” có trong “song cửa sổ”.
+Nam làm ___ bài rồi mới đi chơi.|xong|song|vo|“xong” là đã làm hết. “song” có trong “song cửa sổ”.
 Chú thợ ___ nhà bằng gạch đỏ.|xây|sây|nha|“xây” là làm nhà, làm tường, viết với x.
-Chúng em đá bóng trên ___ cỏ.|sân|xân|co|“sân” là khoảng đất rộng và phẳng, viết với s.`,
+Cả lớp đá bóng trên ___ cỏ.|sân|xân|co|“sân” là khoảng đất rộng và phẳng, viết với s.`,
 chtr: `Bà có mái tóc ___ như mây.|trắng|chắng|ba|“trắng” là tên màu, viết với tr.
 Mẹ ___ quả bưởi cho cả nhà ăn.|chia|tria|qua|“chia” là tách ra thành phần, viết với ch.
 Bạn Hùng ___ nhanh nhất lớp.|chạy|trạy|giay|“chạy” là di chuyển nhanh bằng chân, viết với ch.
-Em bé ngủ ngon ___ nôi.|trong|chong|be|“trong” trái với ngoài, viết với tr.
+Nam ngủ ngon ___ chăn ấm.|trong|chong|giuong|“trong” trái với ngoài, viết với tr.
 Cái ___ phơi trước hiên đã khô.|chiếu|triếu|giuong|“chiếu” là đồ dùng trong nhà, viết với ch.
 Nước suối ___ vắt, nhìn thấy cả đáy.|trong|chong|song|“trong vắt” là rất trong, viết với tr.
-Em ___ cô giáo khi vào lớp.|chào|trào|cogiao|“chào” là lời nói khi gặp nhau. “trào” là dâng lên và tràn ra.
+Nam ___ cô giáo khi vào lớp.|chào|trào|cogiao|“chào” là lời nói khi gặp nhau. “trào” là dâng lên và tràn ra.
 Mùa thu, bầu ___ xanh và cao.|trời|chời|la|“trời” viết với tr.`,
-ln: `Bàn tay mẹ ___ niu em mỗi tối.|nâng|lâng|me|“nâng niu” viết với n ở cả hai tiếng.
+ln: `Bàn tay mẹ ___ niu Nam mỗi tối.|nâng|lâng|me|“nâng niu” viết với n ở cả hai tiếng.
 Chú gà trống có bộ ___ rực rỡ.|lông|nông|ga|“lông” mọc trên mình con vật. “nông” là không sâu.
-Ao này ___ nên em lội được.|nông|lông|ca|“nông” là không sâu. “lông” mọc trên mình con vật.
+Ao này ___ nên Nam lội được.|nông|lông|ca|“nông” là không sâu. “lông” mọc trên mình con vật.
 Quả bóng ___ tròn trên sân cỏ.|lăn|năn|co|“lăn” là quay tròn và di chuyển, viết với l.
 Trên bàn có một ___ hoa tươi.|lọ|nọ|hoa|“lọ” là đồ đựng nhỏ. “nọ” là kia, như hôm nọ.
 Hôm ___ là sinh nhật bạn Mai.|nay|lay|banh|“hôm nay” là ngày này. “lay” là làm rung nhẹ.
 Gió ___ nhẹ những cành hoa.|lay|nay|gio|“lay” là làm rung nhẹ. “nay” có trong “hôm nay”.
-Em bé ___ dần, biết đi rồi biết chạy.|lớn|nớn|be|“lớn” trái với bé, viết với l.
-Mẹ đan cho em chiếc áo ___.|len|nen|ao|“len” là sợi làm từ lông cừu, viết với l.
+Chú nghé ___ dần, biết đi rồi biết chạy.|lớn|nớn|trau|“lớn” trái với nhỏ, viết với l.
+Mẹ đan cho Nam chiếc áo ___.|len|nen|ao|“len” là sợi làm từ lông cừu, viết với l.
 Mặt hồ ___ lánh ánh nắng.|lấp|nấp|song|“lấp lánh” viết với l ở cả hai tiếng. “nấp” là trốn.
-Chúng em chơi trò trốn tìm, em ___ sau cánh cửa.|nấp|lấp|cuaso|“nấp” là trốn. “lấp” là làm đầy chỗ trống.`,
+Cả lớp chơi trò trốn tìm, Nam ___ sau cánh cửa.|nấp|lấp|cuaso|“nấp” là trốn. “lấp” là làm đầy chỗ trống.`,
 rdgi: `Con ___ con nằm ngủ trong hang.|rắn|dắn,giắn|ran|“rắn” là con vật không chân, viết với r.
 Cô gái chải mái tóc ___.|dài|rài,giài|me|“dài” trái với ngắn, viết với d.
-Ông em rất ___ làm vườn.|giỏi|dỏi,rỏi|ong|“giỏi” là làm rất tốt, viết với gi.
-Trời ___ nên em mặc áo ấm.|rét|dét,giét|ao|“rét” là lạnh, viết với r.
-Mỗi tuần, lớp em có hai ___ tập vẽ.|giờ|dờ,rờ|tranh|“giờ” chỉ thời gian, viết với gi.
+Ông rất ___ làm vườn.|giỏi|dỏi,rỏi|ong|“giỏi” là làm rất tốt, viết với gi.
+Trời ___ nên Nam mặc áo ấm.|rét|dét,giét|ao|“rét” là lạnh, viết với r.
+Mỗi tuần, lớp 3A có hai ___ tập vẽ.|giờ|dờ,rờ|tranh|“giờ” chỉ thời gian, viết với gi.
 Bạn Nam ___ cả đoàn đi tham quan.|dẫn|giẫn,rẫn|truong|“dẫn” là đưa đi cùng, viết với d.
 Cánh ___ xanh có nhiều cây to.|rừng|dừng,giừng|cay|“rừng” là nơi có rất nhiều cây. “dừng” là đứng lại.
 Xe buýt ___ lại ở cổng trường.|dừng|rừng,giừng|xe|“dừng” là đứng lại. “rừng” là nơi có rất nhiều cây.
-Bà cho em một ___ cam đầy.|giỏ|dỏ,rỏ|cam|“giỏ” là đồ đựng có quai, viết với gi.`,
+Bà cho Nam một ___ cam đầy.|giỏ|dỏ,rỏ|cam|“giỏ” là đồ đựng có quai, viết với gi.`,
 hn: `Con đường này rất ___ đi.|dễ|dể|xe|“dễ” trái với khó, viết dấu ngã.
 Trời đang nắng ___ đổ mưa.|bỗng|bổng|mua|“bỗng” là đột nhiên, viết dấu ngã.
-Em ___ tay thật kỹ trước khi ăn.|rửa|rữa|tay|“rửa” viết dấu hỏi.
+Nam ___ tay thật kỹ trước khi ăn.|rửa|rữa|tay|“rửa” viết dấu hỏi.
 Những quả ổi chín ___ mùi thơm.|tỏa|tõa|qua|“tỏa” là bay ra khắp nơi, viết dấu hỏi.
-Ông em năm nay đã bảy mươi ___.|tuổi|tuỗi|ong|“tuổi” viết dấu hỏi.
-Em đã đọc hết quyển sách, giờ em đọc ___ khác.|quyển|quyễn|sach|“quyển” viết dấu hỏi: quyển sách, quyển vở.
-Chúng em ___ phép với ông bà.|lễ|lể|ba|“lễ phép” viết dấu ngã.
+Ông năm nay đã bảy mươi ___.|tuổi|tuỗi|ong|“tuổi” viết dấu hỏi.
+Nam đã đọc hết quyển sách, giờ Nam đọc ___ khác.|quyển|quyễn|sach|“quyển” viết dấu hỏi: quyển sách, quyển vở.
+Cả lớp ___ phép với ông bà.|lễ|lể|ba|“lễ phép” viết dấu ngã.
 Xe chạy qua ___ ba rồi rẽ trái.|ngã|ngả|xe|“ngã ba” là chỗ đường tách ra, viết dấu ngã.`,
 an: `Bố trồng một ___ hoa trước nhà.|giàn|giàng|hoa|“giàn” là khung cho cây leo, vần an.
-Em viết bài trên ___ đen.|bảng|bản|truong|“bảng” là chỗ viết phấn, vần ang. “bản” là làng ở miền núi.
+Nam viết bài trên ___ đen.|bảng|bản|truong|“bảng” là chỗ viết phấn, vần ang. “bản” là làng ở miền núi.
 Người dân trong ___ sống ở nhà sàn.|bản|bảng|nha|“bản” là làng ở miền núi. “bảng” là chỗ viết phấn.
 Mẹ xếp quần áo thành từng ___.|hàng|hàn|ao|“hàng” là dãy thẳng, vần ang.
 Chú mèo có bộ lông màu ___.|vàng|vàn|meo|“vàng” là tên màu, vần ang.
-Em đếm từ một đến một ___.|ngàn|ngàng|vo|“ngàn” là nghìn, vần an.
+Nam đếm từ một đến một ___.|ngàn|ngàng|vo|“ngàn” là nghìn, vần an.
 Bạn Lan có giọng hát ___ vọng.|vang|van|nhac|“vang vọng” vần ang.
 Chị ___ rổ rau ra bến sông rửa.|mang|man|rau|“mang” là cầm theo, vần ang.
 Các bạn đứng xếp thành hai hàng ___.|ngang|ngan|co|“ngang” trái với dọc. “ngan” là con vật giống vịt.
 Bầy ___ bơi trên ao cùng đàn vịt.|ngan|ngang|vit|“ngan” là con vật giống vịt. “ngang” là trái với dọc.`,
 ac: `Bà rang ___ rồi giã làm muối.|lạc|lạt|bat|“lạc” là đậu phộng, vần ac.
-Trời nóng, em bật quạt cho ___.|mát|mác|gio|“mát” trái với nóng, vần at.
+Trời nóng, Nam bật quạt cho ___.|mát|mác|gio|“mát” trái với nóng, vần at.
 Chú ngựa vằn ___ nước bên suối.|khát|khác|ngua|“khát” là muốn uống nước. “khác” là không giống.
 Hai chiếc áo này có màu ___ nhau.|khác|khát|ao|“khác” là không giống. “khát” là muốn uống nước.
-Em làm rơi cái ___ sứ xuống đất.|bát|bác|bat|“bát” để đựng cơm. “bác” là anh của bố hoặc mẹ.
+Nam làm rơi cái ___ sứ xuống đất.|bát|bác|bat|“bát” để đựng cơm. “bác” là anh của bố hoặc mẹ.
 Mẹ thái ___ cà rốt mỏng.|lát|lác|tho|“lát” là miếng mỏng, vần at.
 Dòng ___ đổ từ trên cao xuống trắng xóa.|thác|thát|song|“thác” là nước đổ từ trên cao xuống, vần ac.
 Chiếc nhẫn làm bằng ___.|bạc|bạt|no|“bạc” là kim loại trắng, quý. “bạt” là tấm vải dày.
 Mái lều che bằng tấm ___.|bạt|bạc|nha|“bạt” là tấm vải dày. “bạc” là kim loại trắng, quý.`,
-ck: `Bạn Lan ___ tay em qua đường.|cầm|kầm,qầm|tay
+ck: `Bạn Lan ___ tay Nam qua đường.|cầm|kầm,qầm|tay
 Chú ___ bò ngang trên cát.|cua|kua,qua|cua
 Quyển sách ___ rất hay.|cũ|kũ|sach
-Em ẵm con búp bê và ___ chuyện cho nó nghe.|kể|cể|be
+Mai ẵm con búp bê và ___ chuyện cho nó nghe.|kể|cể|be
 Chiếc ___ áo bị tuột chỉ.|cúc|kúc|ao
-Ông mua cho em gói ___ dừa.|kẹo|cẹo|keoan
+Ông mua cho Nam gói ___ dừa.|kẹo|cẹo|keoan
 Trên ___ có nhiều sách hay.|kệ|cệ|sach
 Con ___ đêm kêu “cú cú” trên cây.|cú|kú|chim
 Quả ___ có vị ngọt và màu cam.|quýt|cuýt,kuýt|cam|“quýt” viết với q đi liền u.`,
 gh: `Bạn Lan ___ chép bài cẩn thận.|ghi|gi|vo
 Con ___ mái cục tác trong vườn.|gà|ghà|ga
-Em ___ hai mảnh giấy lại với nhau.|ghép|gép|giay
+Nam ___ hai mảnh giấy lại với nhau.|ghép|gép|giay
 Chú mèo ngồi trên chiếc ___ mây.|ghế|gế|meo
 Mẹ ___ quần áo thật phẳng.|gấp|ghấp|ao
 Đường lên núi rất ___ ghề.|gồ|ghồ|nui
 Con đường ___ ghềnh làm xe xóc nảy.|gập|ghập|xe
-Ông em có chiếc ___ bằng trúc.|gậy|ghậy|ong
+Ông có chiếc ___ bằng trúc.|gậy|ghậy|ong
 Chiếc thuyền chở đầy khúc ___.|gỗ|ghỗ|thuyen
-Sáng nào chuông cũng ___ em dậy.|gọi|ghọi|chuong
+Sáng nào chuông cũng ___ Nam dậy.|gọi|ghọi|chuong
 Bạn ấy rất ___ nói dối.|ghét|gét|be`,
 ng: `Con ___ đang gặm cỏ bên đường.|ngựa|nghựa|ngua
 Chiếc thuyền ___ sang một bên.|nghiêng|ngiêng|thuyen
-Buổi tối, em ___ rất sớm.|ngủ|nghủ|giuong
+Buổi tối, Nam ___ rất sớm.|ngủ|nghủ|giuong
 Quả dưa này rất ___.|ngọt|nghọt|duahau
-Em ___ cô giáo giảng bài.|nghe|nge|cogiao
-Em ___ bên cửa sổ ngắm mưa.|ngồi|nghồi|cuaso
+Nam ___ cô giáo giảng bài.|nghe|nge|cogiao
+Nam ___ bên cửa sổ ngắm mưa.|ngồi|nghồi|cuaso
 Bác nông dân làm ___ trồng lúa.|nghề|ngề|lua
-Chúng em được ___ hè ba tháng.|nghỉ|ngỉ|bien
-Nhà em ở cuối ___.|ngõ|nghõ|nha
+Cả lớp được ___ hè ba tháng.|nghỉ|ngỉ|bien
+Nhà Nam ở cuối ___.|ngõ|nghõ|nha
 Bà ___ một bài thơ cho cháu nghe.|ngâm|nghâm|ba`,
 iu: `Con chim ___ lo hót trên cành.|líu|lứu|chim|“líu lo” vần iu.
 Chú bộ đội ___ người bị nước cuốn.|cứu|cíu|bacsi|“cứu” là giúp thoát nguy hiểm, vần ưu.
@@ -1143,29 +1264,29 @@ Bà ___ khách ở lại ăn cơm.|lưu|liu|ba|“lưu” là giữ lại, vần
 Con ___ non rúc vào lòng mẹ.|cừu|cìu|cuu|“cừu” vần ưu.
 Những chùm vải chín ___ cành.|trĩu|trữu|qua|“trĩu cành” vần iu.
 Trên cây có một quả ___ đỏ.|lựu|lịu|luu|“lựu” vần ưu.
-Bác em là một ___ chiến binh.|cựu|cịu|ong|“cựu” là đã từng, vần ưu.
-Em ___ khó học bài mỗi tối.|chịu|chựu|vo|“chịu khó” vần iu.
+Bác là một ___ chiến binh.|cựu|cịu|ong|“cựu” là đã từng, vần ưu.
+Nam ___ khó học bài mỗi tối.|chịu|chựu|vo|“chịu khó” vần iu.
 Gió thổi ___ hiu bên bờ ao.|hiu|hưu|gio|“hiu hiu” vần iu.`,
 uon: `Trong ___ có nhiều cây ăn quả.|vườn|vường|xoai|“vườn” vần ươn.
 Mẹ nêm chút ___ vào nồi canh.|tương|tươn|noi|“tương” là món chấm làm từ đậu, vần ương.
-Em bị ngã, đầu gối có vết ___.|thương|thươn|thuoc|“vết thương” vần ương.
+Nam bị ngã, đầu gối có vết ___.|thương|thươn|thuoc|“vết thương” vần ương.
 Các bạn đi trên con ___ nhỏ.|đường|đườn|xe|“đường” vần ương.
 Mặt trời lên, ___ tan dần.|sương|sươn|mattroi|“sương” vần ương.
 Con mèo ___ mình rồi nhảy xuống.|vươn|vương|meo|“vươn” là duỗi dài ra, vần ươn.
-Em ___ sách ở thư viện trường.|mượn|mượng|sach|“mượn” vần ươn.
+Nam ___ sách ở thư viện trường.|mượn|mượng|sach|“mượn” vần ươn.
 Đàn chim ___ vòng trên cao.|lượn|lượng|chim|“lượn” là bay vòng, vần ươn.
-Bà cho em viên kẹo ___.|đường|đườn|keoan|“đường” là chất ngọt, vần ương.
+Bà cho Nam viên kẹo ___.|đường|đườn|keoan|“đường” là chất ngọt, vần ương.
 Hoa nhài có ___ thơm dịu.|hương|hươn|hoa|“hương” là mùi thơm, vần ương.`,
 aw: `Chú ___ trườn qua bụi cỏ.|rắn|rắng|ran|“rắn” vần ăn.
-Em mặc áo ___ đến trường.|trắng|trắn|ao|“trắng” vần ăng.
-Mẹ lấy ___ lau mặt cho em.|khăn|khăng|khan|“khăn” vần ăn.
+Nam mặc áo ___ đến trường.|trắng|trắn|ao|“trắng” vần ăng.
+Mẹ lấy ___ lau mặt cho Nam.|khăn|khăng|khan|“khăn” vần ăn.
 Con đường này rất ___, đi một lúc là tới.|ngắn|ngắng|xe|“ngắn” trái với dài, vần ăn.
 Trưa hè, ___ chói chang.|nắng|nắn|mattroi|“nắng” vần ăng.
-Bà ___ em phải ngoan ngoãn.|dặn|dặng|ba|“dặn” là bảo cho nhớ, vần ăn.
-Em cố ___ viết chữ thật đẹp.|gắng|gắn|vo|“cố gắng” vần ăng. “gắn” là làm cho dính lại.
+Bà ___ Nam phải ngoan ngoãn.|dặn|dặng|ba|“dặn” là bảo cho nhớ, vần ăn.
+Nam cố ___ viết chữ thật đẹp.|gắng|gắn|vo|“cố gắng” vần ăng. “gắn” là làm cho dính lại.
 Mặt bàn được bào ___ lì.|phẳng|phẳn|ban|“phẳng” là không gồ ghề, vần ăng.`,
 et: `Chú ___ xanh ngồi trên lá sen.|ếch|ết|ech|“ếch” vần êch.
-Ngày ___, em được mặc áo mới.|Tết|Tếch|banhchung|“Tết” vần êt, viết hoa vì là tên ngày lễ.
+Ngày ___, Nam được mặc áo mới.|Tết|Tếch|banhchung|“Tết” vần êt, viết hoa vì là tên ngày lễ.
 Bà ngồi ___ vải bên khung cửi.|dệt|dệch|ao|“dệt” là làm ra vải, vần êt.
 Xe đi qua để lại ___ bánh trên cát.|vết|vếch|xe|“vết” vần êt.
 Chiếc mũ đội ___ trông rất buồn cười.|lệch|lệt|non|“lệch” là không ngay ngắn, vần êch.
@@ -1174,40 +1295,40 @@ Trò chơi ___ thúc, cả lớp vỗ tay.|kết|kếch|tay|“kết thúc” v�
 Cái mũi ___ của chú hề thật vui.|hếch|hết|be|“hếch” là chếch lên phía trên, vần êch.
 Bạn Nam chạy một mạch nên ___ lả.|mệt|mệch|giay|“mệt” vần êt.
 Tính ___ của bạn ấy rất tốt.|nết|nếch|be|“tính nết” vần êt.`,
-inh: `Gia ___ em có bốn người.|đình|đìn|nha|“gia đình” vần inh.
-Em ___ phép cô ra ngoài.|xin|xinh|cogiao|“xin” là hỏi để được cho. “xinh” là đẹp, dễ thương.
+inh: `Gia ___ Nam có bốn người.|đình|đìn|nha|“gia đình” vần inh.
+Nam ___ phép cô ra ngoài.|xin|xinh|cogiao|“xin” là hỏi để được cho. “xinh” là đẹp, dễ thương.
 Cái nơ này ___ quá!|xinh|xin|no|“xinh” là đẹp, dễ thương. “xin” là hỏi để được cho.
 Mẹ cắm hoa vào chiếc ___ sứ.|bình|bìn|hoa|“bình” là lọ cắm hoa, vần inh.
 Bà đeo ___ để đọc báo.|kính|kín|kinh|“kính” là đồ đeo ở mắt. “kín” là không hở.
 Bố đóng ___ cửa cho đỡ gió.|kín|kính|cuaso|“kín” là không hở. “kính” là đồ đeo ở mắt.
-Em làm phép ___ rất nhanh.|tính|tín|vo|“phép tính” vần inh.
+Nam làm phép ___ rất nhanh.|tính|tín|vo|“phép tính” vần inh.
 Chú ___ canh gác nơi biển đảo.|lính|lín|bien|“chú lính” vần inh.
 Bác thợ đóng cái ___ vào tường.|đinh|đin|bua|“đinh” là vật nhọn để đóng, vần inh.
 Đèn hết ___ nên không sáng.|pin|pinh|denpin|“pin” vần in.
 Quả na đã ___ mềm.|chín|chính|na|“chín” là đã ăn được. “chính” là quan trọng nhất.`,
 uong: `Tan học, tiếng ___ reo vang.|chuông|chuôn|chuong|“chuông” vần uông.
-Em ___ một cốc nước cam.|uống|uốn|cam|“uống” vần uông. “uốn” là làm cho cong.
+Nam ___ một cốc nước cam.|uống|uốn|cam|“uống” vần uông. “uốn” là làm cho cong.
 Bà tráng bánh ___ rất khéo.|cuốn|cuống|banh|“bánh cuốn” vần uôn. “cuống” là phần nối quả với cành.
 Con trâu cày ___ từ sáng sớm.|ruộng|ruộn|trau|“ruộng” vần uông.
 Con lợn ngủ trong ___.|chuồng|chuồn|lon|“chuồng” là chỗ nhốt con vật, vần uông.
 Chú khỉ nhảy ___ đất nhặt chuối.|xuống|xuốn|chuoi|“xuống” vần uông.
 Quả bí treo trên cái ___ dài.|cuống|cuốn|duahau|“cuống” là phần nối quả với cành. “cuốn” là quấn tròn lại.
-Em thấy ___ khi bạn chuyển trường.|buồn|buồng|be|“buồn” trái với vui, vần uôn.
+Nam thấy ___ khi bạn chuyển trường.|buồn|buồng|be|“buồn” trái với vui, vần uôn.
 Bố hái một ___ cau.|buồng|buồn|dua|“buồng cau” vần uông. “buồn” là trái với vui.
 Dòng nước chảy ra từ đầu ___.|nguồn|nguồng|nui|“nguồn” là nơi nước bắt đầu chảy, vần uôn.`,
 hoa: `Sông ___ chảy ra biển bằng nhiều cửa.|Cửu Long|cửu long,Cửu long|song|Cửu Long là tên sông, viết hoa cả hai tiếng.
 Hồ ___ nằm giữa thủ đô.|Gươm|gươm|song|Hồ Gươm là tên riêng nên Gươm viết hoa.
 Sông ___ chảy qua thành phố Huế.|Hương|hương|cau|Sông Hương là tên riêng nên Hương viết hoa.
-Bà em sống ở tỉnh ___.|Nghệ An|nghệ an,Nghệ an|ba|Nghệ An là tên tỉnh, viết hoa cả hai tiếng.
+Bà sống ở tỉnh ___.|Nghệ An|nghệ an,Nghệ an|ba|Nghệ An là tên tỉnh, viết hoa cả hai tiếng.
 Bác ___ rất yêu các cháu thiếu nhi.|Hồ|hồ|hoa|Bác Hồ là cách gọi Chủ tịch Hồ Chí Minh nên viết hoa.
 Anh ___ là đội trưởng đầu tiên của Đội.|Kim Đồng|kim đồng,Kim đồng|khan|Kim Đồng là tên người, viết hoa cả hai tiếng.
-Em được đi chơi ở ___.|Sa Pa|sa pa,Sa pa|nui|Sa Pa là tên vùng đất, viết hoa cả hai tiếng.
+Nam được đi chơi ở ___.|Sa Pa|sa pa,Sa pa|nui|Sa Pa là tên vùng đất, viết hoa cả hai tiếng.
 Chợ ___ ở thành phố Hồ Chí Minh.|Bến Thành|bến thành,Bến thành|choq|Bến Thành là tên chợ, viết hoa cả hai tiếng.
 Hai Bà ___ cưỡi voi ra trận.|Trưng|trưng|voi|Hai Bà Trưng là tên riêng của hai vị nữ tướng nên viết hoa.
 Cầu ___ bắc qua sông Hồng.|Long Biên|long biên,Long biên|cau|Long Biên là tên cây cầu, viết hoa cả hai tiếng.`,
 dau: `Ôi, cầu vồng đẹp quá___|!|.,?|troi|Từ “Ôi” và “quá” cho thấy sự ngạc nhiên nên dùng dấu chấm than.
 Khi nào chúng ta được nghỉ hè___|?|.,!|bien|“Khi nào” là lời hỏi nên cuối câu dùng dấu chấm hỏi.
-Nhà em có một cái ao nhỏ___|.|?,!|ca|Câu này kể về ngôi nhà nên dùng dấu chấm.
+Nhà Nam có một cái ao nhỏ___|.|?,!|ca|Câu này kể về ngôi nhà nên dùng dấu chấm.
 A, mẹ về rồi___|!|.,?|me|Tiếng reo “A” cho thấy sự vui mừng nên dùng dấu chấm than.
 Vì sao bạn khóc___|?|.,!|be|“Vì sao” là lời hỏi nên cuối câu dùng dấu chấm hỏi.
 Bác nông dân dắt trâu ra đồng___|.|?,!|trau|Câu này kể việc bác nông dân làm nên dùng dấu chấm.
@@ -1215,18 +1336,18 @@ Ai đã trồng cây xoài này___|?|.,!|xoai|“Ai” là từ để hỏi nên
 Con voi to quá đi thôi___|!|.,?|voi|“quá đi thôi” cho thấy sự ngạc nhiên nên dùng dấu chấm than.`
 };
 for (const k in MORE) for (const l of MORE[k].trim().split('\n')) { const [s, ok, bad, ic, note] = l.split('|'); GROUPS[k].d.push([s, ok, bad.split(','), ic, note || '']); }
-DOI.a.push(['Con ___ nhặt hạt dẻ trong ___.', ['sóc', 'xóc'], ['rừng', 'dừng'], 'soc', '“sóc” viết s.', '“rừng” có nhiều cây; “dừng” là đứng lại.'], ['Bà ___ kim cho em khâu chiếc áo ___.', ['xỏ', 'sỏ'], ['len', 'nen'], 'kim', '“xỏ” kim viết x.', '“len” viết l.'], ['Trời ___ rồi, ___ báo thức reo vang.', ['sáng', 'xáng'], ['chuông', 'chuôn'], 'chuong', '“sáng” trái với tối, viết s.', '“chuông” vần uông.'], ['Con ___ có bộ ___ dày ấm áp.', ['cừu', 'cìu'], ['lông', 'nông'], 'cuu', '“cừu” vần ưu.', '“lông” mọc trên mình con vật; “nông” là không sâu.'], ['Mẹ ___ cho em quyển ___ hay.', ['chọn', 'trọn'], ['sách', 'xách'], 'sach', '“chọn” là lấy ra cái mình thích; “trọn” là đủ cả.', '“sách” để đọc; “xách” là cầm lên.'], ['Cô ___ quà cho từng bạn ___ lớp.', ['chia', 'tria'], ['trong', 'chong'], 'cogiao', '“chia” viết ch.', '“trong” trái với ngoài, viết tr.']);
-DOI.b.push(['Em ___ trên ___ đọc truyện.', ['ngồi', 'nghồi'], ['ghế', 'gế'], 'ghe', 'Đứng trước ô viết ng.', 'Đứng trước ê phải viết gh.'], ['Con ___ đi chậm, con thỏ ___ nhanh.', ['rùa', 'dùa'], ['chạy', 'trạy'], 'rua', '“rùa” viết r.', '“chạy” viết ch.'], ['Em ___ lời chúc lên thiệp rồi ___ lại.', ['ghi', 'gi'], ['gấp', 'ghấp'], 'thu', 'Đứng trước i phải viết gh.', 'Đứng trước â viết g.'], ['Bác Năm làm ___ đóng bàn ___.', ['nghề', 'ngề'], ['ghế', 'gế'], 'ban', 'Đứng trước ê phải viết ngh.', 'Đứng trước ê phải viết gh.'], ['Dưới ao có ___ chép và ___ đồng.', ['cá', 'ká'], ['cua', 'kua'], 'ca', 'Đứng trước a viết c.', 'Đứng trước u viết c.'], ['Chị ___ em ___ dây diều.', ['giúp', 'dúp'], ['kéo', 'céo'], 'dieu', '“giúp” viết gi.', 'Đứng trước e phải viết k.']);
-DOI.c.push(['Em ___ tay rồi ___ khô bằng khăn.', ['rửa', 'rữa'], ['lau', 'nau'], 'khan', '“rửa” viết dấu hỏi.', '“lau” viết l.'], ['Cả lớp ___ tay khen bạn ___ hay.', ['vỗ', 'vổ'], ['hát', 'hác'], 'nhac', '“vỗ” tay viết dấu ngã.', '“hát” vần at.'], ['Quả bầu ___ lủng lẳng trên ___.', ['treo', 'cheo'], ['giàn', 'giàng'], 'qua', '“treo” viết tr.', '“giàn” là khung cho cây leo, vần an.'], ['Mẹ lấy ___ lau cái ___ sứ.', ['khăn', 'khăng'], ['bát', 'bác'], 'bat', '“khăn” vần ăn.', '“bát” để đựng cơm; “bác” là người.'], ['Gió ___ mạnh, cánh ___ đóng sầm lại.', ['thổi', 'thỗi'], ['cửa', 'cữa'], 'cuaso', '“thổi” viết dấu hỏi.', '“cửa” viết dấu hỏi.'], ['Trời ___ nên em đội ___.', ['nắng', 'nắn'], ['mũ', 'mủ'], 'mattroi', '“nắng” vần ăng.', '“mũ” để đội đầu, viết dấu ngã.']);
-DOI.d.push(['Đàn chim ___ trên bầu trời mờ ___.', ['lượn', 'lượng'], ['sương', 'sươn'], 'chim', '“lượn” là bay vòng, vần ươn.', '“sương” vần ương.'], ['Bác ___ trồng rau trong ___.', ['Hương', 'hương'], ['vườn', 'vường'], 'rau', 'Hương là tên người nên viết hoa.', '“vườn” vần ươn.'], ['Em ___ khó dậy sớm đến ___.', ['chịu', 'chựu'], ['trường', 'trườn'], 'truong', '“chịu” vần iu.', '“trường” vần ương; “trườn” là bò sát đất.'], ['Mẹ ___ rau, em ___ nước mát.', ['luộc', 'luột'], ['uống', 'uốn'], 'coc', '“luộc” vần uôc.', '“uống” vần uông; “uốn” là làm cho cong.'], ['Đàn lợn ___ ngủ trong ___.', ['nhỏ', 'nhõ'], ['chuồng', 'chuồn'], 'lon', '“nhỏ” viết dấu hỏi.', '“chuồng” là chỗ nhốt con vật, vần uông.'], ['Chú ___ nhảy ___ ao.', ['ếch', 'ết'], ['xuống', 'xuốn'], 'ech', '“ếch” vần êch.', '“xuống” vần uông.']);
+DOI.a.push(['Con ___ nhặt hạt dẻ trong ___.', ['sóc', 'xóc'], ['rừng', 'dừng'], 'soc', '“sóc” viết s.', '“rừng” có nhiều cây; “dừng” là đứng lại.'], ['Bà ___ kim cho Nam khâu chiếc áo ___.', ['xỏ', 'sỏ'], ['len', 'nen'], 'kim', '“xỏ” kim viết x.', '“len” viết l.'], ['Trời ___ rồi, ___ báo thức reo vang.', ['sáng', 'xáng'], ['chuông', 'chuôn'], 'chuong', '“sáng” trái với tối, viết s.', '“chuông” vần uông.'], ['Con ___ có bộ ___ dày ấm áp.', ['cừu', 'cìu'], ['lông', 'nông'], 'cuu', '“cừu” vần ưu.', '“lông” mọc trên mình con vật; “nông” là không sâu.'], ['Mẹ ___ cho Nam quyển ___ hay.', ['chọn', 'trọn'], ['sách', 'xách'], 'sach', '“chọn” là lấy ra cái mình thích; “trọn” là đủ cả.', '“sách” để đọc; “xách” là cầm lên.'], ['Cô ___ quà cho từng bạn ___ lớp.', ['chia', 'tria'], ['trong', 'chong'], 'cogiao', '“chia” viết ch.', '“trong” trái với ngoài, viết tr.']);
+DOI.b.push(['Nam ___ trên ___ đọc truyện.', ['ngồi', 'nghồi'], ['ghế', 'gế'], 'ghe', 'Đứng trước ô viết ng.', 'Đứng trước ê phải viết gh.'], ['Con ___ đi chậm, con thỏ ___ nhanh.', ['rùa', 'dùa'], ['chạy', 'trạy'], 'rua', '“rùa” viết r.', '“chạy” viết ch.'], ['Nam ___ lời chúc lên thiệp rồi ___ lại.', ['ghi', 'gi'], ['gấp', 'ghấp'], 'thu', 'Đứng trước i phải viết gh.', 'Đứng trước â viết g.'], ['Bác Năm làm ___ đóng bàn ___.', ['nghề', 'ngề'], ['ghế', 'gế'], 'ban', 'Đứng trước ê phải viết ngh.', 'Đứng trước ê phải viết gh.'], ['Dưới ao có ___ chép và ___ đồng.', ['cá', 'ká'], ['cua', 'kua'], 'ca', 'Đứng trước a viết c.', 'Đứng trước u viết c.'], ['Chị ___ Nam ___ dây diều.', ['giúp', 'dúp'], ['kéo', 'céo'], 'dieu', '“giúp” viết gi.', 'Đứng trước e phải viết k.']);
+DOI.c.push(['Nam ___ tay rồi ___ khô bằng khăn.', ['rửa', 'rữa'], ['lau', 'nau'], 'khan', '“rửa” viết dấu hỏi.', '“lau” viết l.'], ['Cả lớp ___ tay khen bạn ___ hay.', ['vỗ', 'vổ'], ['hát', 'hác'], 'nhac', '“vỗ” tay viết dấu ngã.', '“hát” vần at.'], ['Quả bầu ___ lủng lẳng trên ___.', ['treo', 'cheo'], ['giàn', 'giàng'], 'qua', '“treo” viết tr.', '“giàn” là khung cho cây leo, vần an.'], ['Mẹ lấy ___ lau cái ___ sứ.', ['khăn', 'khăng'], ['bát', 'bác'], 'bat', '“khăn” vần ăn.', '“bát” để đựng cơm; “bác” là người.'], ['Gió ___ mạnh, cánh ___ đóng sầm lại.', ['thổi', 'thỗi'], ['cửa', 'cữa'], 'cuaso', '“thổi” viết dấu hỏi.', '“cửa” viết dấu hỏi.'], ['Trời ___ nên Nam đội ___.', ['nắng', 'nắn'], ['mũ', 'mủ'], 'mattroi', '“nắng” vần ăng.', '“mũ” để đội đầu, viết dấu ngã.']);
+DOI.d.push(['Đàn chim ___ trên bầu trời mờ ___.', ['lượn', 'lượng'], ['sương', 'sươn'], 'chim', '“lượn” là bay vòng, vần ươn.', '“sương” vần ương.'], ['Bác ___ trồng rau trong ___.', ['Hương', 'hương'], ['vườn', 'vường'], 'rau', 'Hương là tên người nên viết hoa.', '“vườn” vần ươn.'], ['Nam ___ khó dậy sớm đến ___.', ['chịu', 'chựu'], ['trường', 'trườn'], 'truong', '“chịu” vần iu.', '“trường” vần ương; “trườn” là bò sát đất.'], ['Mẹ ___ rau, Nam ___ nước mát.', ['luộc', 'luột'], ['uống', 'uốn'], 'coc', '“luộc” vần uôc.', '“uống” vần uông; “uốn” là làm cho cong.'], ['Đàn lợn ___ ngủ trong ___.', ['nhỏ', 'nhõ'], ['chuồng', 'chuồn'], 'lon', '“nhỏ” viết dấu hỏi.', '“chuồng” là chỗ nhốt con vật, vần uông.'], ['Chú ___ nhảy ___ ao.', ['ếch', 'ết'], ['xuống', 'xuốn'], 'ech', '“ếch” vần êch.', '“xuống” vần uông.']);
 GHEP.a.push(['Con vật chuyền cành, đuôi xù', 's', 'óc', 'x', 'ót', 'soc'], ['Quả vàng, hạt to, ăn rất ngọt', 'x', 'oài', 's', 'oày', 'xoai'], ['Con vật kêu ủn ỉn trong chuồng', 'l', 'ợn', 'n', 'ợng', 'lon'], ['Đồ dùng để nấu canh, kho cá', 'n', 'ồi', 'l', 'ồy', 'noi'], ['Đánh lên kêu tùng tùng', 'tr', 'ống', 'ch', 'ốn', 'trong'], ['Con vật có cánh, biết hót', 'ch', 'im', 'tr', 'in', 'chim'], ['Có nhiều trang giấy, dùng để đọc', 's', 'ách', 'x', 'át', 'sach']);
 GHEP.b.push(['Con vật bò ngang, có hai càng', 'c', 'ua', 'k', 'uô', 'cua'], ['Con vật cổ dài, giống vịt nhưng to hơn', 'ng', 'ỗng', 'ngh', 'ổng', 'vit'], ['Thứ ăn ngọt, bọc giấy nhiều màu', 'k', 'ẹo', 'c', 'ẹp', 'keoan'], ['Thân cây xẻ ra để đóng bàn ghế', 'g', 'ỗ', 'gh', 'ổ', 'ban'], ['Củ màu vàng, dùng làm gia vị', 'ngh', 'ệ', 'ng', 'ễ', 'rau'], ['Dùng để khâu, có lỗ xỏ chỉ', 'k', 'im', 'c', 'inh', 'kim'], ['Con vật chậm chạp, có mai cứng', 'r', 'ùa', 'gi', 'ùng', 'rua']);
 GHEP.c.push(['Đồ dùng có bốn chân, để ngồi học', 'b', 'àn', 'p', 'àng', 'ban'], ['Con vật kêu meo meo, giỏi bắt chuột', 'm', 'èo', 'n', 'ẻo', 'meo'], ['Do họa sĩ vẽ, treo trên tường', 'tr', 'anh', 'ch', 'an', 'tranh'], ['Thức uống màu trắng lấy từ con bò', 's', 'ữa', 'x', 'ửa', 'sua'], ['Nước rơi từ trên trời xuống', 'm', 'ưa', 'n', 'ươ', 'mua'], ['Bác thợ mộc dùng để đóng đinh', 'b', 'úa', 'p', 'ứa', 'bua'], ['Nơi thấp nhất trong nhà, để đi lên', 's', 'àn', 'x', 'àng', 'nha']);
 GHEP.c.pop();
 GHEP.d.push(['Quả to, vỏ xanh ruột đỏ, ăn mùa hè', 'd', 'ưa', 'gi', 'ươ', 'duahau'], ['Con vật có sừng, sống trong rừng', 'h', 'ươu', 'kh', 'iêu', 'nui'], ['Màn hơi nước trắng mờ lúc sáng sớm', 's', 'ương', 'x', 'ươn', 'troi'], ['Loại rau thân rỗng, hay đem luộc', 'm', 'uống', 'n', 'uốn', 'rau'], ['Phần nối quả với cành', 'c', 'uống', 'k', 'uốn', 'qua'], ['Đồ dùng để uống nước', 'c', 'ốc', 'k', 'ốt', 'coc']);
-XEP.a.push([['Em', 'quét', 'nhà', 'giúp mẹ.'], 'choi'], [['Chú thỏ', 'gặm', 'củ cà rốt', 'trong vườn.'], 'tho'], [['Chị', 'cất', 'quần áo', 'vào tủ.'], 'ao'], [['Cô giáo', 'khen', 'cả lớp', 'học chăm.'], 'cogiao'], [['Ông', 'sửa', 'cái ghế', 'cho bà.'], 'ghe'], [['Con ong', 'hút', 'mật', 'trên bông hoa.'], 'hoa']);
+XEP.a.push([['Nam', 'quét', 'nhà', 'giúp mẹ.'], 'choi'], [['Chú thỏ', 'gặm', 'củ cà rốt', 'trong vườn.'], 'tho'], [['Chị', 'cất', 'quần áo', 'vào tủ.'], 'ao'], [['Cô giáo', 'khen', 'cả lớp', 'học chăm.'], 'cogiao'], [['Ông', 'sửa', 'cái ghế', 'cho bà.'], 'ghe'], [['Con ong', 'hút', 'mật', 'trên bông hoa.'], 'hoa']);
 XEP.b.push([['Chiếc xe đạp', 'dựng', 'cạnh', 'gốc cây.'], 'xe'], [['Đàn cá', 'bơi lội', 'dưới', 'ao sen.'], 'ca'], [['Các bạn nhỏ', 'nhảy dây', 'trên', 'sân trường.'], 'truong'], [['Chú mèo', 'nằm ngủ', 'bên', 'bếp lửa.'], 'meo'], [['Mặt trời', 'mọc', 'sau', 'dãy núi.'], 'nui'], [['Bà nội', 'phơi', 'thóc vàng', 'ngoài sân.'], 'lua']);
-XEP.c.push([['Mỗi tối,', 'em', 'đọc sách', 'cùng', 'bố.'], 'sach'], [['Sáng nay,', 'cả lớp', 'trồng cây', 'ở', 'sân trường.'], 'cay'], [['Khi trời mưa,', 'đàn kiến', 'tha mồi', 'về', 'tổ.'], 'kien'], [['Vào mùa hè,', 'hoa phượng', 'nở đỏ', 'khắp', 'góc sân.'], 'hoa'], [['Trên cành,', 'chú chim', 'non', 'hót', 'líu lo.'], 'chim'], [['Cuối tuần,', 'bố mẹ', 'đưa em', 'về quê', 'thăm ông bà.'], 'cau'], [['Ở công viên,', 'các bạn', 'chơi', 'đuổi bắt', 'rất vui.'], 'be']);
+XEP.c.push([['Mỗi tối,', 'Nam', 'đọc sách', 'cùng', 'bố.'], 'sach'], [['Sáng nay,', 'cả lớp', 'trồng cây', 'ở', 'sân trường.'], 'cay'], [['Khi trời mưa,', 'đàn kiến', 'tha mồi', 'về', 'tổ.'], 'kien'], [['Vào mùa hè,', 'hoa phượng', 'nở đỏ', 'khắp', 'góc sân.'], 'hoa'], [['Trên cành,', 'chú chim', 'non', 'hót', 'líu lo.'], 'chim'], [['Cuối tuần,', 'bố mẹ', 'đưa con', 'về quê', 'thăm ông bà.'], 'cau'], [['Ở công viên,', 'các bạn', 'chơi', 'đuổi bắt', 'rất vui.'], 'be']);
 /* ---------- RỔ TỪ CÙNG HỌ: phần trong [ ] là chỗ trống ---------- */
 const RO = [
   { l: ['s', 'x'], tip: 'Nhiều tên cây và con vật viết với s. Chữ x không có quy tắc chung nên phải nhớ mặt chữ.', w: ['hoa [s]en|sen', 'quả [x]oài|xoai', 'chim [s]ẻ|chim', 'chiếc [x]e|xe', 'ngôi [s]ao|sao', 'màu [x]anh|la', 'dòng [s]ông|song', 'quyển [s]ách|sach', '[x]ương rồng|cay', 'con [s]óc|soc', '[x]inh xắn|no', 'đĩa [x]ôi|bat', 'buổi [s]áng|mattroi', 'mùa [x]uân|hoa'] },
@@ -1239,27 +1360,27 @@ const RO = [
 ];
 /* ---------- ĐOẠN VĂN TỰ SOÁT: {đúng|sai|vì sao} ---------- */
 const DOAN = [
-  [['Vườn của ông', 'xoai', 'Sáng sớm, ông em ra {vườn|vường|“vườn” vần ươn} tưới cây. Mấy quả {xoài|soài|“xoài” viết với x} chín vàng, thơm phức. Đàn {chim|trim|“chim” viết với ch} hót líu lo trên cành.'],
+  [['Vườn của ông', 'xoai', 'Sáng sớm, ông ra {vườn|vường|“vườn” vần ươn} tưới cây. Mấy quả {xoài|soài|“xoài” viết với x} chín vàng, thơm phức. Đàn {chim|trim|“chim” viết với ch} hót líu lo trên cành.'],
    ['Chú sóc nhỏ', 'soc', 'Trên cây {sồi|xồi|“sồi” viết với s} có một chú sóc nhỏ. Chú nhặt hạt dẻ, cất vào hốc cây. Mùa đông {lạnh|nạnh|“lạnh” viết với l}, chú có đủ thức ăn trong tổ.'],
-   ['Hàng tre', 'tre', 'Đầu làng em có một hàng {tre|che|“tre” là tên cây, viết với tr} xanh mát. Trưa hè, đàn {trâu|châu|“trâu” viết với tr} nằm nghỉ dưới bóng cây. Bà ngồi đan {nón|lón|“nón” viết với n}, kể chuyện ngày {xưa|sưa|“ngày xưa” viết với x} cho em nghe.']],
+   ['Hàng tre', 'tre', 'Đầu làng có một hàng {tre|che|“tre” là tên cây, viết với tr} xanh mát. Trưa hè, đàn {trâu|châu|“trâu” viết với tr} nằm nghỉ dưới bóng cây. Bà ngồi đan {nón|lón|“nón” viết với n}, kể chuyện ngày {xưa|sưa|“ngày xưa” viết với x} cho Nam nghe.']],
   [['Ao sen', 'sen', 'Mùa hè, sen nở đầy ao. Chú ếch {ngồi|nghồi|Đứng trước ô viết ng} trên lá, kêu ộp ộp. Đàn {cá|ká|Đứng trước a viết c} lội tung tăng, quẫy nước làm rung cả bông hoa.'],
    ['Rùa và Thỏ', 'rua', '{Rùa|Dùa|“rùa” viết với r} bò rất chậm nhưng không bỏ cuộc. Thỏ chạy nhanh nhưng lại {nghỉ|ngỉ|Đứng trước i phải viết ngh} dọc đường. Cuối cùng, Rùa về đích trước. Ai cũng khen Rùa {kiên|ciên|Đứng trước i phải viết k} trì.'],
-   ['Bữa cơm nhà em', 'noi', 'Chiều nay, mẹ kho {cá|ká|Đứng trước a viết c}, bà nấu canh rau. Em dọn bàn {ghế|gế|Đứng trước ê phải viết gh} và so đũa. Bố đi làm về, khen cơm {dẻo|giẻo|“dẻo” viết với d}, canh {ngọt|nghọt|Đứng trước o viết ng}. Cả nhà ăn rất vui.']],
+   ['Bữa cơm nhà Nam', 'noi', 'Chiều nay, mẹ kho {cá|ká|Đứng trước a viết c}, bà nấu canh rau. Nam dọn bàn {ghế|gế|Đứng trước ê phải viết gh} và so đũa. Bố đi làm về, khen cơm {dẻo|giẻo|“dẻo” viết với d}, canh {ngọt|nghọt|Đứng trước o viết ng}. Cả nhà ăn rất vui.']],
   [['Cánh diều', 'dieu', 'Chiều hè, gió thổi mát rượi. Các bạn nhỏ rủ nhau ra bờ đê {thả|thã|“thả” viết dấu hỏi} diều. Cánh diều {vàng|vàn|“vàng” vần ang} bay cao, tiếng sáo vi vu nghe như tiếng {hát|hác|“hát” vần at}.'],
-   ['Đàn trâu về làng', 'trau', 'Mặt trời sắp lặn. Đàn trâu no cỏ {thong|thon|“thong thả” viết với ong} thả về làng. Chú bé ngồi trên lưng trâu, {thổi|thỗi|“thổi” viết dấu hỏi} sáo. {Bác|Bát|“bác” là người; “bát” để đựng cơm} nông dân vác cuốc đi phía sau.'],
+   ['Đàn trâu về làng', 'trau', 'Mặt trời sắp lặn. Đàn trâu no cỏ {thong|thon|“thong thả” viết với ong} thả về làng. Cậu nhỏ ngồi trên lưng trâu, {thổi|thỗi|“thổi” viết dấu hỏi} sáo. {Bác|Bát|“bác” là người; “bát” để đựng cơm} nông dân vác cuốc đi phía sau.'],
    ['Cơn mưa', 'mua', 'Mây đen kéo đến che kín bầu trời. Gió {thổi|thỗi|“thổi” viết dấu hỏi} mạnh, lá {bàng|bàn|“bàng” là tên cây; “bàn” là đồ dùng} bay khắp sân. Rồi mưa đổ xuống ào ào. Một lát sau, trời tạnh, không khí thật {mát|mác|“mát” vần at} {mẻ|mẽ|“mát mẻ” viết dấu hỏi}.']],
-  [['Đi chợ cùng mẹ', 'choq', 'Sáng chủ nhật, em theo mẹ đi chợ. Mẹ mua rau, cà chua và mấy quả cam {chín|chính|“chín” là đã ăn được; “chính” là quan trọng nhất}. Em xách giúp mẹ chiếc làn {nặng|nặn|“nặng” vần ăng}. Về đến nhà, em hơi {mệt|mệch|“mệt” vần êt} nhưng rất vui.'],
-   ['Ngày Tết', 'banhchung', 'Tết đến, bà gói bánh chưng {xanh|sanh|“xanh” là tên màu, viết với x}. Bố lau bàn thờ, mẹ cắm hoa vào {bình|bìn|“bình” vần inh}. Em mặc áo mới, đi chúc Tết họ hàng.'],
-   ['Bà ngoại', 'ba', 'Tóc bà em đã bạc {trắng|trắn|“trắng” vần ăng}. Bà đeo {kính|kín|“kính” đeo ở mắt; “kín” là không hở}, ngồi khâu áo bên cửa {sổ|xổ|“cửa sổ” viết với s}. Tối nào bà cũng kể chuyện và {dặn|dặng|“dặn” vần ăn} em phải chăm ngoan.']],
-  [['Đêm trung thu', 'trang', 'Đêm rằm, trăng tròn và sáng. Chúng em rước đèn quanh {xóm|sóm|“xóm” viết với x}. Tiếng trống múa lân vang khắp con {đường|đườn|“đường” vần ương}. Ai cũng cười nói {ríu|rứu|“ríu rít” vần iu} rít.'],
-   ['Con mèo mướp', 'meo', 'Nhà em nuôi một con mèo mướp. Ban ngày, nó nằm {cuộn|cuộng|“cuộn” vần uôn} tròn trên ghế. Ban đêm, nó rình bắt {chuột|truột|“chuột” viết với ch}. Em rất {thương|thươn|“thương” vần ương} con mèo của mình.'],
-   ['Bầu trời đêm', 'sao', 'Em ngồi ngoài hiên ngắm bầu trời. Hàng {nghìn|ngìn|Đứng trước i phải viết ngh} ngôi {sao|xao|“sao” trên trời viết với s} lấp {lánh|nánh|“lấp lánh” viết với l ở cả hai tiếng}. Gió hiu {hiu|hưu|“hiu hiu” vần iu} thổi. Tiếng {chuông|chuôn|“chuông” vần uông} chùa ngân xa.']],
-  [['Dòng sông quê', 'song', 'Quê em có con sông {Hương|hương|Sông Hương là tên riêng nên viết hoa} hiền hòa. Buổi sáng, thuyền bè đi lại đông vui. Bác lái đò {chèo|trèo|“chèo” là đẩy thuyền; “trèo” là leo lên} thuyền đưa khách sang bờ bên kia.'],
-   ['Thăm Thủ đô', 'thap', 'Hè này, em được ra Hà {Nội|nội|Hà Nội là tên riêng, viết hoa cả hai tiếng}. Em đi dạo quanh hồ {Gươm|gươm|Hồ Gươm là tên riêng nên viết hoa}, ngắm Tháp {Rùa|Dùa|“rùa” viết với r}. Bố mua cho em một cây {kem|cem|Đứng trước e phải viết k} mát lạnh.'],
-   ['Chuyến đi biển', 'bien', 'Cả nhà em đi chơi ở Nha {Trang|trang|Nha Trang là tên riêng, viết hoa cả hai tiếng}. Biển xanh, {sóng|xóng|“sóng” viết với s} vỗ rì rào. Em và chị {Mai|mai|Mai là tên người nên viết hoa} nhặt vỏ ốc, {xây|sây|“xây” viết với x} lâu đài cát.']],
+  [['Đi chợ cùng mẹ', 'choq', 'Sáng chủ nhật, Nam theo mẹ đi chợ. Mẹ mua rau, cà chua và mấy quả cam {chín|chính|“chín” là đã ăn được; “chính” là quan trọng nhất}. Nam xách giúp mẹ chiếc làn {nặng|nặn|“nặng” vần ăng}. Về đến nhà, Nam hơi {mệt|mệch|“mệt” vần êt} nhưng rất vui.'],
+   ['Ngày Tết', 'banhchung', 'Tết đến, bà gói bánh chưng {xanh|sanh|“xanh” là tên màu, viết với x}. Bố lau bàn thờ, mẹ cắm hoa vào {bình|bìn|“bình” vần inh}. Mai mặc áo mới, đi chúc Tết họ hàng.'],
+   ['Bà ngoại', 'ba', 'Tóc bà đã bạc {trắng|trắn|“trắng” vần ăng}. Bà đeo {kính|kín|“kính” đeo ở mắt; “kín” là không hở}, ngồi khâu áo bên cửa {sổ|xổ|“cửa sổ” viết với s}. Tối nào bà cũng kể chuyện và {dặn|dặng|“dặn” vần ăn} Nam phải chăm ngoan.']],
+  [['Đêm trung thu', 'trang', 'Đêm rằm, trăng tròn và sáng. Cả lớp rước đèn quanh {xóm|sóm|“xóm” viết với x}. Tiếng trống múa lân vang khắp con {đường|đườn|“đường” vần ương}. Ai cũng cười nói {ríu|rứu|“ríu rít” vần iu} rít.'],
+   ['Con mèo mướp', 'meo', 'Nhà Nam nuôi một con mèo mướp. Ban ngày, nó nằm {cuộn|cuộng|“cuộn” vần uôn} tròn trên ghế. Ban đêm, nó rình bắt {chuột|truột|“chuột” viết với ch}. Nam rất {thương|thươn|“thương” vần ương} con mèo của mình.'],
+   ['Bầu trời đêm', 'sao', 'Nam ngồi ngoài hiên ngắm bầu trời. Hàng {nghìn|ngìn|Đứng trước i phải viết ngh} ngôi {sao|xao|“sao” trên trời viết với s} lấp {lánh|nánh|“lấp lánh” viết với l ở cả hai tiếng}. Gió hiu {hiu|hưu|“hiu hiu” vần iu} thổi. Tiếng {chuông|chuôn|“chuông” vần uông} chùa ngân xa.']],
+  [['Dòng sông quê', 'song', 'Quê Nam có con sông {Hương|hương|Sông Hương là tên riêng nên viết hoa} hiền hòa. Buổi sáng, thuyền bè đi lại đông vui. Bác lái đò {chèo|trèo|“chèo” là đẩy thuyền; “trèo” là leo lên} thuyền đưa khách sang bờ bên kia.'],
+   ['Thăm Thủ đô', 'thap', 'Hè này, Nam được ra Hà {Nội|nội|Hà Nội là tên riêng, viết hoa cả hai tiếng}. Nam đi dạo quanh hồ {Gươm|gươm|Hồ Gươm là tên riêng nên viết hoa}, ngắm Tháp {Rùa|Dùa|“rùa” viết với r}. Bố mua cho Nam một cây {kem|cem|Đứng trước e phải viết k} mát lạnh.'],
+   ['Chuyến đi biển', 'bien', 'Cả nhà đi chơi ở Nha {Trang|trang|Nha Trang là tên riêng, viết hoa cả hai tiếng}. Biển xanh, {sóng|xóng|“sóng” viết với s} vỗ rì rào. Nam và chị {Mai|mai|Mai là tên người nên viết hoa} nhặt vỏ ốc, {xây|sây|“xây” viết với x} lâu đài cát.']],
   [['Mùa gặt', 'lua', 'Lúa đã chín vàng khắp cánh đồng. Các bác nông dân ra {ruộng|ruộn|“ruộng” vần uông} từ sáng sớm. Người {gặt|ghặt|Đứng trước ă viết g} lúa, người gánh về sân phơi. Ai cũng vui vì được mùa.'],
    ['Bữa sáng của gà', 'ga', 'Trời vừa {sáng|xáng|“sáng” viết với s}, gà trống đã gáy vang. Gà mẹ {dẫn|giẫn|“dẫn” viết với d} đàn con ra vườn kiếm ăn. Thấy con giun to, gà mẹ gọi cục cục. Đàn con {chạy|trạy|“chạy” viết với ch} lại, kêu {chiêm|triêm|“chiêm chiếp” viết với ch} chiếp.'],
-   ['Ngày hội làng', 'co', 'Hôm nay, làng em mở hội. Cờ đỏ bay phấp phới trước {sân|xân|“sân” viết với s} đình. Tiếng {trống|chống|“trống” để đánh; “chống” là đỡ cho khỏi đổ} vang lên rộn {rã|rả|“rộn rã” viết dấu ngã}. Chúng em chen nhau xem kéo co, đấu vật.']]
+   ['Ngày hội làng', 'co', 'Hôm nay, làng quê mở hội. Cờ đỏ bay phấp phới trước {sân|xân|“sân” viết với s} đình. Tiếng {trống|chống|“trống” để đánh; “chống” là đỡ cho khỏi đổ} vang lên rộn {rã|rả|“rộn rã” viết dấu ngã}. Cả lớp chen nhau xem kéo co, đấu vật.']]
 ];
 const CHAPS = [
   { ic: '🥭', n: 'Vườn quả', how: 'Chạm quả mang chữ đúng để hứng vào giỏ' },
@@ -1288,7 +1409,7 @@ const NEWLV = [
   [['viet', ['aw', 'et', 'inh'], 'Hàng áo mới', 'Áo mới thơm mùi vải, chờ ngày Tết.', 'ao'], ['ro', [3], 'Hàng quả đầu chợ', 'Quả nào cũng tươi, cô bán hàng cười tươi hơn.', 'qua'], ['doan', [3], 'Quầy bánh thơm', 'Mùi bánh nóng gọi bước chân dừng lại.', 'banh']],
   [['viet', ['iu', 'uon', 'uong'], 'Thỏ ngọc dưới trăng', 'Thỏ con ngồi ngắm trăng, tai vểnh lên.', 'tho'], ['ro', [4], 'Đàn kiến rước đèn', 'Kiến nối đuôi nhau dưới ánh đèn.', 'kien'], ['doan', [4], 'Tiếng đàn đêm hè', 'Tiếng đàn bầu ngân nga trong gió.', 'dan']],
   [['viet', ['rdgi', 'ng', 'gh', 'uon', 'uong'], 'Gió trên sông', 'Gió đưa tiếng hò từ bến sông xa.', 'gio'], ['ro', [5], 'Tháp cổ ven sông', 'Tháp cổ soi bóng xuống dòng nước.', 'thap'], ['doan', [5], 'Ra tới biển', 'Sông chảy mãi rồi gặp biển rộng.', 'bien']],
-  [['viet', ['sx', 'chtr', 'ln', 'rdgi', 'hn', 'an', 'ac', 'iu', 'uon', 'aw', 'et', 'inh', 'uong'], 'Mặt trời mùa gặt', 'Nắng sớm rải vàng trên cánh đồng.', 'mattroi'], ['ro', [6], 'Chiếc chổi rơm', 'Rơm mới bện chổi, sân nhà sạch bong.', 'choi'], ['doan', [6], 'Chú cún theo ra đồng', 'Cún chạy trước, em chạy theo sau.', 'cun']]];
+  [['viet', ['sx', 'chtr', 'ln', 'rdgi', 'hn', 'an', 'ac', 'iu', 'uon', 'aw', 'et', 'inh', 'uong'], 'Mặt trời mùa gặt', 'Nắng sớm rải vàng trên cánh đồng.', 'mattroi'], ['ro', [6], 'Chiếc chổi rơm', 'Rơm mới bện chổi, sân nhà sạch bong.', 'choi'], ['doan', [6], 'Chú cún theo ra đồng', 'Cún chạy trước, Nam chạy theo sau.', 'cun']]];
 const LVMAP = [], LEVELS = [];
 LV0.forEach((a, i) => { if (a[1] === 'trum') NEWLV[a[0]].forEach(b => LEVELS.push([a[0], ...b])); LVMAP[i] = LEVELS.length; LEVELS.push(a); });
 LEVELS.forEach((a, i) => { LEVELS[i] = { ch: a[0], mode: a[1], g: a[2], card: a[3], cap: a[4], ic: a[5] }; });
@@ -1567,7 +1688,7 @@ function award() {
   const k = leftK(), clean = !Q.miss, sp = clean && !Q.hint && !Q.calm ? Math.round(k * 10) * 10 : 0; if (!clean) streak = 0; else if (!Q.hint) streak++; const st = clean && !Q.hint ? Math.min(50, (streak - 1) * 10) : 0, g = Math.max(20, 100 - 40 * Q.miss) + sp + st; score += g; if (sp >= 60) fast++;
   pops = [{ s: '+' + g, b: (!clean || Q.hint ? '✅ Đúng rồi!' : Q.calm ? '🌱 Đọc kỹ, đúng rồi!' : k >= 0.75 ? '⚡ Nhanh như chớp!' : k >= 0.45 ? '👏 Nhanh lắm!' : '✅ Đúng rồi!') + (st >= 20 ? ` Đúng liền ${streak}` : ''), t: 0 }]; if (sp >= 70 && ok()) { const t = AC.currentTime; osc('sine', 1318, t + 0.12, 0.16, 0.06); osc('sine', 1976, t + 0.2, 0.3, 0.05); }
 }
-/* đồng hồ chỉ chạy khi em đang được đọc và chọn */
+/* đồng hồ chỉ chạy khi đang được đọc và chọn */
 function tickQ(dt) { if (answered() || banner || hintT > 0 || (window.FX && FX.handActive()) || $('toast').classList.contains('show')) return; const a = leftK(); qT += dt; playT += dt; const b = leftK(); if (b > 0 && b < 0.3 && !Q.calm && Math.ceil(a * lim) !== Math.ceil(b * lim) && ok()) osc('triangle', 880, AC.currentTime, 0.05, 0.04); }
 const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
 /* ---------- soạn câu hỏi ---------- */
@@ -1611,7 +1732,7 @@ function nextQ() { if (Q && Q.kind === 'ro' && qi === list.length - 1 && !Q.sum)
 const boss = () => !review && !test && LEVELS[LV].mode === 'trum';
 function updHud() { const n = list.length; setHud(`<div class="pill">${CHAPS[scCh].ic} ${test ? '<b>Thử 5 câu</b>' : review ? '<b>Ôn từ</b>' : `Màn <b>${LV + 1}</b>`}</div><div class="pill">📝 <b>${Math.min(qi + 1, n)}/${n}</b></div>${test ? '' : `<div class="pill">🏆 <b>${score}</b></div>`}`); }
 /* ---------- bố trí ---------- */
-function capText(short) { if (!Q) return ''; if (phase === 'find') return 'Câu này có một từ viết sai. Chạm vào từ đó!'; if (Q.test) return 'Chọn từ em nghĩ là đúng, cứ thoải mái nhé'; const k = Q.kind; if (k === 'viet') return Q.show > 0 ? 'Nhìn kỹ từ này trong 3 giây' : 'Ghép chữ cái và dấu, xong thì chạm “Xong”'; if (k === 'ro') return 'Chạm vào rổ đúng để bỏ từ vào'; if (k === 'doan') return W < 520 ? 'Chạm từ viết sai để sửa' : `${Q.title}: chạm từ viết sai để sửa, xong thì chạm “Soát xong”`; const h = k === 'xep' ? 'Chạm từng mảnh theo thứ tự để thành câu' : k === 'ghep' ? 'Chạm âm đầu và vần để ghép thành từ' : k === 'doi' ? 'Chạm đủ hai từ đúng cho hai chỗ trống' : CHAPS[scCh].how; const pre = Q.again ? '🔁 Ôn lại từ hay nhầm' : Q.calm ? '🌱 Cứ đọc thật kỹ nhé' : ''; return !pre ? h : short ? pre : pre + ': ' + h.charAt(0).toLowerCase() + h.slice(1); }
+function capText(short) { if (!Q) return ''; if (phase === 'find') return 'Câu này có một từ viết sai. Chạm vào từ đó!'; if (Q.test) return 'Chọn từ có vẻ đúng, cứ thoải mái nhé'; const k = Q.kind; if (k === 'viet') return Q.show > 0 ? 'Nhìn kỹ từ này trong 3 giây' : 'Ghép chữ cái và dấu, xong thì chạm “Xong”'; if (k === 'ro') return 'Chạm vào rổ đúng để bỏ từ vào'; if (k === 'doan') return W < 520 ? 'Chạm từ viết sai để sửa' : `${Q.title}: chạm từ viết sai để sửa, xong thì chạm “Soát xong”`; const h = k === 'xep' ? 'Chạm từng mảnh theo thứ tự để thành câu' : k === 'ghep' ? 'Chạm âm đầu và vần để ghép thành từ' : k === 'doi' ? 'Chạm đủ hai từ đúng cho hai chỗ trống' : CHAPS[scCh].how; const pre = Q.again ? '🔁 Ôn lại từ hay nhầm' : Q.calm ? '🌱 Cứ đọc thật kỹ nhé' : ''; return !pre ? h : short ? pre : pre + ': ' + h.charAt(0).toLowerCase() + h.slice(1); }
 function slotW(i, px) { if (Q.kind === 'viet') return px * 3.4; const s = Q.slots[i]; let m = 0; const all = Q.kind === 'xep' ? Q.slots.map(x => x.ok) : [s.ok, ...s.bad]; for (const w of all) m = Math.max(m, tw(w, px)); return Math.max(m, px * 1.3) + px * 0.55; }
 function layPanel() {
   const top = Math.max(hudBottom(6), 40), x = 10, w = Math.min(W - 20, 980), small = H < 480; let px = clamp(Math.min(W * 0.052, H * 0.055), 18, 34); if (phase === 'find') px = clamp(px * 1.15, 21, 38); if (Q.kind === 'doan') px = clamp(Math.min(W * 0.046, H * 0.05), 16.5, 25);
@@ -1670,7 +1791,7 @@ function layExp() { const w = Math.min(W - 20, 640), y0 = PN.y + PN.h + 6, hm = 
 function closeExp() { if (!exp) return; const f = exp.from, ex = exp; exp = null; phase = f; phT = 0; dwell = { k: null, t: 0, off: null }; if (f === 'play') items = items.filter(i => { if (i.back) { i.back = 0; i.out = null; i.born = 0; return true; } return !i.out; }); if (ex.after) ex.after(); if (ex.tr) startTrace(ex.tr, f); }
 function tapTok(x, y) { let b = null, bd = 30; for (const t of Q.toks) { if (t.br) continue; const dx = Math.max(t.x - x, 0, x - t.x - t.w), dy = Math.max(t.y - PN.lh / 2 - y, 0, y - t.y - PN.lh / 2), d = Math.hypot(dx, dy); if (d < bd) { bd = d; b = t; } } return b; }
 function pickTok(t) { if (phase !== 'find') return; if (t.bug) { sfx.found(); puffAt(t.x + t.w / 2, t.y); if (Q.miss === 0 && window.apfVibe) apfVibe(14); Q.find = false; Q.tried[Q.bug] = 0; phase = 'play'; phT = 0; layout(); fillItems(); }
-  else { miss++; Q.miss++; sfx.sai(); updHud(); $('btnHint').classList.add('pulse'); const s = t.show.replace(/[.,!?:“”]/g, ''); openExp({ find: 1, bad: s, t1: `“${s}” đã viết đúng rồi.`, note: Q.miss >= 2 ? `Từ viết sai là “${Q.bug}”. Em chạm vào từ đó nhé!` : 'Đọc lại chậm từng từ, tìm từ có chữ viết sai nghĩa hoặc sai quy tắc.', tip: GROUPS[Q.g].tip }); } }
+  else { miss++; Q.miss++; sfx.sai(); updHud(); $('btnHint').classList.add('pulse'); const s = t.show.replace(/[.,!?:“”]/g, ''); openExp({ find: 1, bad: s, t1: `“${s}” đã viết đúng rồi.`, note: Q.miss >= 2 ? `Từ viết sai là “${Q.bug}”. Hãy chạm vào từ đó nhé!` : 'Đọc lại chậm từng từ, tìm từ có chữ viết sai nghĩa hoặc sai quy tắc.', tip: GROUPS[Q.g].tip }); } }
 function puffAt(x, y) { const cs = [['#8bc34a', '#ffd54f', '#ff8a65'], ['#b3e5fc', '#e1f5fe', '#81d4fa'], ['#ffd54f', '#ff8a65', '#ffffff'], ['#ffd54f', '#aed581', '#ff8a65'], ['#fff59d', '#ffcc80', '#ffab40'], ['#b3e5fc', '#e1f5fe', '#ffffff'], ['#ffe082', '#ffca28', '#fff8e1']][scCh]; for (let k = 0; k < 20; k++) { const a = rand(0, TAU), v = rand(50, 210); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, life: rand(0.5, 1), col: cs[k % 3], r: rand(2, 5) }); } }
 function finishQ() { if (test) { phase = 'done'; phT = 0; return; } if (tryWhy()) return; phase = 'done'; phT = 0; slip = Q.miss > 0; if (!Q.miss) remember(Q.id, 0); memo.seen[Q.id] = (memo.seen[Q.id] || 0) + 1; saveMem(); sfx.dung(); if (window.FX) FX.progress(qi + 1); kid.happy = 3; if (quickQ()) return; const s = donePos().ic; picC = mkCanvas(s * Math.min(DPR, 2), s * Math.min(DPR, 2)); const g = picC.getContext('2d'); g.scale(Math.min(DPR, 2), Math.min(DPR, 2)); g.save(); roundRect(g, 0, 0, s, s, 14); g.clip(); sceneBack(g, scCh, s, s, 1); g.fillStyle = scCh === 4 ? 'rgba(255,230,170,.35)' : 'rgba(255,253,240,.5)'; g.fillRect(0, 0, s, s); drawIcon(g, Q.ic, s / 2, s / 2, s * 0.8); g.restore(); }
 function donePos() { const y0 = CK.side ? PN.y + PN.h + 8 : CK.y + CK.r + 4, w = Math.min(W - 20, 560), ph = W < 520, ic = Math.min(ph ? w * 0.42 : w * 0.34, (H - y0) * (ph ? 0.34 : 0.62), 190), px = clamp(W * 0.032, 15.5, 20), tx = ph ? w - 28 : w - ic - 44, ln = wrapL(Q.note, px, tx), h = ph ? ic + ln.length * px * 1.32 + px * 2.1 + 26 : Math.max(ic + 22, ln.length * px * 1.32 + px * 2.4 + 20); return { x: W / 2 - w / 2, y: Math.max(8, Math.min(y0 + clamp((H - y0 - h) * 0.3, 0, 60), H - h - 8)), w, h, ic, px, ln, ph }; }
@@ -1763,16 +1884,16 @@ function endTrace() { const T = tr; tr = null; for (const k of ['G', 'P', 'O']) 
 prog.test = prog.test || {};
 const tDone = c => prog.test[c] && prog.test[c].pre != null;
 function needAsk(i) { const c = LEVELS[i].ch; if (prog.test[c]) return false; const n = LEVELS.filter((L, k) => prog.stars[k]).length, m = chLv(c).filter(a => prog.stars[a[1]]).length; return n > 0 && (m === 0 || (m === 1 && n === 1)); }
-function openAsk() { ask = { from: phase, t: 0, pick: -1, lines: [`🎯 Thử trước vùng ${CHAPS[scCh].n} nhé?`, 'Có 5 câu, không tính điểm, sai cũng không sao. Qua hết vùng, em làm lại đúng 5 câu này để thấy mình tiến bộ thế nào.'], a: ['Thử 5 câu', 'Chơi luôn'] }; phase = 'ask'; banner = null; layAsk(ask); }
+function openAsk() { ask = { from: phase, t: 0, pick: -1, lines: [`🎯 Thử trước vùng ${CHAPS[scCh].n} nhé?`, 'Có 5 câu, không tính điểm, sai cũng không sao. Qua hết vùng, làm lại đúng 5 câu này để thấy tiến bộ thế nào.'], a: ['Thử 5 câu', 'Chơi luôn'] }; phase = 'ask'; banner = null; layAsk(ask); }
 function loadTest(c, which) { let T = prog.test[c]; if (!T || !T.ids || T.ids.length < 5 || T.ids.some(i => !BANK[i])) { const gs = LEVELS.find(L => L.ch === c && L.mode === 'trum').g, o = pickN(gs, gs.length), used = new Set(); T = prog.test[c] = { ids: [0, 1, 2, 3, 4].map(k => takeIds(idsH([o[k % o.length]]), 1, used)[0]) }; which = 'pre'; saveLS('ctnt_prog', prog); } test = { c, which }; review = false; scCh = c; if (LEVELS[LV].ch !== c) LV = chLv(c)[0][1]; resetRun(); list = T.ids.map(id => Object.assign(mkQ(id, 'hung'), { test: 1 })); nextQ(); banner = { text: which === 'pre' ? 'Thử trước · 5 câu' : 'Làm lại 5 câu lúc đầu', t: 0 }; if (window.FX && !muted) FX.amb(GAME.amb); }
 const dots = (n, c) => `<span class="dt">${[0, 1, 2, 3, 4].map(i => `<i style="background:${i < n ? c : 'rgba(255,255,255,.22)'}"></i>`).join('')}</span>`;
 function testCard() {
   const c = test.c, T = prog.test[c], n = list.filter(q => q.res).length, pre = test.which === 'pre'; T[test.which] = n; if (pre) delete T.post; saveLS('ctnt_prog', prog); app = 'over'; const nx = chLv(c).find(a => !prog.stars[a[1]]);
-  if (pre) { test.go = nx ? nx[1] : chLv(c)[0][1]; showCard(`<h2>🎯 Lúc đầu: ${n}/5</h2><p>${dots(n, '#ffb74d')}</p><p class="sub">Đã ghi lại. Giờ mình học vùng ${CHAPS[c].n}, cuối vùng em làm lại 5 câu này nhé!</p><div class="row"><button class="btn" data-act="next">▶ Bắt đầu học</button><button class="btn ghost" data-act="menu">☰ Chọn màn</button></div>`); return; }
+  if (pre) { test.go = nx ? nx[1] : chLv(c)[0][1]; showCard(`<h2>🎯 Lúc đầu: ${n}/5</h2><p>${dots(n, '#ffb74d')}</p><p class="sub">Đã ghi lại. Giờ mình học vùng ${CHAPS[c].n}, cuối vùng làm lại 5 câu này nhé!</p><div class="row"><button class="btn" data-act="next">▶ Bắt đầu học</button><button class="btn ghost" data-act="menu">☰ Chọn màn</button></div>`); return; }
   const d = n - T.pre; list.forEach(q => remember(q.id, !q.res)); if (d > 0 || n === 5) { kitSfx.win(); if (window.FX) FX.celebrate('confetti', 3); } test.go = chLv((c + 1) % 7)[0][1];
-  showCard(`<h2>🎯 Lúc đầu ${T.pre}/5, bây giờ ${n}/5</h2><div class="tt"><div>Lúc đầu ${dots(T.pre, '#ffb74d')}</div><div>Bây giờ ${dots(n, '#7ed957')}</div></div><p class="sub">${n === 5 ? 'Đúng cả năm câu. Vùng này em đã nắm chắc!' : d > 0 ? `Em đã đúng thêm ${d} câu. Giỏi lắm!` : 'Những từ còn nhầm đã được ghi vào Sổ từ cần nhớ, mình ôn thêm nhé.'}</p><div class="rd">${list.map(q => (q.res ? '✔ ' : '🔁 ') + escH(q.full)).join('<br>')}</div><div class="row">${nx ? '' : ''}<button class="btn" data-act="tgo">▶ ${c < 6 ? 'Vùng tiếp theo' : 'Chơi tiếp'}</button>${n < 5 && due().length ? '<button class="btn ghost" data-act="review">🔁 Ôn từ nhầm</button>' : ''}<button class="btn ghost" data-act="menu">☰ Chọn màn</button></div>`);
+  showCard(`<h2>🎯 Lúc đầu ${T.pre}/5, bây giờ ${n}/5</h2><div class="tt"><div>Lúc đầu ${dots(T.pre, '#ffb74d')}</div><div>Bây giờ ${dots(n, '#7ed957')}</div></div><p class="sub">${n === 5 ? 'Đúng cả năm câu. Vùng này đã nắm chắc!' : d > 0 ? `Đã đúng thêm ${d} câu. Rất tốt!` : 'Những từ còn nhầm đã được ghi vào Sổ từ cần nhớ, mình ôn thêm nhé.'}</p><div class="rd">${list.map(q => (q.res ? '✔ ' : '🔁 ') + escH(q.full)).join('<br>')}</div><div class="row">${nx ? '' : ''}<button class="btn" data-act="tgo">▶ ${c < 6 ? 'Vùng tiếp theo' : 'Chơi tiếp'}</button>${n < 5 && due().length ? '<button class="btn ghost" data-act="review">🔁 Ôn từ nhầm</button>' : ''}<button class="btn ghost" data-act="menu">☰ Chọn màn</button></div>`);
 }
-function showTests() { showCard(`<h2>🎯 Lúc đầu và bây giờ</h2><p class="sub">Mỗi vùng có 5 câu thử, không tính điểm. Thử trước khi học, học xong thử lại để thấy mình tiến bộ.</p><div class="bk ts">${CHAPS.map((k, c) => { const T = prog.test[c] || {}, p = T.pre != null; return `<div><b>${k.ic} ${k.n}</b><span>${p ? `Lúc đầu <b>${T.pre}/5</b>` : 'Chưa thử'}${T.post != null ? ` · Bây giờ <b>${T.post}/5</b>` : ''}</span><button class="btn small" data-act="${p ? 'tpost' : 'tpre'}" data-i="${c}">${p ? 'Làm lại' : 'Thử'}</button></div>`; }).join('')}</div><div class="row"><button class="btn ghost" data-act="menu">‹ Quay lại</button></div>`); }
+function showTests() { showCard(`<h2>🎯 Lúc đầu và bây giờ</h2><p class="sub">Mỗi vùng có 5 câu thử, không tính điểm. Thử trước khi học, học xong thử lại để thấy tiến bộ.</p><div class="bk ts">${CHAPS.map((k, c) => { const T = prog.test[c] || {}, p = T.pre != null; return `<div><b>${k.ic} ${k.n}</b><span>${p ? `Lúc đầu <b>${T.pre}/5</b>` : 'Chưa thử'}${T.post != null ? ` · Bây giờ <b>${T.post}/5</b>` : ''}</span><button class="btn small" data-act="${p ? 'tpost' : 'tpre'}" data-i="${c}">${p ? 'Làm lại' : 'Thử'}</button></div>`; }).join('')}</div><div class="row"><button class="btn ghost" data-act="menu">‹ Quay lại</button></div>`); }
 /* ---------- điểm chung của hai rổ ---------- */
 let sumO = null;
 function laySum() { const w = Math.min(W - 24, 600), r = RO[Q.ri], y0 = 46, hm = H - y0 - 8; for (let px = clamp(W * 0.042, 15, 21); ; px -= 0.5) { const cw = (w - 44) / 2, cols = roS.map(a => a.flatMap(q => wrapL(q.full, px, cw - 8, 700).map((l, i) => [l, q.miss, i]))), n = Math.max(cols[0].length, cols[1].length), tip = wrapL(r.tip, px, w - 36), h = 16 + px * 1.7 + px * 1.8 + n * px * 1.28 + 14 + tip.length * px * 1.32 + 62; if (h <= hm || px < 12.5) { const y = y0 + Math.max(0, (hm - h) * 0.3); sumO = Object.assign(sumO || { t: 0 }, { x: W / 2 - w / 2, y, w, h, px, cw, cols, n, tip, btn: { x: W / 2 - 88, y: y + h - 56, w: 176, h: 45 } }); return; } } }
@@ -1788,9 +1909,9 @@ function actSp(b) {
   if (Q.fly) return; if (clock - tapT < 0.12) return; tapT = clock; b.t = 0.2;
   if (Q.kind === 'viet') {
     if (b.k === 'l') { if (Q.draft.length < 7) { Q.draft.push(b.v); sfx.stamp(); } } else if (b.k === 't') { Q.tone = Q.tone === b.v ? '' : b.v; sfx.stamp(); } else if (b.k === 'del') { if (Q.tone && !Q.draft.length) Q.tone = ''; else if (Q.draft.length) Q.draft.pop(); if (!Q.draft.length) Q.tone = ''; sfx.move(); } else if (b.k === 'see') { Q.hint = 1; Q.show = 2.2; phT = 0.3; kitSfx.click(); }
-    else { if (!Q.draft.length) return; const w = joinW(Q.draft, Q.tone); if (w === Q.w || (Q.draft.join('') === Q.base.join('') && Q.tone === Q.tone0)) { sfx.take(4, W / 2); puffAt(W / 2, SB.line.y + SB.line.h / 2); return doneSp(); } remember(Q.id, 1); const sb = Q.draft.join('') === Q.base.join(''); failSp({ bad: w, good: Q.w, t1: sb ? (Q.tone ? 'Các chữ cái đúng rồi, dấu thanh chưa đúng.' : 'Em quên dấu thanh rồi.') : Q.tone === Q.tone0 ? 'Dấu thanh đúng rồi, có chữ cái chưa đúng.' : `Em vừa viết “${w}”.`, note: Q.slots[0].note, tip: '', tr: Q.traced ? null : { w: Q.w, bad: Q.slots[0].bad[0] }, after() { Q.draft = []; Q.tone = ''; Q.show = 3; } }); Q.traced = 1; }
+    else { if (!Q.draft.length) return; const w = joinW(Q.draft, Q.tone); if (w === Q.w || (Q.draft.join('') === Q.base.join('') && Q.tone === Q.tone0)) { sfx.take(4, W / 2); puffAt(W / 2, SB.line.y + SB.line.h / 2); return doneSp(); } remember(Q.id, 1); const sb = Q.draft.join('') === Q.base.join(''); failSp({ bad: w, good: Q.w, t1: sb ? (Q.tone ? 'Các chữ cái đúng rồi, dấu thanh chưa đúng.' : 'Quên dấu thanh rồi.') : Q.tone === Q.tone0 ? 'Dấu thanh đúng rồi, có chữ cái chưa đúng.' : `Vừa viết “${w}”.`, note: Q.slots[0].note, tip: '', tr: Q.traced ? null : { w: Q.w, bad: Q.slots[0].bad[0] }, after() { Q.draft = []; Q.tone = ''; Q.show = 3; } }); Q.traced = 1; }
   } else if (Q.kind === 'ro') { const right = b.v === Q.side; if (right) { sfx.take(0, b.x + b.w / 2); Q.fly = 0.001; } else { const r = RO[Q.ri]; failSp({ bad: Q.badW, good: Q.full, t1: `Từ này phải là “${Q.full}”.`, note: r.tip, tip: '', after() { Q.fly = 0.001; } }); } }
-  else { const left = Q.toks.filter(t => t.bug); if (!left.length) { Q.note = 'Em đã sửa: ' + Q.fixes.map(t => `${t.bad} → ${t.ok}`).join('; ') + '.'; sfx.take(1, W / 2); return doneSp(); } const t = left[0], s = Q.toks.filter(q => q.sn === t.sn), st = s.slice(0, 3).map(q => q.t).join(' '); failSp({ find: 1, bad: '', good: '', t1: 'Đoạn văn vẫn còn từ viết sai.', note: `Em đọc chậm lại câu bắt đầu bằng “${st}…”`, tip: '' }); }
+  else { const left = Q.toks.filter(t => t.bug); if (!left.length) { Q.note = 'Đã sửa: ' + Q.fixes.map(t => `${t.bad} → ${t.ok}`).join('; ') + '.'; sfx.take(1, W / 2); return doneSp(); } const t = left[0], s = Q.toks.filter(q => q.sn === t.sn), st = s.slice(0, 3).map(q => q.t).join(' '); failSp({ find: 1, bad: '', good: '', t1: 'Đoạn văn vẫn còn từ viết sai.', note: `Đọc chậm lại câu bắt đầu bằng “${st}…”`, tip: '' }); }
 }
 function tapDoan(t) { if (t.br || t.ed || clock - tapT < 0.15) return; tapT = clock; if (t.bug) { t.bug = 0; t.ed = clock; t.t = t.fix; Q.fixes.push(t); Q.tip = t.nt; sfx.found(); if (window.apfVibe) apfVibe(14); layoutSp(); puffAt(t.x + t.w / 2, t.y); } else { const s = t.t.replace(/[.,!?:“”]/g, ''); failSp({ find: 1, bad: s, good: s, t1: `“${s}” đã viết đúng rồi.`, note: 'Đọc chậm từng từ và chỉ chạm vào từ viết sai. Soát hết thì chạm “Soát xong”.', tip: '' }); } }
 function stepSp(dt) { for (const b of SB.btns) if (b.t > 0) b.t -= dt; if (Q.kind === 'viet' && Q.show > 0) { Q.show -= dt; if (Q.show <= 0) phT = 0.3; return; } if (Q.fly) { Q.fly += dt; if (Q.fly > 0.42) { roS[Q.side].push(Q); Q.fly = 0; const b = SB.btns[Q.side]; puffAt(b.x + b.w / 2, b.y + 20); sfx.stamp(); Q.landed = 1; doneSp(); return; } } if (!(Q.kind === 'viet' && Q.show > 0) && !Q.fly) tickQ(dt); }
@@ -1805,7 +1926,7 @@ function drawSp(c) {
   if (k === 'viet') { const l = SB.line, big = Math.min(l.h * 0.66, 58);
     if (Q.show > 0) { const w = Math.min(R.w, 460), h = Math.min(R.h, 300), x = R.x + (R.w - w) / 2, y = R.y + Math.max(0, (R.h - h) * 0.25), ph = w < 400 || h > 220, ic = ph ? Math.min(h * 0.44, 130) : h * 0.7; sheet(c, x, y, w, h); drawIcon(c, Q.ic, ph ? x + w / 2 : x + 20 + ic / 2, ph ? y + 16 + ic / 2 : y + h / 2 - 8, ic); let px = clamp(ph ? h * 0.27 : h * 0.36, 38, 84); const mw = ph ? w - 40 : w - ic - 60; px = Math.min(px, px * mw / tw(Q.w, px)); const cx = ph ? x + w / 2 : x + 30 + ic + mw / 2, cy = ph ? y + ic + 20 + (h - ic - 50) / 2 : y + h / 2 - 12, full = tw(Q.w, px); let xx = cx - full / 2; c.textAlign = 'left'; c.textBaseline = 'middle'; c.font = FNT(800, px); [[0, Q.span[0], '#2b1a10'], [Q.span[0], Q.span[1], '#d9381e'], [Q.span[1], 9, '#2b1a10']].forEach(([a, b, col]) => { const s = Q.w.slice(a, b); if (!s) return; c.fillStyle = col; c.font = FNT(800, px); c.fillText(s, cx - full / 2 + tw(Q.w.slice(0, a), px), cy); }); c.textAlign = 'center'; c.font = FNT(700, 15); c.fillStyle = '#7a3d14'; const p = clamp(Q.show / 3.2, 0, 1); c.fillText('Nhìn kỹ, sắp che lại!', x + w / 2, y + h - 26); c.fillStyle = 'rgba(120,70,20,.2)'; roundRect(c, x + 20, y + h - 14, w - 40, 5, 2.5); c.fill(); c.fillStyle = '#f08c00'; roundRect(c, x + 20, y + h - 14, Math.max(5, (w - 40) * p), 5, 2.5); c.fill(); return; }
     c.fillStyle = '#fffef8'; roundRect(c, l.x, l.y, l.w, l.h, 12); c.fill(); c.strokeStyle = '#b98a4a'; c.lineWidth = 3; c.stroke(); c.lineWidth = 1; for (let i = 1; i < 5; i++) { c.strokeStyle = i === 4 ? '#6f8fd0' : 'rgba(110,145,210,.35)'; c.beginPath(); c.moveTo(l.x + 8, l.y + l.h * i / 5.2); c.lineTo(l.x + l.w - 8, l.y + l.h * i / 5.2); c.stroke(); }
-    const w = joinW(Q.draft, Q.tone), ic = l.h * 0.86; drawIcon(c, Q.ic, l.x + 8 + ic / 2, l.y + l.h / 2, ic); c.font = FNT(800, big); c.textAlign = 'center'; c.textBaseline = 'middle'; const cx = l.x + ic + (l.w - ic) / 2; c.fillStyle = '#1c3f94'; c.fillText(w, cx, l.y + l.h * 0.52); if (!Q.draft.length) { c.font = FNT(700, clamp(l.w * 0.045, 14, 19)); c.fillStyle = 'rgba(90,70,40,.65)'; c.fillText(Q.tone ? 'Chạm chữ cái để viết' : 'Em viết lại từ vừa thấy', cx, l.y + l.h * 0.52); } else if (clock % 1 < 0.55) { c.fillStyle = '#1c3f94'; c.fillRect(cx + tw(w, big) / 2 + 4, l.y + l.h * 0.26, 3, l.h * 0.48); }
+    const w = joinW(Q.draft, Q.tone), ic = l.h * 0.86; drawIcon(c, Q.ic, l.x + 8 + ic / 2, l.y + l.h / 2, ic); c.font = FNT(800, big); c.textAlign = 'center'; c.textBaseline = 'middle'; const cx = l.x + ic + (l.w - ic) / 2; c.fillStyle = '#1c3f94'; c.fillText(w, cx, l.y + l.h * 0.52); if (!Q.draft.length) { c.font = FNT(700, clamp(l.w * 0.045, 14, 19)); c.fillStyle = 'rgba(90,70,40,.65)'; c.fillText(Q.tone ? 'Chạm chữ cái để viết' : 'Viết lại từ vừa thấy', cx, l.y + l.h * 0.52); } else if (clock % 1 < 0.55) { c.fillStyle = '#1c3f94'; c.fillRect(cx + tw(w, big) / 2 + 4, l.y + l.h * 0.26, 3, l.h * 0.48); }
     for (const b of SB.btns) if (b.k === 'l') key3(c, b, b.s, '#fff0c9', '#2b1a10', Math.min(32, b.h * 0.62)); else if (b.k === 't') { const on = Q.tone === b.v; key3(c, b, '', on ? '#ffcf4a' : '#d6e8fb', '#1d4f86', 10); c.fillStyle = '#1d4f86'; c.font = FNT(700, Math.min(15, b.w * 0.3)); c.textAlign = 'center'; c.fillText(b.s, b.x + b.w / 2, b.y + b.h * 0.76); toneMark(c, b.v, b.x + b.w / 2, b.y + b.h * 0.34, b.h * 0.2); } else key3(c, b, b.s, b.k === 'ok' ? '#5dbb46' : '#e9ddc6', b.k === 'ok' ? '#fff' : '#4a2f18', b.k === 'ok' ? 20 : 22, b.k !== 'see' && !Q.draft.length); }
   else if (k === 'ro') { const r = RO[Q.ri], S = SB.chip; for (const b of SB.btns) { const d = b.t > 0 ? 3 : 0; c.drawImage(basC, b.x, b.y + d, b.w, b.h); const px = clamp(b.w * 0.16, 17, 30); c.font = FNT(800, px); const lw = Math.min(b.w - 16, tw(r.l[b.v], px) + 26); c.fillStyle = '#fffbe8'; roundRect(c, b.x + b.w / 2 - lw / 2, b.y - 6 + d, lw, px * 1.45, 10); c.fill(); c.strokeStyle = '#8a5626'; c.lineWidth = 2.5; c.stroke(); c.fillStyle = b.v ? '#1d5c8a' : '#b0301c'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = FNT(800, px); c.fillText(r.l[b.v], b.x + b.w / 2, b.y - 5 + px * 0.74 + d, lw - 10); const y0 = b.y + px * 1.45 + 6, hh = b.h - px * 1.45 - 18, lh = Math.min(30, hh / 6.2), fs = Math.min(lh * 0.72, 17), two = lh < 17; roS[b.v].slice(two ? -8 : -6).forEach((q, i) => { const cw = two ? b.w / 2 - 10 : b.w - 20, x = b.x + 10 + (two && i % 2 ? cw + 2 : 0), rh = two ? Math.min(26, hh / 4.2) : lh, y = y0 + (two ? i >> 1 : i) * rh; c.fillStyle = q.miss ? '#ffe3b8' : '#fffbe8'; roundRect(c, x, y, cw, rh - 3, 7); c.fill(); c.fillStyle = '#2b1a10'; c.font = FNT(700, two ? Math.min(14, rh * 0.62) : fs); c.fillText(q.full, x + cw / 2, y + rh / 2 - 1, cw - 8); }); }
     if (phase === 'done' || Q.landed) return; const f = Q.fly ? clamp(Q.fly / 0.42, 0, 1) : 0, b = SB.btns[Q.side], e = f * f, w = Math.min(R.w, 330), h = Math.min(S.h, 150), cx = lerp(S.x, b.x + b.w / 2, e), cy = lerp(S.y, b.y + 30, e) - Math.sin(f * Math.PI) * 24, z = (1 - e * 0.65) * Math.min(1, 0.7 + phT * 2); c.save(); c.translate(cx, cy); c.scale(z, z); sheet(c, -w / 2, -h / 2, w, h); const wide = h < 104, ic = wide ? h * 0.76 : h * 0.52; drawIcon(c, Q.ic, wide ? -w / 2 + 14 + ic / 2 : 0, wide ? 0 : -h / 2 + 12 + ic / 2, ic); let px = clamp(h * 0.26, 22, 36); const gapW = p => Q.gap ? tw(Q.gap, p) : p * (r.l[0].length > 3 ? 0.8 : r.l[0].length > 2 ? 1.7 : 0.95), tot = p => tw(Q.pre, p) + gapW(p) + tw(Q.suf, p) + 4, mw = wide ? w - ic - 44 : w - 36; if (tot(px) > mw) px *= mw / tot(px); const W2 = tot(px); let x = (wide ? (ic + 14) / 2 : 0) - W2 / 2; const y = wide ? 0 : h / 2 - 12 - px * 0.62; c.textAlign = 'left'; c.textBaseline = 'middle'; const put = (s, col) => { c.font = FNT(800, px); c.fillStyle = col; c.fillText(s, x, y); x += tw(s, px); }; put(Q.pre, '#2b1a10'); const gw = gapW(px); x += 2; c.fillStyle = '#ffe9b0'; roundRect(c, x - 1, y - px * 0.62, gw + 2, px * 1.24, 7); c.fill(); c.setLineDash([5, 4]); c.strokeStyle = '#d98a24'; c.lineWidth = 2; c.stroke(); c.setLineDash([]); if (Q.gap) { c.font = FNT(800, px); c.fillStyle = '#d9381e'; c.fillText(Q.gap, x, y); } x += gw + 2; put(Q.suf, '#2b1a10'); c.restore(); }
@@ -1921,16 +2042,16 @@ const sfx = {
 /* ---------- menu ---------- */
 const chLv = c => LEVELS.map((L, i) => [L, i]).filter(a => a[0].ch === c);
 function menu() { let c0 = 0; while (c0 < LEVELS.length - 1 && prog.stars[c0]) c0++; GAME.sel = c0; chap = LEVELS[c0].ch; const n = LEVELS.filter((_, i) => prog.stars[i]).length, d = due().length;
-  showCard(`<h1>${GAME.title}</h1><p class="sub">Chuyến đi hứng chữ qua bảy vùng quê</p><div class="chs">${CHAPS.map((c, i) => `<button data-act="chap" data-i="${i}" class="${i === chap ? 'on' : ''}" title="${c.n}">${c.ic}<small>${c.n}</small></button>`).join('')}</div><div class="lv">${LEVELS.map((L, i) => `<div class="${unlocked(i) ? '' : 'lock'} ${i === c0 ? 'cur' : ''} ${L.ch === chap ? '' : 'hide'}" data-act="lv" data-i="${i}" title="${MODES[L.mode]}">${unlocked(i) ? i + 1 : '🔒'}<small>${'★'.repeat(prog.stars[i] || 0) || '&nbsp;'}</small></div>`).join('')}</div><p class="sub lvn" id="lvn">${lvName(c0)}</p>${menuButtons()}<div class="row"><button class="btn ghost small" data-act="book">📒 Sổ từ cần nhớ (${d})</button><button class="btn ghost small" data-act="album">💌 Bưu thiếp ${n}/${LEVELS.length}</button><button class="btn ghost small" data-act="tests">🎯 Thử 5 câu</button></div>
-    <ul class="how"><li>Đọc câu trên bảng, tìm từ viết đúng để điền vào chỗ trống. <b>Chạm vào từ là nhận luôn.</b> Mỗi vùng quê một việc: hứng quả, vớt thuyền giấy, kéo diều, mua hàng, thắp đèn, ném thia lia, gặt lúa.</li><li>⏱ Mỗi câu có đồng hồ. Đúng ngay lần đầu được 100 điểm, <b>càng nhanh càng được cộng nhiều</b> (thêm tới 100), đúng liền nhiều câu thì cộng nữa. Hết giờ vẫn làm tiếp được.</li><li>🌱 Nhầm một câu thì câu kế tiếp chưa có điểm nhanh, em cứ đọc thật kỹ. Câu dùng gợi ý cũng chưa có điểm nhanh.</li><li>Chọn nhầm thì đồng hồ dừng lại để em đọc lời giải thích. Từ đó được ghi vào <b>Sổ từ cần nhớ</b> và gặp lại ở màn sau.</li><li>🖍 Nhầm chữ nào thì tô lại chữ đó bằng ngón tay cho nhớ, hoặc chạm <b>Bỏ qua</b>. Thỉnh thoảng game hỏi vì sao viết như vậy, trả lời đúng được thêm 30 điểm.</li><li>👁 <b>Nhìn, che, viết:</b> nhìn từ trong 3 giây rồi tự ghép chữ và dấu. 🧺 <b>Xếp từ vào rổ:</b> chọn rổ cho từng từ. 📄 <b>Soát lỗi đoạn văn:</b> chạm từ viết sai, soát hết thì chạm Soát xong.</li><li>🎯 Đầu mỗi vùng có 5 câu thử, hết vùng làm lại đúng 5 câu ấy để thấy mình tiến bộ.</li><li>Không nhầm lần nào được ⭐⭐⭐. Qua mỗi màn được một tấm <b>bưu thiếp</b>.</li></ul>`); }
+  showCard(`<h1>${GAME.title}</h1><p class="sub">Chuyến đi hứng chữ qua bảy vùng quê</p><div class="chs">${CHAPS.map((c, i) => `<button data-act="chap" data-i="${i}" class="${i === chap ? 'on' : ''}" title="${c.n}">${c.ic}<small>${c.n}</small></button>`).join('')}</div><div class="lv">${LEVELS.map((L, i) => `<div class="${unlocked(i) ? '' : 'lock'} ${i === c0 ? 'cur' : ''} ${L.ch === chap ? '' : 'hide'}" data-act="lv" data-i="${i}" title="${MODES[L.mode]}">${unlocked(i) ? i + 1 : '🔒'}<small>${'★'.repeat(prog.stars[i] || 0) || '&nbsp;'}</small></div>`).join('')}</div><p class="sub lvn" id="lvn">${lvName(c0)}</p>${menuButtons(`<button class="btn ghost" data-act="book">📒 Sổ từ cần nhớ (${d})</button><button class="btn ghost" data-act="album">💌 Bưu thiếp ${n}/${LEVELS.length}</button><button class="btn ghost" data-act="tests">🎯 Thử 5 câu</button>`)}
+    <ul class="how"><li>Đọc câu trên bảng, tìm từ viết đúng để điền vào chỗ trống. <b>Chạm vào từ là nhận luôn.</b> Mỗi vùng quê một việc: hứng quả, vớt thuyền giấy, kéo diều, mua hàng, thắp đèn, ném thia lia, gặt lúa.</li><li>⏱ Mỗi câu có đồng hồ. Đúng ngay lần đầu được 100 điểm, <b>càng nhanh càng được cộng nhiều</b> (thêm tới 100), đúng liền nhiều câu thì cộng nữa. Hết giờ vẫn làm tiếp được.</li><li>🌱 Nhầm một câu thì câu kế tiếp chưa có điểm nhanh, cứ đọc thật kỹ. Câu dùng gợi ý cũng chưa có điểm nhanh.</li><li>Chọn nhầm thì đồng hồ dừng lại để đọc lời giải thích. Từ đó được ghi vào <b>Sổ từ cần nhớ</b> và gặp lại ở màn sau.</li><li>🖍 Nhầm chữ nào thì tô lại chữ đó bằng ngón tay cho nhớ, hoặc chạm <b>Bỏ qua</b>. Thỉnh thoảng game hỏi vì sao viết như vậy, trả lời đúng được thêm 30 điểm.</li><li>👁 <b>Nhìn, che, viết:</b> nhìn từ trong 3 giây rồi tự ghép chữ và dấu. 🧺 <b>Xếp từ vào rổ:</b> chọn rổ cho từng từ. 📄 <b>Soát lỗi đoạn văn:</b> chạm từ viết sai, soát hết thì chạm Soát xong.</li><li>🎯 Đầu mỗi vùng có 5 câu thử, hết vùng làm lại đúng 5 câu ấy để thấy tiến bộ.</li><li>Không nhầm lần nào được ⭐⭐⭐. Qua mỗi màn được một tấm <b>bưu thiếp</b>.</li></ul>`); }
 const lvName = i => `Màn ${i + 1}: ${MODES[LEVELS[i].mode]}${['hung', 'loi'].includes(LEVELS[i].mode) ? ' – ' + LEVELS[i].g.map(g => GROUPS[g].n).slice(0, 3).join(', ') + (LEVELS[i].g.length > 3 ? '…' : '') : LEVELS[i].mode === 'ro' ? ' – ' + RO[LEVELS[i].g[0]].l.join(' hay ') : ''}`;
-function showBook() { const d = due(); showCard(`<h2>📒 Sổ từ cần nhớ</h2><p class="sub">${d.length ? `${d.length} từ em còn nhầm. Trả lời đúng hai lần liền, từ đó sẽ rời khỏi sổ.` : 'Sổ đang trống. Từ nào em lấy nhầm sẽ được ghi vào đây kèm mẹo nhớ.'}${memo.done ? ` Đã nhớ: ${memo.done} từ.` : ''}</p>${d.length ? '<div class="row"><button class="btn" data-act="review">🔁 Ôn ngay</button></div>' : ''}<div class="bk">${d.slice(0, 60).map(id => { const q = mkQ(id, 'hung'), w = q.word || q.slots.map(s => s.ok).join(', '), nm = { '.': 'dấu chấm', '?': 'dấu chấm hỏi', '!': 'dấu chấm than' }; return `<div><b>${escH(nm[w] || w)}</b> <small>nhầm ${memo.w[id].n} lần${memo.w[id].ok ? ' · đã đúng 1 lần' : ''}</small><br>${escH(q.full)}<br><i>${escH(q.note)}</i></div>`; }).join('')}</div><div class="row"><button class="btn ghost" data-act="menu">‹ Quay lại</button></div>`); }
-function showAlbum(c) { showCard(`<h2>💌 Bưu thiếp quê em</h2><div class="chs">${CHAPS.map((k, i) => `<button data-act="alb" data-i="${i}" class="${i === c ? 'on' : ''}">${k.ic}<small>${k.n}</small></button>`).join('')}</div><div class="alb">${chLv(c).map(([L, i]) => prog.stars[i] ? `<img data-act="card" data-i="${i}" alt="${escH(L.card)}" src="${postcard(i)}">` : `<div>?<small>Qua màn ${i + 1}</small></div>`).join('')}</div><div class="row"><button class="btn ghost" data-act="menu">‹ Quay lại</button></div>`); }
+function showBook() { const d = due(); showCard(`<h2>📒 Sổ từ cần nhớ</h2><p class="sub">${d.length ? `${d.length} từ còn nhầm. Trả lời đúng hai lần liền, từ đó sẽ rời khỏi sổ.` : 'Sổ đang trống. Từ nào lấy nhầm sẽ được ghi vào đây kèm mẹo nhớ.'}${memo.done ? ` Đã nhớ: ${memo.done} từ.` : ''}</p>${d.length ? '<div class="row"><button class="btn" data-act="review">🔁 Ôn ngay</button></div>' : ''}<div class="bk">${d.slice(0, 60).map(id => { const q = mkQ(id, 'hung'), w = q.word || q.slots.map(s => s.ok).join(', '), nm = { '.': 'dấu chấm', '?': 'dấu chấm hỏi', '!': 'dấu chấm than' }; return `<div><b>${escH(nm[w] || w)}</b> <small>nhầm ${memo.w[id].n} lần${memo.w[id].ok ? ' · đã đúng 1 lần' : ''}</small><br>${escH(q.full)}<br><i>${escH(q.note)}</i></div>`; }).join('')}</div><div class="row"><button class="btn ghost" data-act="menu">‹ Quay lại</button></div>`); }
+function showAlbum(c) { showCard(`<h2>💌 Bưu thiếp quê nhà</h2><div class="chs">${CHAPS.map((k, i) => `<button data-act="alb" data-i="${i}" class="${i === c ? 'on' : ''}">${k.ic}<small>${k.n}</small></button>`).join('')}</div><div class="alb">${chLv(c).map(([L, i]) => prog.stars[i] ? `<img data-act="card" data-i="${i}" alt="${escH(L.card)}" src="${postcard(i)}">` : `<div>?<small>Qua màn ${i + 1}</small></div>`).join('')}</div><div class="row"><button class="btn ghost" data-act="menu">‹ Quay lại</button></div>`); }
 function showOne(i) { const L = LEVELS[i]; showCard(`<img class="pc big" alt="${escH(L.card)}" src="${postcard(i)}"><h2>${escH(L.card)}</h2><p class="sub">${escH(L.cap)}</p><button class="btn ghost" data-act="alb" data-i="${L.ch}">‹ Quay lại</button>`); }
 const GAME = { chOf: i => LEVELS[i].ch,
   id: 'ctnt', title: '✍️ CHÍNH TẢ NHANH TAY', hands: 1, tempo: 88, player: 'Nhà văn nhí', boardTitle: 'Tổng điểm chính tả', fmt: s => s + ' điểm', amb: 'garden', voice: ['pluck', 'bac', 62], camHint: '✋ Đưa tay tới từ đúng, giữ yên một chút hoặc chụm ngón tay để chọn',
   tutorial: () => { const spot = () => { const b = phase === 'find' && Q.toks.find(t => t.bug), it = items.find(i => !i.out && isOk(i.w)); return b ? [b.x + b.w / 2, b.y] : it ? [it.x, it.y] : [W / 2, R.y + R.h / 2]; }; return [{ from: () => [W / 2, PN.y + PN.h * 0.7], kind: 'tap', text: '📖 Đọc câu, nghĩ xem từ nào đúng' }, { from: spot, kind: 'tap', text: '👆 Chạm vào từ đúng là nhận luôn' }, { from: () => [CK.x, CK.y], kind: 'tap', text: '⏱ Càng nhanh, điểm càng cao' }]; },
-  hint() { if (!Q || 'explain done ask why trace sum win'.includes(phase)) return false; if (Q.test) { toast('💡 Phần thử không có gợi ý. Em chọn theo ý mình nhé.', 3000); return false; } if (phase === 'sp') { Q.hint = 1; if (Q.kind === 'viet') { Q.show = 2.4; phT = 0.3; } else { hintT = 5; toast('💡 ' + (Q.kind === 'ro' ? RO[Q.ri].tip : Q.toks.some(t => t.bug) ? 'Từ viết sai đang nhấp nháy.' : 'Đã hết từ viết sai. Em chạm “Soát xong” nhé.'), 4500); } return false; } hintT = 5; Q.hint = 1; const G = Q.g && GROUPS[Q.g]; toast('💡 ' + (phase === 'find' ? 'Từ viết sai đang nhấp nháy.' : Q.kind === 'xep' ? `Mảnh tiếp theo là “${wordsNeeded()[0]}”.` : Q.kind === 'ghep' ? `Từ cần ghép là “${Q.word}”.` : G ? G.tip : 'Vật đang có viền vàng mang từ đúng.'), 4500); return false; },
+  hint() { if (!Q || 'explain done ask why trace sum win'.includes(phase)) return false; if (Q.test) { toast('💡 Phần thử không có gợi ý. Cứ chọn theo ý mình nhé.', 3000); return false; } if (phase === 'sp') { Q.hint = 1; if (Q.kind === 'viet') { Q.show = 2.4; phT = 0.3; } else { hintT = 5; toast('💡 ' + (Q.kind === 'ro' ? RO[Q.ri].tip : Q.toks.some(t => t.bug) ? 'Từ viết sai đang nhấp nháy.' : 'Đã hết từ viết sai. Chạm “Soát xong” nhé.'), 4500); } return false; } hintT = 5; Q.hint = 1; const G = Q.g && GROUPS[Q.g]; toast('💡 ' + (phase === 'find' ? 'Từ viết sai đang nhấp nháy.' : Q.kind === 'xep' ? `Mảnh tiếp theo là “${wordsNeeded()[0]}”.` : Q.kind === 'ghep' ? `Từ cần ghép là “${Q.word}”.` : G ? G.tip : 'Vật đang có viền vàng mang từ đúng.'), 4500); return false; },
   nudge: () => Q && Q.g ? GROUPS[Q.g].tip : 'Đọc to cả câu lên rồi hãy chọn nhé.', menu,
   action(a, el) { const i = el && el.dataset.i != null ? +el.dataset.i : 0; if (a === 'next' && test) { app = 'play'; hideCard(); return loadLevel(test.go); } if (a === 'next' && boss() && tDone(LEVELS[LV].ch) && prog.test[LEVELS[LV].ch].post == null) { app = 'play'; hideCard(); return loadTest(LEVELS[LV].ch, 'post'); } if (a === 'tgo') { app = 'play'; hideCard(); return loadLevel(test.go); } if (a === 'tests') return showTests(); if (a === 'tpre' || a === 'tpost') { hideCard(); $('hud').classList.remove('hidden'); if (ctlMode === 'camera' && !camReady) ctlMode = 'mouse'; app = 'play'; startMusic(); return loadTest(i, a.slice(1)); } if (a === 'lv') { if (!unlocked(i)) return; GAME.sel = i; card.querySelectorAll('.lv div').forEach(d => d.classList.toggle('cur', +d.dataset.i === i)); const l = $('lvn'); if (l) l.textContent = lvName(i); } else if (a === 'chap') { chap = i; card.querySelectorAll('.chs button').forEach((b, k) => b.classList.toggle('on', k === i)); card.querySelectorAll('.lv div').forEach(d => d.classList.toggle('hide', LEVELS[+d.dataset.i].ch !== i)); } else if (a === 'next') { app = 'play'; hideCard(); loadLevel(LV + 1); } else if (a === 'replay') { app = 'play'; hideCard(); test ? loadTest(test.c, test.which) : review ? loadReview() : loadLevel(LV); } else if (a === 'book') showBook(); else if (a === 'album') showAlbum(chap); else if (a === 'alb') showAlbum(i); else if (a === 'card') showOne(i); else if (a === 'review') { hideCard(); $('hud').classList.remove('hidden'); if (ctlMode === 'camera' && !camReady) ctlMode = 'mouse'; app = 'play'; startMusic(); loadReview(); } },
   pauseExtra: () => '<button class="btn ghost" data-act="replay">↺ Chơi lại</button>', start() { if (!prog.tut) { prog.tut = 1; saveLS('ctnt_prog', prog); try { localStorage.removeItem('fxhand_ctnt'); } catch (e) { } } loadLevel(GAME.sel || 0); }, resize() { layout(); if (exp) layExp(); layExtra(); },
