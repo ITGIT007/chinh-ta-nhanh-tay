@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="47dd1cf1c702">
+<meta name="build" content="e4c5efd7fa9b">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#4f9fe0">
 <title>Chính Tả Nhanh Tay – Chuyến Đi Hứng Chữ</title>
@@ -218,12 +218,16 @@
     'nha-khoa-hoc-nhi': ['#c6efe2', '🔬', '', 50, 66, 54, '🧪', 'tilt', 90, 72, 34],
     'pho-den-ghi-nho': ['#ffd2a1', '🏮', 'blink', 38, 58, 42, '🏮', 'swing', 80, 66, 48],
     'que-diem': ['#ffe3b0', '🔥', 'pulse', 78, 44, 34, '🧮', '', 50, 80, 42],
+    'che-tao-robot': ['#33475f', '🤖', 'hop', 54, 72, 54, '🔧', 'blink', 94, 38, 28],
     'robot-lap-trinh': ['#cfe0ea', '🤖', 'hop', 54, 72, 54, '⚡', 'blink', 94, 38, 28],
     'rubik-cua-be': ['#ffe0b0', '🧩', 'spin', 60, 62, 54, '✨', 'blink', 92, 34, 26],
     'tham-tu-vuon-thu': ['#d8ecb4', '🦁', '', 50, 74, 50, '🔎', 'drive', 74, 44, 38],
     'thanh-pho-nho': ['#bfe6ff', '🏙️', '', 60, 66, 60, '🚕', 'drive', 60, 96, 24],
     'theu-mot-net': ['#ffd0d8', '🧵', 'tilt', 48, 72, 46, '🪡', 'chop', 84, 46, 38],
     'tho-moc-nhi': ['#f0d0a0', '🪵', '', 56, 82, 46, '🪚', 'drive', 60, 50, 42],
+    'co-ganh': ['#f3cf9a', '♟️', 'hop', 50, 68, 54, '🏮', 'swing', 90, 40, 30],
+    'do-qua-song': ['#aee0ea', '🛶', 'tilt', 60, 82, 54, '🐐', 'hop', 60, 42, 34],
+    'day-thoc-vao-kho': ['#d9ecae', '🧑‍🌾', 'drive', 42, 66, 46, '🌾', 'tilt', 84, 72, 40],
     'tranh-bo-ruong': ['#d4ecaa', '🌾', 'tilt', 48, 68, 54, '🐲', 'hop', 86, 76, 38],
     'tuan-tra-an-toan': ['#ffe39c', '🦺', '', 52, 72, 52, '🔦', 'swing', 90, 50, 34],
     'vuon-rau': ['#cfeeb0', '🥕', 'hop', 44, 72, 44, '🥬', 'tilt', 82, 74, 42],
@@ -820,20 +824,20 @@ function boot() { if (!document.fullscreenEnabled) document.body.classList.add('
 const GROUPS = {
   sx: { n: 's hay x', tip: 'Nhiều tên cây và con vật viết với s: sen, sim, sung, sóc, sẻ, sáo (riêng xoài, xoan viết x).', d: [
     ['Bầu trời mùa thu ___ ngắt.', 'xanh', 'sanh', 'troi', '“xanh” là tên màu, viết với x. “sanh” là tên một loài cây cảnh.'],
-    ['Nam ___ xếp sách vở vào cặp.', 'sắp', 'xắp', 'sach', '“sắp xếp”: tiếng trước viết s, tiếng sau viết x.'],
+    ['Em ___ xếp sách vở vào cặp.', 'sắp', 'xắp', 'sach', '“sắp xếp”: tiếng trước viết s, tiếng sau viết x.'],
     ['Mặt trời chiếu ___ khắp cánh đồng.', 'sáng', 'xáng', 'mattroi', '“sáng” trái với tối, viết với s.'],
     ['Mẹ ___ rau muống với tỏi.', 'xào', 'sào', 'noi', '“xào” là đảo thức ăn trên chảo nóng. “sào” là cây gậy dài.'],
     ['Chiếc nơ hồng trông thật ___ xắn.', 'xinh', 'sinh', 'no', '“xinh xắn” là đẹp, dễ thương. “sinh” có trong “sinh nhật”.'],
     ['Mùa hè, cây ___ trước sân trĩu quả.', 'xoài', 'soài', 'xoai', '“xoài” là tên cây ăn quả, viết với x.'],
     ['Đàn chim ___ nhặt thóc trên sân.', 'sẻ', 'xẻ', 'chim', '“chim sẻ” viết với s. “xẻ” là cắt dọc ra, như xẻ gỗ.'],
     ['Giờ chào cờ, cả lớp ___ hàng thẳng tắp.', 'xếp', 'sếp', 'co', '“xếp hàng” là đứng theo thứ tự. “sếp” là cách gọi người chỉ huy.'],
-    ['Bạn Lan lau bảng rất ___.', 'sạch', 'xạch', 'truong', '“sạch” trái với bẩn, viết với s.'],
+    ['Bạn trực nhật lau bảng rất ___.', 'sạch', 'xạch', 'truong', '“sạch” trái với bẩn, viết với s.'],
     ['Dòng ___ uốn quanh làng.', 'sông', 'xông', 'song', '“sông” là dòng nước lớn. “xông” là lao tới, như xông lên.'],
-    ['Bố đưa Nam đi học bằng ___ đạp.', 'xe', 'se', 'xe', '“xe” dùng để đi lại. “se” là hơi khô, như gió se lạnh.'],
+    ['Bố đưa em đi học bằng ___ đạp.', 'xe', 'se', 'xe', '“xe” dùng để đi lại. “se” là hơi khô, như gió se lạnh.'],
     ['Những vì ___ nhấp nháy trên trời đêm.', 'sao', 'xao', 'sao', '“sao” là đốm sáng trên trời đêm. “xao” có trong “xôn xao”.'],
     ['Con ___ đuôi xù nhảy trên cành thông.', 'sóc', 'xóc', 'soc', '“sóc” là con vật đuôi xù. “xóc” là nảy lên, như đường xóc.'],
     ['Đầm ___ nở hoa thơm ngát.', 'sen', 'xen', 'sen', '“sen” là loài hoa mọc dưới nước. “xen” là chen vào giữa.'],
-    ['Bà nhờ Nam ___ kim để khâu áo.', 'xâu', 'sâu', 'kim', '“xâu kim” là luồn chỉ qua lỗ kim. “sâu” là con sâu, hoặc trái với nông.'],
+    ['Bà nhờ cháu ___ kim để khâu áo.', 'xâu', 'sâu', 'kim', '“xâu kim” là luồn chỉ qua lỗ kim. “sâu” là con sâu, hoặc trái với nông.'],
     ['Con ___ ăn thủng cả lá rau cải.', 'sâu', 'xâu', 'sau', '“sâu” là con vật nhỏ ăn lá. “xâu” là luồn chỉ, như xâu kim.'],
     ['Sáng sớm, giọt ___ đọng trên lá cỏ.', 'sương', 'xương', 'la', '“sương” là hơi nước đọng thành giọt nhỏ. “xương” là phần cứng trong cơ thể.'],
     ['Chú chó đang gặm khúc ___.', 'xương', 'sương', 'cun', '“xương” là phần cứng trong cơ thể. “sương” là hơi nước buổi sớm.'],
@@ -841,34 +845,34 @@ const GROUPS = {
   chtr: { n: 'ch hay tr', tip: 'Đồ dùng trong nhà thường viết với ch: chăn, chiếu, chảo, chổi, chum, chén.', d: [
     ['Đàn ___ bay về tổ lúc chiều tà.', 'chim', 'trim', 'chim', '“chim” là con vật có cánh, biết bay, viết với ch.'],
     ['Mặt ___ vừa mọc, gà đã gáy vang.', 'trời', 'chời', 'mattroi', '“trời” viết với tr: mặt trời, bầu trời.'],
-    ['Nam ___ sóc vườn hoa mỗi ngày.', 'chăm', 'trăm', 'hoa', '“chăm sóc” là trông nom cẩn thận. “trăm” là số 100.'],
+    ['Cả lớp ___ sóc vườn hoa mỗi ngày.', 'chăm', 'trăm', 'hoa', '“chăm sóc” là trông nom cẩn thận. “trăm” là số 100.'],
     ['Quả ___ vắt lấy nước rất chua.', 'chanh', 'tranh', 'chanh', '“chanh” là quả có vị chua. “tranh” là bức vẽ.'],
-    ['Nam vẽ một bức ___ phong cảnh.', 'tranh', 'chanh', 'tranh', '“tranh” là bức vẽ. “chanh” là quả có vị chua.'],
-    ['Bạn Nam ___ lời câu hỏi của cô.', 'trả', 'chả', 'be', '“trả lời” là đáp lại câu hỏi. “chả” là món ăn, như giò chả.'],
+    ['Chị gái vẽ một bức ___ phong cảnh.', 'tranh', 'chanh', 'tranh', '“tranh” là bức vẽ. “chanh” là quả có vị chua.'],
+    ['Bạn lớp trưởng ___ lời câu hỏi của cô.', 'trả', 'chả', 'be', '“trả lời” là đáp lại câu hỏi. “chả” là món ăn, như giò chả.'],
     ['Giờ ra ___, cả lớp nhảy dây.', 'chơi', 'trơi', 'truong', '“ra chơi” là giờ nghỉ giữa các tiết học, viết với ch.'],
     ['Lũy ___ xanh bao quanh làng.', 'tre', 'che', 'tre', '“tre” là cây thân có đốt. “che” là phủ lên, như che ô.'],
     ['Chú mèo ___ lên cây cau.', 'trèo', 'chèo', 'meo', '“trèo” là leo lên cao. “chèo” là đẩy thuyền bằng mái chèo.'],
     ['Bác lái đò ___ thuyền qua sông.', 'chèo', 'trèo', 'thuyen', '“chèo” là đẩy thuyền bằng mái chèo. “trèo” là leo lên cao.'],
     ['Bà nấu bát ___ hành nóng hổi.', 'cháo', 'tráo', 'bat', '“cháo” là món ăn lỏng nấu từ gạo. “tráo” là lén đổi vật này lấy vật kia.'],
-    ['Trời lạnh, Nam đắp ___ bông cho ấm.', 'chăn', 'trăn', 'giuong', '“chăn” là đồ dùng để đắp. “trăn” là loài rắn rất lớn.'],
+    ['Trời lạnh, em đắp ___ bông cho ấm.', 'chăn', 'trăn', 'giuong', '“chăn” là đồ dùng để đắp. “trăn” là loài rắn rất lớn.'],
     ['Đêm rằm, ___ tròn vành vạnh.', 'trăng', 'chăng', 'trang', '“trăng” là mặt trăng. “chăng” là kéo căng ra, như chăng dây.'],
-    ['Nam lấy ___ quét sân.', 'chổi', 'trổi', 'choi', '“chổi” là đồ dùng để quét, viết với ch như các đồ dùng trong nhà.'],
+    ['Bạn nhỏ lấy ___ quét sân.', 'chổi', 'trổi', 'choi', '“chổi” là đồ dùng để quét, viết với ch như các đồ dùng trong nhà.'],
     ['Con ___ kéo cày ngoài ruộng.', 'trâu', 'châu', 'trau', '“trâu” là con vật kéo cày. “châu” có trong “châu báu”.'],
     ['Tiếng ___ trường vang lên: tùng, tùng!', 'trống', 'chống', 'trong', '“trống” là nhạc cụ để đánh. “chống” là đỡ cho khỏi đổ.'],
     ['Con gà ___ gáy ò ó o.', 'trống', 'chống', 'ga', '“gà trống” là gà đực, biết gáy. “chống” là đỡ cho khỏi đổ.'],
     ['Cả lớp xếp hàng chơi cầu ___.', 'trượt', 'chượt', 'be', '“trượt” là lướt đi trên mặt nhẵn, viết với tr.'],
-    ['Nhà Nam ở phía ___ cổng trường.', 'trước', 'chước', 'nha', '“trước” trái với sau. “chước” có trong “bắt chước”.']] },
+    ['Nhà em ở phía ___ cổng trường.', 'trước', 'chước', 'nha', '“trước” trái với sau. “chước” có trong “bắt chước”.']] },
   ln: { n: 'l hay n', tip: 'Hai tiếng của từ láy thường cùng âm đầu: lấp lánh, long lanh, no nê, nâng niu.', d: [
-    ['Nam ___ xong bài tập toán.', 'làm', 'nàm', 'vo', '“làm” là bắt tay vào việc, viết với l.'],
-    ['Trời ___ bức, Nam bật quạt.', 'nóng', 'lóng', 'mattroi', '“nóng” trái với lạnh. “lóng” có trong “lóng ngóng”.'],
+    ['Cả lớp ___ xong bài tập toán.', 'làm', 'nàm', 'vo', '“làm” là bắt tay vào việc, viết với l.'],
+    ['Trời ___ bức, mẹ bật quạt.', 'nóng', 'lóng', 'mattroi', '“nóng” trái với lạnh. “lóng” có trong “lóng ngóng”.'],
     ['Bà bắc ___ canh lên bếp.', 'nồi', 'lồi', 'noi', '“nồi” là đồ dùng để nấu. “lồi” trái với lõm.'],
-    ['Chú cún chạy ___ ton theo Nam.', 'lon', 'non', 'cun', '“lon ton” là chạy bằng những bước ngắn. “non” là chưa già.'],
+    ['Chú cún chạy ___ ton theo chủ.', 'lon', 'non', 'cun', '“lon ton” là chạy bằng những bước ngắn. “non” là chưa già.'],
     ['Quả ___ vỏ sần, ruột trắng, hạt đen.', 'na', 'la', 'na', '“na” là tên quả (miền Nam gọi là mãng cầu). “la” là nói to, kêu to.'],
-    ['Năm nay Nam ___ lớp ba.', 'lên', 'nên', 'truong', '“lên lớp” là học lớp cao hơn. “nên” là cần, như nên chăm học.'],
+    ['Năm nay em ___ lớp ba.', 'lên', 'nên', 'truong', '“lên lớp” là học lớp cao hơn. “nên” là cần, như nên chăm học.'],
     ['Cánh đồng ___ chín vàng óng.', 'lúa', 'núa', 'lua', '“lúa” là cây cho hạt gạo, viết với l.'],
     ['Mặt ___ hồ trong như gương.', 'nước', 'lước', 'song', '“nước” là chất lỏng để uống, để tắm, viết với n.'],
     ['Mẹ ___ cơm cho cả nhà.', 'nấu', 'lấu', 'noi', '“nấu” là làm chín thức ăn, viết với n.'],
-    ['Trên cột cao, ___ cờ đỏ tung bay.', 'lá', 'ná', 'co', '“lá cờ” viết với l. “ná” là đồ chơi để bắn sỏi.'],
+    ['Trên cột cao, ___ cờ đỏ tung bay.', 'lá', 'ná', 'co', '“lá cờ” viết với l. “ná” là đồ chơi làm bằng chạc cây.'],
     ['Ngàn sao ___ lánh trên bầu trời.', 'lấp', 'nấp', 'sao', '“lấp lánh” là từ láy, hai tiếng cùng âm đầu l. “nấp” là trốn đi.'],
     ['Giữa trưa, ___ chói chang khắp sân.', 'nắng', 'lắng', 'mattroi', '“nắng” là ánh mặt trời. “lắng” có trong “lắng nghe”.'],
     ['Cả lớp im lặng ___ nghe cô kể chuyện.', 'lắng', 'nắng', 'cogiao', '“lắng nghe” là chú ý nghe. “nắng” là ánh mặt trời.'],
@@ -876,43 +880,43 @@ const GROUPS = {
     ['Bà đội chiếc ___ lá đi chợ.', 'nón', 'lón', 'non', '“nón” là đồ đội đầu che nắng, che mưa, viết với n.'],
     ['Số 15 đọc là mười ___.', 'lăm', 'năm', 'vo', 'Đứng sau chữ mười, số 5 đọc là “lăm”: mười lăm, hai mươi lăm.'],
     ['Con trâu thong thả gặm cỏ ___.', 'non', 'lon', 'trau', '“cỏ non” là cỏ mới mọc. “lon” là hộp nhỏ đựng nước ngọt.'],
-    ['Được tặng quà, Nam ___ lời cảm ơn.', 'nói', 'lói', 'qua', '“nói” là phát ra lời, viết với n.'],
+    ['Được tặng quà, em ___ lời cảm ơn.', 'nói', 'lói', 'qua', '“nói” là phát ra lời, viết với n.'],
     ['Chiếc thuyền giấy ___ trên mặt ao.', 'nổi', 'lổi', 'thuyen', '“nổi” trái với chìm, viết với n.']] },
   rdgi: { n: 'r, d hay gi', tip: 'r đọc hơi rung lưỡi. d và gi nghe giống nhau nên phải nhớ theo nghĩa: gia đình, giơ tay, dạy học, da dẻ.', d: [
     ['Mẹ mua một mớ ___ muống.', 'rau', ['dau', 'giau'], 'rau', '“rau” là cây lá để nấu ăn, viết với r.'],
-    ['Nam ___ tay xin phát biểu.', 'giơ', ['dơ', 'rơ'], 'be', '“giơ tay” là đưa tay lên cao. “dơ” là bẩn.'],
+    ['Bạn cùng bàn ___ tay xin phát biểu.', 'giơ', ['dơ', 'rơ'], 'be', '“giơ tay” là đưa tay lên cao. “dơ” là bẩn.'],
     ['Cơn ___ mát từ sông thổi vào.', 'gió', ['dó', 'ró'], 'gio', '“gió” là không khí chuyển động, viết với gi.'],
-    ['Nam ___ mặt mỗi sáng.', 'rửa', ['dửa', 'giửa'], 'tay', '“rửa” là làm sạch bằng nước, viết với r.'],
-    ['Nam tự buộc dây đôi ___ mới.', 'giày', ['dày', 'rày'], 'giay', '“giày” là đồ đi ở chân. “dày” trái với mỏng.'],
-    ['Cô giáo ___ Nam tập viết.', 'dạy', ['giạy', 'rạy'], 'cogiao', '“dạy” là chỉ bảo cho biết, viết với d: dạy học, dạy dỗ.'],
-    ['Cả ___ đình Nam quây quần bên mâm cơm.', 'gia', ['da', 'ra'], 'bat', '“gia đình” viết với gi. “da” bọc ngoài cơ thể; “ra” trái với vào.'],
+    ['Em ___ mặt mỗi sáng.', 'rửa', ['dửa', 'giửa'], 'tay', '“rửa” là làm sạch bằng nước, viết với r.'],
+    ['Em trai tự buộc dây đôi ___ mới.', 'giày', ['dày', 'rày'], 'giay', '“giày” là đồ đi ở chân. “dày” trái với mỏng.'],
+    ['Cô giáo ___ cả lớp tập viết.', 'dạy', ['giạy', 'rạy'], 'cogiao', '“dạy” là chỉ bảo cho biết, viết với d: dạy học, dạy dỗ.'],
+    ['Cả ___ đình quây quần bên mâm cơm.', 'gia', ['da', 'ra'], 'bat', '“gia đình” viết với gi. “da” bọc ngoài cơ thể; “ra” trái với vào.'],
     ['Con ___ bò chậm mà vẫn tới đích.', 'rùa', ['dùa', 'giùa'], 'rua', '“rùa” là con vật có mai cứng, viết với r.'],
     ['Quả ___ hấu ruột đỏ, mọng nước.', 'dưa', ['giưa', 'rưa'], 'duahau', '“dưa” viết với d: dưa hấu, dưa chuột.'],
     ['Mặt trống được bịt bằng ___ trâu.', 'da', ['gia', 'ra'], 'trong', '“da” là lớp bọc ngoài cơ thể. “gia” có trong “gia đình”.'],
     ['Sân trường rất rộng ___.', 'rãi', ['dãi', 'giãi'], 'truong', '“rộng rãi” là từ láy, hai tiếng cùng âm đầu r.'],
     ['Mẹ dùng con ___ sắc để thái thịt.', 'dao', ['giao', 'rao'], 'dao', '“dao” để cắt. “giao” là trao cho; “rao” là gọi to để bán hàng.'],
     ['Cô bán hàng ___ to: “Ai bánh mì đây!”', 'rao', ['dao', 'giao'], 'choq', '“rao” là gọi to để bán hàng. “dao” để cắt; “giao” là trao cho.'],
-    ['Bác đưa thư ___ tận tay Nam một lá thư.', 'giao', ['dao', 'rao'], 'thu', '“giao” là trao cho. “dao” để cắt; “rao” là gọi to để bán hàng.'],
+    ['Bác đưa thư ___ tận tay ông một lá thư.', 'giao', ['dao', 'rao'], 'thu', '“giao” là trao cho. “dao” để cắt; “rao” là gọi to để bán hàng.'],
     ['Quyển sách này rất ___, tới ba trăm trang.', 'dày', ['giày', 'rày'], 'sach', '“dày” trái với mỏng. “giày” là đồ đi ở chân.'],
-    ['Nam gấp con thuyền bằng ___ màu.', 'giấy', ['dấy', 'rấy'], 'thuyen', '“giấy” để viết, vẽ, gấp, viết với gi.'],
+    ['Anh trai gấp con thuyền bằng ___ màu.', 'giấy', ['dấy', 'rấy'], 'thuyen', '“giấy” để viết, vẽ, gấp, viết với gi.'],
     ['Cây ___ cao vút, quả có nước ngọt mát.', 'dừa', ['giừa', 'rừa'], 'dua', '“dừa” là tên cây, viết với d.'],
     ['Lá vàng ___ đầy sân.', 'rơi', ['dơi', 'giơi'], 'la', '“rơi” là rụng xuống. “dơi” là con vật bay ban đêm.'],
     ['Con ___ treo mình ngủ trong hang.', 'dơi', ['rơi', 'giơi'], 'doi', '“dơi” là con vật bay ban đêm. “rơi” là rụng xuống.']] },
   hn: { n: 'dấu hỏi hay dấu ngã', tip: 'Mẹo từ láy: tiếng kia không dấu, dấu sắc thì viết dấu hỏi (vui vẻ, mát mẻ); tiếng kia dấu huyền, dấu nặng thì viết dấu ngã (mạnh mẽ).', d: [
-    ['Nam uống một cốc ___ mỗi sáng.', 'sữa', 'sửa', 'sua', '“sữa” là thức uống màu trắng. “sửa” là chữa lại cho tốt.'],
+    ['Em uống một cốc ___ mỗi sáng.', 'sữa', 'sửa', 'sua', '“sữa” là thức uống màu trắng. “sửa” là chữa lại cho tốt.'],
     ['Bố ___ chiếc quạt bị hỏng.', 'sửa', 'sữa', 'bua', '“sửa” là chữa lại cho tốt. “sữa” là thức uống màu trắng.'],
     ['Thầy ___ bài rất dễ hiểu.', 'giảng', 'giãng', 'cogiao', '“giảng” là nói cho người khác hiểu, viết dấu hỏi.'],
-    ['Bà ___ chuyện cổ tích cho Nam nghe.', 'kể', 'kễ', 'ba', '“kể” viết dấu hỏi: kể chuyện, kể lại.'],
+    ['Bà ___ chuyện cổ tích cho các cháu nghe.', 'kể', 'kễ', 'ba', '“kể” viết dấu hỏi: kể chuyện, kể lại.'],
     ['Cành cây bị gió làm ___ đôi.', 'gãy', 'gảy', 'cay', '“gãy” là đứt rời ra. “gảy” là khẩy dây đàn cho kêu.'],
     ['Anh trai ___ đàn ghi-ta rất hay.', 'gảy', 'gãy', 'dan', '“gảy” là khẩy dây đàn cho kêu. “gãy” là đứt rời ra.'],
-    ['Đường trơn quá, bạn Tí bị ___.', 'ngã', 'ngả', 'be', '“ngã” là mất thăng bằng, đổ xuống đất. “ngả” là nghiêng về một phía.'],
+    ['Đường trơn quá, bạn nhỏ bị ___.', 'ngã', 'ngả', 'be', '“ngã” là mất thăng bằng, đổ xuống đất. “ngả” là nghiêng về một phía.'],
     ['Con đường ___ dẫn vào nhà bà.', 'nhỏ', 'nhõ', 'nha', '“nhỏ” trái với to, viết dấu hỏi.'],
     ['Cả lớp hát ca thật vui ___.', 'vẻ', 'vẽ', 'nhac', '“vui vẻ”: tiếng vui không có dấu nên vẻ viết dấu hỏi. “vẽ” là vẽ tranh.'],
-    ['Nam ___ ông mặt trời bằng bút màu.', 'vẽ', 'vẻ', 'tranh', '“vẽ” là tạo ra bức tranh. “vẻ” có trong “vui vẻ”.'],
+    ['Bạn nhỏ ___ ông mặt trời bằng bút màu.', 'vẽ', 'vẻ', 'tranh', '“vẽ” là tạo ra bức tranh. “vẻ” có trong “vui vẻ”.'],
     ['Mẹ mở ___ sổ đón gió mát.', 'cửa', 'cữa', 'cuaso', '“cửa” viết dấu hỏi: cửa sổ, cửa nhà.'],
     ['Con ___ trắng thích ăn cà rốt.', 'thỏ', 'thõ', 'tho', '“thỏ” là con vật tai dài, viết dấu hỏi.'],
     ['Các chú bộ đội dũng ___ giữ biển đảo.', 'cảm', 'cãm', 'bien', '“dũng cảm” là gan dạ: dũng viết dấu ngã, cảm viết dấu hỏi.'],
-    ['Nam viết bài vào quyển ___.', 'vở', 'vỡ', 'vo', '“vở” để viết bài. “vỡ” là tan ra nhiều mảnh.'],
+    ['Bạn học sinh viết bài vào quyển ___.', 'vở', 'vỡ', 'vo', '“vở” để viết bài. “vỡ” là tan ra nhiều mảnh.'],
     ['Chiếc cốc rơi xuống nền gạch, ___ tan.', 'vỡ', 'vở', 'coc', '“vỡ” là tan ra nhiều mảnh. “vở” để viết bài.'],
     ['Mặt ___ xanh rì rào sóng vỗ.', 'biển', 'biễn', 'bien', '“biển” là vùng nước mặn rộng lớn, viết dấu hỏi.'],
     ['Đêm hè, trời mát ___.', 'mẻ', 'mẽ', 'trang', '“mát mẻ”: tiếng mát dấu sắc nên mẻ viết dấu hỏi. “mẽ” có trong “mạnh mẽ”.'],
@@ -921,77 +925,77 @@ const GROUPS = {
   an: { n: 'an hay ang', tip: 'Đọc chậm và để ý lúc hết tiếng: an thì đầu lưỡi chạm lên trên, ang thì miệng vẫn mở.', d: [
     ['Nắng chiều nhuộm ___ cánh đồng.', 'vàng', 'vàn', 'lua', '“vàng” là tên màu, vần ang. “vàn” có trong “vô vàn”.'],
     ['Buổi trưa hè, nắng chói ___.', 'chang', 'chan', 'mattroi', '“chói chang” là nắng rất gắt. “chan” là đổ canh vào cơm.'],
-    ['Mai ___ hoa đến tặng cô giáo.', 'mang', 'man', 'hoa', '“mang” là đem theo, vần ang. “man” có trong “miên man”.'],
+    ['Bạn lớp trưởng ___ hoa đến tặng cô giáo.', 'mang', 'man', 'hoa', '“mang” là đem theo, vần ang. “man” có trong “miên man”.'],
     ['Cả nhà ngồi quanh ___ ăn cơm.', 'bàn', 'bàng', 'ban', '“bàn” là đồ dùng để ăn, để học. “bàng” là cây cho bóng mát.'],
     ['Cây ___ ở sân trường xòe tán như chiếc ô.', 'bàng', 'bàn', 'cay', '“bàng” là cây cho bóng mát. “bàn” là đồ dùng để ăn, để học.'],
     ['Mẹ ___ canh rau ngót vào bát cơm.', 'chan', 'chang', 'bat', '“chan” là đổ canh vào cơm. “chang” có trong “chói chang”.'],
     ['Bà ngồi ___ rổ bằng nan tre.', 'đan', 'đang', 'ro', '“đan” là luồn các nan vào nhau. “đang” chỉ việc chưa làm xong.'],
-    ['Nam ___ học bài thì bạn đến chơi.', 'đang', 'đan', 'vo', '“đang” chỉ việc chưa làm xong. “đan” là luồn các nan, sợi vào nhau.'],
+    ['Em ___ học bài thì bạn đến chơi.', 'đang', 'đan', 'vo', '“đang” chỉ việc chưa làm xong. “đan” là luồn các nan, sợi vào nhau.'],
     ['Ngôi ___ nhỏ nằm bên bờ sông.', 'làng', 'làn', 'nha', '“làng” là nơi nhiều nhà ở quê cùng sống. “làn” là giỏ xách có quai.'],
     ['Mẹ xách chiếc ___ nhựa đi chợ.', 'làn', 'làng', 'ro', '“làn” là giỏ xách có quai. “làng” là nơi nhiều nhà ở quê cùng sống.'],
     ['Đàn kiến bò thành ___ dài.', 'hàng', 'hàn', 'kien', '“hàng” là dãy nối nhau. “hàn” là gắn hai miếng kim loại.'],
     ['Tiếng ve râm ___ suốt mùa hè.', 'ran', 'rang', 've', '“râm ran” là tiếng kêu rộn khắp nơi. “rang” là làm chín trong chảo khô.'],
     ['Mẹ ___ cơm với trứng cho cả nhà.', 'rang', 'ran', 'noi', '“rang” là đảo cho chín trong chảo. “ran” có trong “râm ran”.'],
-    ['Nam là học sinh ___.', 'ngoan', 'ngoang', 'be', '“ngoan” là biết nghe lời, vần oan có n ở cuối.'],
-    ['Trời lạnh, Mai đeo khăn ___ cổ.', 'quàng', 'quàn', 'khan', '“khăn quàng” là khăn đeo ở cổ, có ng ở cuối.'],
+    ['Chị gái là học sinh ___.', 'ngoan', 'ngoang', 'be', '“ngoan” là biết nghe lời, vần oan có n ở cuối.'],
+    ['Trời lạnh, chị gái đeo khăn ___ cổ.', 'quàng', 'quàn', 'khan', '“khăn quàng” là khăn đeo ở cổ, có ng ở cuối.'],
     ['Hoa phượng nở đỏ khi hè ___.', 'sang', 'san', 'hoa', '“hè sang” là mùa hè tới. “san” là chia bớt hoặc làm cho bằng.'],
     ['Trong ___ sâu có nhiều nhũ đá.', 'hang', 'han', 'nui', '“hang” là hốc sâu trong núi, vần ang.'],
     ['Bầu bí leo kín ___ trước sân.', 'giàn', 'giàng', 'la', '“giàn” là khung tre, gỗ cho cây leo, vần an.']] },
   ac: { n: 'ac hay at', tip: 'Đọc chậm và để ý lúc hết tiếng: at thì đầu lưỡi chạm lên trên, ac thì hơi chặn ở trong họng.', d: [
     ['Các bạn ___ múa mừng ngày khai trường.', 'hát', 'hác', 'nhac', '“hát” là cất giọng theo nhạc, vần at.'],
-    ['Nam ăn hết một ___ cơm đầy.', 'bát', 'bác', 'bat', '“bát” để đựng cơm. “bác” là anh hoặc chị của bố mẹ.'],
-    ['Cô ___ sĩ khám răng cho Nam.', 'bác', 'bát', 'bacsi', '“bác sĩ” là người chữa bệnh. “bát” để đựng cơm.'],
-    ['Nam nhặt ___ bỏ vào thùng.', 'rác', 'rát', 'rac', '“rác” là đồ bỏ đi. “rát” là đau như bị bỏng.'],
-    ['Hét to quá nên Nam bị ___ họng.', 'rát', 'rác', 'be', '“rát” là đau như bị bỏng. “rác” là đồ bỏ đi.'],
+    ['Em ăn hết một ___ cơm đầy.', 'bát', 'bác', 'bat', '“bát” để đựng cơm. “bác” là anh hoặc chị của bố mẹ.'],
+    ['Cô ___ sĩ khám răng cho học sinh.', 'bác', 'bát', 'bacsi', '“bác sĩ” là người chữa bệnh. “bát” để đựng cơm.'],
+    ['Các bạn nhặt ___ bỏ vào thùng.', 'rác', 'rát', 'rac', '“rác” là đồ bỏ đi. “rát” là đau như bị bỏng.'],
+    ['Hét to quá nên bạn nhỏ bị ___ họng.', 'rát', 'rác', 'be', '“rát” là đau như bị bỏng. “rác” là đồ bỏ đi.'],
     ['Bãi ___ trắng mịn bên bờ biển.', 'cát', 'các', 'bien', '“cát” là những hạt nhỏ ở bãi biển. “các” chỉ nhiều người, nhiều vật.'],
-    ['Nam chào ___ bạn trong lớp.', 'các', 'cát', 'truong', '“các” chỉ nhiều người, nhiều vật. “cát” là những hạt nhỏ ở bãi biển.'],
+    ['Em chào ___ bạn trong lớp.', 'các', 'cát', 'truong', '“các” chỉ nhiều người, nhiều vật. “cát” là những hạt nhỏ ở bãi biển.'],
     ['Gió từ hồ thổi vào rất ___.', 'mát', 'mác', 'gio', '“mát” là dễ chịu, không nóng. “mác” là nhãn ghi tên hàng.'],
     ['Gió thổi, lá cây xào ___.', 'xạc', 'xạt', 'la', '“xào xạc” là tiếng lá chạm vào nhau, vần ac.'],
     ['Dòng ___ đổ ào ào từ trên núi.', 'thác', 'thát', 'nui', '“thác” là dòng nước đổ từ trên cao xuống, vần ac.'],
     ['Tóc bà đã ___ trắng.', 'bạc', 'bạt', 'ba', '“bạc” là ngả sang màu trắng. “bạt” là tấm vải dày để che.'],
     ['Chú thợ căng tấm ___ che mưa.', 'bạt', 'bạc', 'mua', '“bạt” là tấm vải dày để che. “bạc” là ngả sang màu trắng.'],
-    ['Đi chợ, Nam nắm tay mẹ kẻo bị ___.', 'lạc', 'lạt', 'choq', '“lạc” là không tìm được đường về. “lạt” là sợi tre mỏng để buộc.'],
+    ['Đi chợ, em nắm tay mẹ kẻo bị ___.', 'lạc', 'lạt', 'choq', '“lạc” là không tìm được đường về. “lạt” là sợi tre mỏng để buộc.'],
     ['Bà dùng ___ tre để buộc bánh chưng.', 'lạt', 'lạc', 'banhchung', '“lạt” là sợi tre mỏng để buộc. “lạc” là không tìm được đường về.'],
     ['Các bác nông dân ___ nước vào ruộng.', 'tát', 'tác', 'lua', '“tát nước” là dùng gầu đưa nước lên. “tác” có trong “tác giả”.'],
-    ['Nam học đánh đàn trong giờ âm ___.', 'nhạc', 'nhạt', 'dan', '“âm nhạc” là môn học hát, học đàn. “nhạt” trái với mặn.'],
+    ['Cả lớp học đánh đàn trong giờ âm ___.', 'nhạc', 'nhạt', 'dan', '“âm nhạc” là môn học hát, học đàn. “nhạt” trái với mặn.'],
     ['Canh hơi ___, mẹ cho thêm chút muối.', 'nhạt', 'nhạc', 'noi', '“nhạt” trái với mặn. “nhạc” có trong “âm nhạc”.'],
-    ['Con ___ giấy Nam gấp có đôi cánh dài.', 'hạc', 'hạt', 'hac', '“hạc” là loài chim cổ dài, chân cao. “hạt” là thứ gieo xuống đất để mọc cây.'],
-    ['Nam gieo ___ rau xuống luống đất.', 'hạt', 'hạc', 'rau', '“hạt” là thứ gieo xuống đất để mọc cây. “hạc” là loài chim cổ dài.']] },
+    ['Con ___ giấy em gấp có đôi cánh dài.', 'hạc', 'hạt', 'hac', '“hạc” là loài chim cổ dài, chân cao. “hạt” là thứ gieo xuống đất để mọc cây.'],
+    ['Chị gái gieo ___ rau xuống luống đất.', 'hạt', 'hạc', 'rau', '“hạt” là thứ gieo xuống đất để mọc cây. “hạc” là loài chim cổ dài.']] },
   ck: { n: 'c, k hay q', rule: 1, tip: 'k đứng trước i, e, ê. q luôn đi với u thành qu. Đứng trước các chữ còn lại thì viết c.', d: [
     ['Bà luồn chỉ vào lỗ ___.', 'kim', ['cim', 'qim'], 'kim'], ['Con ___ bơi trong bể nước.', 'cá', 'ká', 'ca'], ['Mùa hè ăn que ___ thật mát.', 'kem', ['cem', 'qem'], 'kem'],
-    ['Nam dùng ___ cắt giấy thủ công.', 'kéo', ['céo', 'qéo'], 'keo'], ['Ông ___ cho Nam nghe chuyện ngày xưa.', 'kể', 'cể', 'ong'], ['Đàn ___ nhỏ tha hạt gạo về tổ.', 'kiến', ['ciến', 'qiến'], 'kien'],
+    ['Em dùng ___ cắt giấy thủ công.', 'kéo', ['céo', 'qéo'], 'keo'], ['Ông ___ cho cả nhà nghe chuyện ngày xưa.', 'kể', 'cể', 'ong'], ['Đàn ___ nhỏ tha hạt gạo về tổ.', 'kiến', ['ciến', 'qiến'], 'kien'],
     ['Cánh ___ trắng bay trên đồng lúa.', 'cò', 'kò', 'conco'], ['Mẹ cắm hoa ___ vàng vào lọ.', 'cúc', 'kúc', 'hoa'], ['Chiếc ___ bắc qua con suối nhỏ.', 'cầu', ['kầu', 'qầu'], 'cau'],
-    ['Mẹ vắt quả ___ lấy nước cho Nam uống.', 'cam', 'kam', 'cam'], ['Nam dùng thước ___ để gạch chân.', 'kẻ', 'cẻ', 'thuoc'], ['Cô cho Nam một viên ___ dừa.', 'kẹo', ['cẹo', 'qẹo'], 'keoan'],
-    ['Bà tặng Nam món ___ sinh nhật.', 'quà', ['cuà', 'qoà'], 'qua', '“quà”: âm đầu “quờ” luôn viết là qu, như quà, quả, quê.'], ['Hè này Nam về thăm ___ ngoại.', 'quê', ['cuê', 'qê'], 'nha', '“quê”: âm đầu “quờ” luôn viết là qu, như quê, quà, quen.'],
+    ['Mẹ vắt quả ___ lấy nước cho em uống.', 'cam', 'kam', 'cam'], ['Bạn học sinh dùng thước ___ để gạch chân.', 'kẻ', 'cẻ', 'thuoc'], ['Cô cho em một viên ___ dừa.', 'kẹo', ['cẹo', 'qẹo'], 'keoan'],
+    ['Bà tặng cháu món ___ sinh nhật.', 'quà', ['cuà', 'qoà'], 'qua', '“quà”: âm đầu “quờ” luôn viết là qu, như quà, quả, quê.'], ['Hè này, cả nhà về thăm ___ ngoại.', 'quê', ['cuê', 'qê'], 'nha', '“quê”: âm đầu “quờ” luôn viết là qu, như quê, quà, quen.'],
     ['Bà ăn trầu với quả ___.', 'cau', 'kau', 'ba'], ['Con ___ bò ngang trên bãi cát.', 'cua', 'kua', 'cua'], ['Trên ___ sách có nhiều truyện hay.', 'kệ', ['cệ', 'qệ'], 'sach'], ['Chú ếch ___ ộp ộp bên bờ ao.', 'kêu', ['cêu', 'qêu'], 'ech']] },
   gh: { n: 'g hay gh', rule: 1, tip: 'gh chỉ đứng trước i, e, ê. Đứng trước các chữ còn lại thì viết g.', d: [
-    ['Cái ___ gỗ có bốn chân.', 'ghế', 'gế', 'ghe'], ['Con ___ mái đẻ trứng hồng.', 'gà', 'ghà', 'ga'], ['Nam ___ bài vào vở.', 'ghi', 'gi', 'vo', '“ghi”: đứng trước i phải viết gh. Chữ “gi” lại đọc khác, như trong “gì”.'],
-    ['Con thuyền ___ vào bến lúc trời tối.', 'ghé', 'gé', 'thuyen'], ['Nam gối đầu lên chiếc ___ bông.', 'gối', 'ghối', 'giuong'], ['Mẹ nấu ăn bằng bếp ___.', 'ga', 'gha', 'noi'],
+    ['Cái ___ gỗ có bốn chân.', 'ghế', 'gế', 'ghe'], ['Con ___ mái đẻ trứng hồng.', 'gà', 'ghà', 'ga'], ['Cả lớp ___ bài vào vở.', 'ghi', 'gi', 'vo', '“ghi”: đứng trước i phải viết gh. Chữ “gi” lại đọc khác, như trong “gì”.'],
+    ['Con thuyền ___ vào bến lúc trời tối.', 'ghé', 'gé', 'thuyen'], ['Em gối đầu lên chiếc ___ bông.', 'gối', 'ghối', 'giuong'], ['Mẹ nấu ăn bằng bếp ___.', 'ga', 'gha', 'noi'],
     ['Chị dùng lược ___ tóc rối.', 'gỡ', 'ghỡ', 'me'], ['Ông đẽo khúc ___ thành con thuyền nhỏ.', 'gỗ', 'ghỗ', 'thuyen'], ['Đường ___ ghề làm xe xóc nảy.', 'gồ', 'ghồ', 'xe', '“gồ ghề”: trước ô viết g, trước ê viết gh.'],
-    ['Con đường núi gập ___ nhiều đá.', 'ghềnh', 'gềnh', 'nui', '“gập ghềnh”: trước â viết g, trước ê viết gh.'], ['Trông con sâu róm thật đáng ___.', 'ghê', 'gê', 'sau'], ['Nam rất ___ thói nói dối.', 'ghét', 'gét', 'be'],
+    ['Con đường núi gập ___ nhiều đá.', 'ghềnh', 'gềnh', 'nui', '“gập ghềnh”: trước â viết g, trước ê viết gh.'], ['Cô giáo ___ bức tranh lên bảng.', 'ghim', 'gim', 'tranh'], ['Em luôn ___ nhớ lời cô dặn.', 'ghi', 'gi', 'cogiao'],
     ['Chú thợ xây tường bằng ___ đỏ.', 'gạch', 'ghạch', 'gach'], ['Mẹ vo ___ để nấu cơm.', 'gạo', 'ghạo', 'bat'], ['Chiếc ___ nhỏ chở trái cây trên sông.', 'ghe', 'ge', 'thuyen', '“ghe” là thuyền gỗ ở miền Nam. Đứng trước e phải viết gh.'],
-    ['Soi ___, Nam thấy mình cười.', 'gương', 'ghương', 'guong'], ['Nam ___ các mảnh rời thành bức tranh.', 'ghép', 'gép', 'tranh'], ['Cô dạy Nam ___ thuyền giấy.', 'gấp', 'ghấp', 'thuyen'], ['Nhà bạn Lan ở ___ nhà Nam.', 'gần', 'ghần', 'nha']] },
+    ['Soi ___, em thấy mình cười.', 'gương', 'ghương', 'guong'], ['Bạn nhỏ ___ các mảnh rời thành bức tranh.', 'ghép', 'gép', 'tranh'], ['Cô dạy cả lớp ___ thuyền giấy.', 'gấp', 'ghấp', 'thuyen'], ['Nhà ông bà ở ___ nhà em.', 'gần', 'ghần', 'nha']] },
   ng: { n: 'ng hay ngh', rule: 1, tip: 'ngh chỉ đứng trước i, e, ê. Đứng trước các chữ còn lại thì viết ng.', d: [
-    ['Nam chăm chú ___ cô giảng bài.', 'nghe', 'nge', 'cogiao'], ['Mùa hè, cả lớp được ___ học.', 'nghỉ', 'ngỉ', 'bien'], ['Buổi tối, Nam đi ___ lúc chín giờ.', 'ngủ', 'nghủ', 'giuong'],
-    ['Con ___ chạy theo trâu mẹ.', 'nghé', 'ngé', 'trau', '“nghé” là con của trâu. Đứng trước e phải viết ngh.'], ['Bạn Hoa rất ___ ngoãn.', 'ngoan', 'nghoan', 'be'], ['Bắp ___ nướng thơm lừng.', 'ngô', 'nghô', 'ngo'],
-    ['Cái cột bị ___ sang một bên.', 'nghiêng', 'ngiêng', 'co'], ['Ông làm ___ thợ mộc.', 'nghề', 'ngề', 'bua'], ['Nam ___ mãi mới ra đáp số.', 'nghĩ', 'ngĩ', 'vo'],
+    ['Cả lớp chăm chú ___ cô giảng bài.', 'nghe', 'nge', 'cogiao'], ['Mùa hè, cả lớp được ___ học.', 'nghỉ', 'ngỉ', 'bien'], ['Buổi tối, em đi ___ lúc chín giờ.', 'ngủ', 'nghủ', 'giuong'],
+    ['Con ___ chạy theo trâu mẹ.', 'nghé', 'ngé', 'trau', '“nghé” là con của trâu. Đứng trước e phải viết ngh.'], ['Bạn cùng bàn rất ___ ngoãn.', 'ngoan', 'nghoan', 'be'], ['Bắp ___ nướng thơm lừng.', 'ngô', 'nghô', 'ngo'],
+    ['Cái cột bị ___ sang một bên.', 'nghiêng', 'ngiêng', 'co'], ['Ông làm ___ thợ mộc.', 'nghề', 'ngề', 'bua'], ['Em ___ mãi mới ra đáp số.', 'nghĩ', 'ngĩ', 'vo'],
     ['Con ___ vươn cổ dài kêu quang quác.', 'ngỗng', 'nghỗng', 'vit'], ['Bông hoa tỏa hương thơm ___.', 'ngát', 'nghát', 'hoa'], ['Bầu trời đêm có hàng ___ vì sao.', 'nghìn', 'ngìn', 'sao'],
-    ['Quả xoài chín ăn rất ___.', 'ngọt', 'nghọt', 'xoai'], ['Đi hết con ___ nhỏ là tới nhà bà.', 'ngõ', 'nghõ', 'nha'], ['Gia đình Nam sống trong ___ nhà ấm áp.', 'ngôi', 'nghôi', 'nha'],
+    ['Quả xoài chín ăn rất ___.', 'ngọt', 'nghọt', 'xoai'], ['Đi hết con ___ nhỏ là tới nhà bà.', 'ngõ', 'nghõ', 'nha'], ['Gia đình em sống trong ___ nhà ấm áp.', 'ngôi', 'nghôi', 'nha'],
     ['Các ___ sĩ biểu diễn trên sân khấu.', 'nghệ', 'ngệ', 'nhac'], ['Cả lớp đứng ___ trang chào cờ.', 'nghiêm', 'ngiêm', 'co'], ['Con ___ phi nhanh trên đồng cỏ.', 'ngựa', 'nghựa', 'ngua'], ['Bàn tay có năm ___.', 'ngón', 'nghón', 'tay']] },
   iu: { n: 'iu hay ưu', tip: 'Vần ưu ít gặp, nên nhớ: cừu, cứu, lựu, lưu, bưu, sưu, hưu, mưu, cựu, ưu. Phần nhiều các từ còn lại viết iu.', d: [
     ['Con ___ có bộ lông xoăn trắng muốt.', 'cừu', 'cìu', 'cuu', '“cừu” là con vật cho len, vần ưu.'],
     ['Lính ___ hỏa dập tắt đám cháy.', 'cứu', 'cíu', 'cuuhoa', '“cứu” là giúp thoát nguy hiểm, vần ưu.'],
-    ['Mẹ ___ dàng xoa đầu Nam.', 'dịu', 'dựu', 'me', '“dịu dàng” là nhẹ nhàng, âu yếm, vần iu.'],
+    ['Mẹ ___ dàng xoa đầu con.', 'dịu', 'dựu', 'me', '“dịu dàng” là nhẹ nhàng, âu yếm, vần iu.'],
     ['Quả ___ chín có nhiều hạt đỏ mọng.', 'lựu', 'lịu', 'luu', '“lựu” là quả nhiều hạt mọng, vần ưu.'],
     ['Bác đưa thư làm việc ở ___ điện.', 'bưu', 'biu', 'thu', '“bưu điện” là nơi nhận và gửi thư, vần ưu.'],
     ['Cành cây ___ xuống vì sai quả.', 'trĩu', 'trữu', 'cam', '“trĩu” là bị sức nặng kéo xuống, vần iu.'],
-    ['Nam ___ giữ những tấm ảnh đẹp.', 'lưu', 'liu', 'tranh', '“lưu giữ” là cất giữ lâu dài, vần ưu.'],
+    ['Cả nhà ___ giữ những tấm ảnh đẹp.', 'lưu', 'liu', 'tranh', '“lưu giữ” là cất giữ lâu dài, vần ưu.'],
     ['Chim hót ___ lo trong vòm lá.', 'líu', 'lứu', 'chim', '“líu lo” tả tiếng chim hót, vần iu.'],
-    ['Chăm chỉ là một ___ điểm của bạn Lan.', 'ưu', 'iu', 'be', '“ưu điểm” là điểm tốt, vần ưu.'],
+    ['Chăm chỉ là một ___ điểm của bạn lớp trưởng.', 'ưu', 'iu', 'be', '“ưu điểm” là điểm tốt, vần ưu.'],
     ['Ông đã nghỉ ___, ngày ngày chăm cây.', 'hưu', 'hiu', 'ong', '“nghỉ hưu” là thôi làm việc khi đã lớn tuổi. “hiu” có trong “hiu hiu”.'],
     ['Gió chiều thổi hiu ___.', 'hiu', 'hưu', 'gio', '“hiu hiu” là từ láy tả gió nhẹ. “hưu” có trong “nghỉ hưu”.'],
-    ['Người tướng giỏi nghĩ ra ___ hay để thắng giặc.', 'mưu', 'miu', 'thuyen', '“mưu” là cách khôn khéo để làm việc khó, vần ưu.'],
-    ['Nam thích ___ tầm tem thư.', 'sưu', 'siu', 'thu', '“sưu tầm” là tìm kiếm và gom lại, vần ưu.'],
+    ['Người tướng giỏi nghĩ ra ___ hay để bảo vệ làng.', 'mưu', 'miu', 'thuyen', '“mưu” là cách khôn khéo để làm việc khó, vần ưu.'],
+    ['Anh trai thích ___ tầm tem thư.', 'sưu', 'siu', 'thu', '“sưu tầm” là tìm kiếm và gom lại, vần ưu.'],
     ['Bà nâng ___ từng bông hoa.', 'niu', 'nưu', 'hoa', '“nâng niu” là giữ gìn thật nhẹ tay, vần iu.'],
     ['Mèo con ___ chặt vào cành cây.', 'bíu', 'bứu', 'meo', '“bíu” là nắm, bám thật chặt, vần iu.'],
     ['Bác ___ chiến binh kể chuyện ngày xưa.', 'cựu', 'cịu', 'ong', '“cựu” nghĩa là trước đây; cựu chiến binh là người lính ngày trước.'],
@@ -999,61 +1003,61 @@ const GROUPS = {
     ['Cây xương rồng ___ được nắng nóng.', 'chịu', 'chựu', 'mattroi', '“chịu” là vẫn sống, vẫn làm được khi khó khăn, vần iu.']] },
   uon: { n: 'ươn hay ương', tip: 'Hết tiếng, đầu lưỡi chạm lên trên là ươn (vườn, lươn); miệng vẫn mở là ương (đường, trường, giường).', d: [
     ['Ông trồng rau trong ___.', 'vườn', 'vường', 'rau', '“vườn” là đất trồng cây quanh nhà, vần ươn.'],
-    ['Mỗi sáng, Nam đi bộ đến ___ học.', 'trường', 'trườn', 'truong', '“trường” là nơi học tập. “trườn” là bò sát mặt đất.'],
+    ['Mỗi sáng, em đi bộ đến ___ học.', 'trường', 'trườn', 'truong', '“trường” là nơi học tập. “trườn” là bò sát mặt đất.'],
     ['Con rắn ___ qua bụi cỏ.', 'trườn', 'trường', 'ran', '“trườn” là bò sát mặt đất. “trường” là nơi học tập.'],
     ['Con ___ trơn tuột trong bùn.', 'lươn', 'lương', 'ran', '“lươn” là con vật mình dài, trơn. “lương” là tiền công làm việc.'],
     ['Con ___ làng rợp bóng tre.', 'đường', 'đườn', 'tre', '“đường” là lối đi, vần ương.'],
-    ['Nam nằm ngủ trên ___.', 'giường', 'giườn', 'giuong', '“giường” là đồ dùng để nằm, vần ương.'],
+    ['Bạn nhỏ nằm ngủ trên ___.', 'giường', 'giườn', 'giuong', '“giường” là đồ dùng để nằm, vần ương.'],
     ['Hoa hồng tỏa ___ thơm ngát.', 'hương', 'hươn', 'hoa', '“hương” là mùi thơm, vần ương.'],
     ['Bà yêu ___ các cháu.', 'thương', 'thươn', 'ba', '“yêu thương” là quý mến hết lòng, vần ương.'],
-    ['Nam ___ bạn cục tẩy.', 'mượn', 'mượng', 'but', '“mượn” là lấy dùng rồi trả lại, vần ươn.'],
+    ['Em ___ bạn cục tẩy.', 'mượn', 'mượng', 'but', '“mượn” là lấy dùng rồi trả lại, vần ươn.'],
     ['Con diều ___ vòng trên trời cao.', 'lượn', 'lượng', 'dieu', '“lượn” là bay vòng. “lượng” có trong “số lượng”.'],
     ['Chú voi ___ vòi hái quả.', 'vươn', 'vương', 'voi', '“vươn” là duỗi dài ra. “vương” có trong “vương quốc”.'],
     ['Nhà vua cai trị một ___ quốc rộng lớn.', 'vương', 'vươn', 'thap', '“vương quốc” là đất nước có vua. “vươn” là duỗi dài ra.'],
-    ['Nam soi mình trong tấm ___.', 'gương', 'gươn', 'guong', '“gương” là tấm kính để soi, vần ương.'],
+    ['Chị gái soi mình trong tấm ___.', 'gương', 'gươn', 'guong', '“gương” là tấm kính để soi, vần ương.'],
     ['Đàn dê leo lên ___ núi.', 'sườn', 'sường', 'nui', '“sườn núi” là phần dốc bên núi, vần ươn.'],
     ['Mặt trời mọc ở ___ đông.', 'phương', 'phươn', 'mattroi', '“phương” là hướng: đông, tây, nam, bắc, vần ương.'],
     ['Mẹ ___ cá trên bếp than.', 'nướng', 'nướn', 'ca', '“nướng” là làm chín trên than lửa, vần ương.'],
     ['Đội bóng lớp 3A giành huy ___ vàng.', 'chương', 'chươn', 'cup', '“huy chương” là phần thưởng đeo ở cổ, vần ương.'],
     ['Sáng mùa đông, ___ giăng trắng núi.', 'sương', 'sươn', 'nui', '“sương” là hơi nước buổi sớm, vần ương.']] },
   aw: { n: 'ăn hay ăng', tip: 'Hết tiếng, đầu lưỡi chạm lên trên là ăn (khăn, rắn); miệng vẫn mở là ăng (trăng, răng, nắng).', d: [
-    ['Nam dùng ___ lau mặt.', 'khăn', 'khăng', 'khan', '“khăn” là miếng vải để lau. “khăng” có trong “khăng khít”.'],
+    ['Bạn nhỏ dùng ___ lau mặt.', 'khăn', 'khăng', 'khan', '“khăn” là miếng vải để lau. “khăng” có trong “khăng khít”.'],
     ['Đêm Trung thu, ___ sáng vằng vặc.', 'trăng', 'trăn', 'trang', '“trăng” là mặt trăng. “trăn” là loài rắn rất lớn.'],
     ['Con ___ khổng lồ quấn mình trên cây.', 'trăn', 'trăng', 'ran', '“trăn” là loài rắn rất lớn. “trăng” là mặt trăng.'],
-    ['Mỗi ngày Nam đánh ___ hai lần.', 'răng', 'răn', 'rang', '“răng” để nhai. “răn” là khuyên bảo, như răn dạy.'],
-    ['Trời ___ to, Nam nhớ đội mũ.', 'nắng', 'nắn', 'mattroi', '“nắng” là ánh mặt trời. “nắn” là bóp nhẹ cho đúng hình.'],
-    ['Cô giáo uốn ___ từng nét chữ cho Nam.', 'nắn', 'nắng', 'cogiao', '“uốn nắn” là sửa cho đúng. “nắng” là ánh mặt trời.'],
+    ['Mỗi ngày, em đánh ___ hai lần.', 'răng', 'răn', 'rang', '“răng” để nhai. “răn” là khuyên bảo, như răn dạy.'],
+    ['Trời ___ to, em nhớ đội mũ.', 'nắng', 'nắn', 'mattroi', '“nắng” là ánh mặt trời. “nắn” là bóp nhẹ cho đúng hình.'],
+    ['Cô giáo uốn ___ từng nét chữ cho học sinh.', 'nắn', 'nắng', 'cogiao', '“uốn nắn” là sửa cho đúng. “nắng” là ánh mặt trời.'],
     ['Con ___ lột xác bên bụi cây.', 'rắn', 'rắng', 'ran', '“rắn” là con vật dài, không chân, vần ăn.'],
     ['Cả nhà cùng ___ cơm tối.', 'ăn', 'ăng', 'bat', '“ăn” là đưa thức ăn vào miệng, chỉ có vần ăn.'],
     ['Hoa ban nở ___ cả núi rừng.', 'trắng', 'trắn', 'hoa', '“trắng” là tên màu, vần ăng.'],
-    ['Bạn Hùng cố ___ chạy về đích.', 'gắng', 'gắn', 'be', '“cố gắng” là đem hết sức ra làm. “gắn” là làm cho dính vào.'],
-    ['Nam ___ ngôi sao lên chiếc đèn.', 'gắn', 'gắng', 'den', '“gắn” là làm cho dính vào. “gắng” có trong “cố gắng”.'],
+    ['Bạn nhỏ cố ___ chạy về đích.', 'gắng', 'gắn', 'be', '“cố gắng” là đem hết sức ra làm. “gắn” là làm cho dính vào.'],
+    ['Anh trai ___ ngôi sao lên chiếc đèn.', 'gắn', 'gắng', 'den', '“gắn” là làm cho dính vào. “gắng” có trong “cố gắng”.'],
     ['Cái bút chì này ___ hơn cái kia.', 'ngắn', 'ngắng', 'but', '“ngắn” trái với dài, vần ăn.'],
     ['Rừng cấm ___ bắn thú quý.', 'săn', 'săng', 'voi', '“săn” là đuổi bắt thú, vần ăn.'],
-    ['Mẹ ___ dò Nam đi đường cẩn thận.', 'dặn', 'dặng', 'me', '“dặn dò” là nhắc nhở kĩ, vần ăn.'],
+    ['Mẹ ___ dò con đi đường cẩn thận.', 'dặn', 'dặng', 'me', '“dặn dò” là nhắc nhở kĩ, vần ăn.'],
     ['Mặt sân bằng ___, chạy rất êm.', 'phẳng', 'phẳn', 'truong', '“bằng phẳng” là không gồ ghề, cả hai tiếng đều có ng.'],
     ['Đêm khuya, xóm nhỏ yên ___.', 'lặng', 'lặn', 'nha', '“yên lặng” là không có tiếng động. “lặn” là chìm xuống nước.'],
     ['Chú thợ ___ xuống đáy biển ngắm san hô.', 'lặn', 'lặng', 'bien', '“lặn” là chìm xuống nước. “lặng” có trong “yên lặng”.'],
-    ['Chiếc áo mới vừa ___ với Nam.', 'vặn', 'vặng', 'ao', '“vừa vặn” là rất hợp, không rộng không chật, vần ăn.']] },
+    ['Chiếc áo mới vừa ___ với em.', 'vặn', 'vặng', 'ao', '“vừa vặn” là rất hợp, không rộng không chật, vần ăn.']] },
   et: { n: 'êt hay êch', tip: 'Vần êch ít gặp, nên nhớ: ếch, lệch, hếch, chếch, bệch, kếch xù. Phần nhiều các từ còn lại viết êt.', d: [
     ['Con ___ ngồi trên lá sen.', 'ếch', 'ết', 'ech', '“ếch” là con vật nhảy xa, kêu ộp ộp, vần êch.'],
     ['Ngày ___, cả nhà gói bánh chưng.', 'Tết', 'Tếch', 'banhchung', '“Tết” là ngày đầu năm mới, vần êt.'],
     ['Bà ___ vải bên khung cửi.', 'dệt', 'dệch', 'khan', '“dệt” là đan sợi thành vải, vần êt.'],
-    ['Chạy nhiều quá, Nam thấy ___.', 'mệt', 'mệch', 'be', '“mệt” trái với khỏe, vần êt.'],
+    ['Chạy nhiều quá, em thấy ___.', 'mệt', 'mệch', 'be', '“mệt” trái với khỏe, vần êt.'],
     ['Bức tranh bị treo ___ sang một bên.', 'lệch', 'lệt', 'tranh', '“lệch” là không ngay ngắn, vần êch.'],
     ['Đông đã ___, xuân lại về.', 'hết', 'hếch', 'hoa', '“hết” là không còn nữa. “hếch” là đưa cao lên, như mũi hếch.'],
     ['Chú lợn có cái mũi ___ lên trông ngộ nghĩnh.', 'hếch', 'hết', 'lon', '“hếch” là đưa cao lên. “hết” là không còn nữa.'],
     ['Ốc sên bò để lại một ___ dài.', 'vệt', 'vệch', 'oc', '“vệt” là dấu dài để lại, vần êt.'],
-    ['Bạn Mai đẹp người, đẹp ___.', 'nết', 'nếch', 'be', '“nết” là tính tình, như nết na, vần êt.'],
+    ['Chị gái đẹp người, đẹp ___.', 'nết', 'nếch', 'be', '“nết” là tính tình, như nết na, vần êt.'],
     ['Cả lớp ___ bạn với nhau.', 'kết', 'kếch', 'be', '“kết bạn” là trở thành bạn. “kếch” có trong “kếch xù”.'],
-    ['Mẹ ___ tóc đuôi sam cho Mai.', 'tết', 'tếch', 'me', '“tết tóc” là đan tóc thành bím, vần êt.'],
+    ['Mẹ ___ tóc đuôi sam cho con gái.', 'tết', 'tếch', 'me', '“tết tóc” là đan tóc thành bím, vần êt.'],
     ['Bùn dính ___ vào gấu quần.', 'bết', 'bếch', 'mua', '“bết” là dính chặt vào, vần êt.'],
     ['Bị ốm, mặt bạn ấy trắng ___.', 'bệch', 'bệt', 'be', '“trắng bệch” là trắng nhợt nhạt. “bệt” là ngồi sát xuống đất.'],
-    ['Mỏi chân, Nam ngồi ___ xuống cỏ.', 'bệt', 'bệch', 'la', '“ngồi bệt” là ngồi sát xuống đất. “bệch” có trong “trắng bệch”.'],
-    ['Khuya rồi, trăng đã ___ về phía tây.', 'chếch', 'chết', 'trang', '“chếch” là hơi nghiêng về một phía. “chết” là không còn sống.'],
-    ['Không được tưới nước, cây sẽ ___.', 'chết', 'chếch', 'cay', '“chết” là không còn sống. “chếch” là hơi nghiêng về một phía.'],
+    ['Mỏi chân, bạn nhỏ ngồi ___ xuống cỏ.', 'bệt', 'bệch', 'la', '“ngồi bệt” là ngồi sát xuống đất. “bệch” có trong “trắng bệch”.'],
+    ['Quả bóng lăn ___ sang bên phải.', 'chệch', 'chệt', 'co', '“chệch” là không đúng hướng, vần êch.'],
+    ['Mẹ ___ bơ lên lát bánh mì.', 'phết', 'phếch', 'banh', '“phết” là quét một lớp mỏng lên trên. “phếch” có trong “bạc phếch”.'],
     ['Nhà vua có kho vàng ___ xù.', 'kếch', 'kết', 'thap', '“kếch xù” là rất to, rất nhiều. “kết” có trong “kết bạn”.'],
-    ['Áo Nam dính một ___ mực.', 'vết', 'vếch', 'ao', '“vết” là dấu bẩn còn lại, vần êt.'],
+    ['Tay áo dính một ___ mực.', 'vết', 'vếch', 'ao', '“vết” là dấu bẩn còn lại, vần êt.'],
     ['Cả đội đoàn ___ nên đã thắng.', 'kết', 'kếch', 'cup', '“đoàn kết” là đồng lòng với nhau. “kếch” có trong “kếch xù”.']] },
   inh: { n: 'in hay inh', tip: 'Đọc chậm: in thì đầu lưỡi chạm lên trên (chín, xin); inh thì miệng dẹt, tiếng ngân ra mũi (kính, xinh).', d: [
     ['Đèn lồng tỏa ánh sáng lung ___.', 'linh', 'lin', 'den', '“lung linh” là lay động, lấp lánh, vần inh.'],
@@ -1063,29 +1067,29 @@ const GROUPS = {
     ['Nhân vật ___ trong truyện là chú Dế Mèn.', 'chính', 'chín', 'sach', '“chính” là quan trọng nhất. “chín” là đã ăn được, hoặc là số 9.'],
     ['Bạn bè phải ___ tưởng lẫn nhau.', 'tin', 'tinh', 'be', '“tin tưởng” là cho là đúng, là thật. “tinh” là rất rõ, như tinh mắt.'],
     ['Mắt mèo rất ___, nhìn được trong đêm.', 'tinh', 'tin', 'meo', '“tinh” là nhìn rất rõ. “tin” có trong “tin tưởng”.'],
-    ['Cuối tuần, gia ___ Nam đi công viên.', 'đình', 'đìn', 'nha', '“gia đình” có bố mẹ và các con, vần inh.'],
+    ['Cuối tuần, gia ___ em đi công viên.', 'đình', 'đìn', 'nha', '“gia đình” có bố mẹ và các con, vần inh.'],
     ['Bố đóng cái ___ để treo tranh.', 'đinh', 'đin', 'bua', '“đinh” là que sắt nhọn, vần inh.'],
-    ['Nam thổi nến mừng ___ nhật.', 'sinh', 'sin', 'banh', '“sinh nhật” là ngày mình ra đời, vần inh.'],
+    ['Bạn nhỏ thổi nến mừng ___ nhật.', 'sinh', 'sin', 'banh', '“sinh nhật” là ngày mình ra đời, vần inh.'],
     ['Đèn không sáng vì hết ___.', 'pin', 'pinh', 'denpin', '“pin” cho điện để đèn sáng, vần in.'],
-    ['Nam ___ phép mẹ đi chơi.', 'xin', 'xinh', 'me', '“xin” là hỏi để được cho phép. “xinh” là đẹp, dễ thương.'],
-    ['Búp bê của Mai trông rất ___.', 'xinh', 'xin', 'no', '“xinh” là đẹp, dễ thương. “xin” là hỏi để được cho phép.'],
+    ['Em ___ phép mẹ đi chơi.', 'xin', 'xinh', 'me', '“xin” là hỏi để được cho phép. “xinh” là đẹp, dễ thương.'],
+    ['Con búp bê trông rất ___.', 'xinh', 'xin', 'no', '“xinh” là đẹp, dễ thương. “xin” là hỏi để được cho phép.'],
     ['Cô giáo ___ bài tập ra giấy.', 'in', 'inh', 'vo', '“in” là làm chữ hiện lên giấy bằng máy, chỉ có vần in.'],
-    ['Mai cắm hoa vào chiếc ___ sứ.', 'bình', 'bìn', 'hoa', '“bình” là đồ dùng để cắm hoa, đựng nước, vần inh.'],
-    ['Chiếc máy ___ giúp Nam học bài.', 'tính', 'tín', 'maytinh', '“máy tính” vần inh. “tín” có trong “tín hiệu”.'],
+    ['Chị gái cắm hoa vào chiếc ___ sứ.', 'bình', 'bìn', 'hoa', '“bình” là đồ dùng để cắm hoa, đựng nước, vần inh.'],
+    ['Chiếc máy ___ giúp em học bài.', 'tính', 'tín', 'maytinh', '“máy tính” vần inh. “tín” có trong “tín hiệu”.'],
     ['Chú ___ gác đứng trước cổng.', 'lính', 'lín', 'co', '“lính” là người trong quân đội, vần inh.'],
-    ['Từ trên ___ núi, Nam thấy cả ngôi làng.', 'đỉnh', 'đỉn', 'nui', '“đỉnh” là chỗ cao nhất, vần inh.']] },
+    ['Từ trên ___ núi, em thấy cả ngôi làng.', 'đỉnh', 'đỉn', 'nui', '“đỉnh” là chỗ cao nhất, vần inh.']] },
   uong: { n: 'uôn hay uông', tip: 'Hết tiếng, đầu lưỡi chạm lên trên là uôn (muốn, cuốn); tiếng ngân ra mũi là uông (chuông, uống, ruộng).', d: [
     ['Tiếng ___ chùa ngân vang.', 'chuông', 'chuôn', 'chuong', '“chuông” gõ vào kêu ngân dài, vần uông.'],
-    ['Chạy xong, Nam ___ một cốc nước.', 'uống', 'uốn', 'coc', '“uống” là đưa nước vào miệng. “uốn” là làm cho cong.'],
+    ['Chạy xong, anh trai ___ một cốc nước.', 'uống', 'uốn', 'coc', '“uống” là đưa nước vào miệng. “uốn” là làm cho cong.'],
     ['Bác thợ ___ cong thanh tre.', 'uốn', 'uống', 'tre', '“uốn” là làm cho cong. “uống” là đưa nước vào miệng.'],
     ['Mẹ nhặt rau ___ để luộc.', 'muống', 'muốn', 'rau', '“rau muống” vần uông. “muốn” là mong được.'],
-    ['Lớn lên, Mai ___ làm cô giáo.', 'muốn', 'muống', 'cogiao', '“muốn” là mong được. “muống” có trong “rau muống”.'],
+    ['Lớn lên, em ___ làm cô giáo.', 'muốn', 'muống', 'cogiao', '“muốn” là mong được. “muống” có trong “rau muống”.'],
     ['Bác nông dân ra đồng cày ___.', 'ruộng', 'ruộn', 'lua', '“ruộng” là đất cấy lúa, vần uông.'],
     ['Con ___ chuồn đậu trên ngọn cỏ.', 'chuồn', 'chuồng', 'chuon', '“chuồn chuồn” là con vật có bốn cánh mỏng. “chuồng” là chỗ nhốt trâu, gà.'],
     ['Tối đến, gà vịt vào ___.', 'chuồng', 'chuồn', 'ga', '“chuồng” là chỗ nhốt gà, trâu. “chuồn” có trong “chuồn chuồn”.'],
     ['Bà trồng hai ___ rau cải.', 'luống', 'luốn', 'rau', '“luống” là dải đất đắp cao để trồng rau, vần uông.'],
-    ['Nam cầm ___ lá sen giơ lên che nắng.', 'cuống', 'cuốn', 'sen', '“cuống” là phần nối lá, hoa với cây. “cuốn” dùng cho sách, truyện.'],
-    ['Nam đọc xong một ___ truyện tranh.', 'cuốn', 'cuống', 'sach', '“cuốn” dùng cho sách, truyện. “cuống” là phần nối lá, hoa với cây.'],
+    ['Bạn nhỏ cầm ___ lá sen giơ lên che nắng.', 'cuống', 'cuốn', 'sen', '“cuống” là phần nối lá, hoa với cây. “cuốn” dùng cho sách, truyện.'],
+    ['Em đọc xong một ___ truyện tranh.', 'cuốn', 'cuống', 'sach', '“cuốn” dùng cho sách, truyện. “cuống” là phần nối lá, hoa với cây.'],
     ['Mặt trời lặn ___ sau dãy núi.', 'xuống', 'xuốn', 'nui', '“xuống” trái với lên, vần uông.'],
     ['Con suối bắt ___ từ trên núi.', 'nguồn', 'nguồng', 'song', '“nguồn” là nơi dòng nước bắt đầu, vần uôn.'],
     ['Chú mèo ngáp dài vì ___ ngủ.', 'buồn', 'buồng', 'meo', '“buồn ngủ” là muốn ngủ. “buồng” là gian phòng, hoặc chùm quả chuối.'],
@@ -1093,23 +1097,23 @@ const GROUPS = {
     ['Mẹ đổ bột vào ___ để làm bánh.', 'khuôn', 'khuông', 'banh', '“khuôn” là vật để tạo hình. “khuông” có trong “khuông nhạc”.'],
     ['Cô giáo kẻ ___ nhạc lên bảng.', 'khuông', 'khuôn', 'nhac', '“khuông nhạc” là năm dòng kẻ để viết nốt nhạc. “khuôn” là vật để tạo hình.'],
     ['Đừng ___ dây kẻo diều bay mất.', 'buông', 'buôn', 'dieu', '“buông” là thả ra. “buôn” là mua đi bán lại.'],
-    ['Cô Hai ___ bán trái cây ở chợ.', 'buôn', 'buông', 'choq', '“buôn bán” là mua vào rồi bán ra. “buông” là thả ra.']] },
+    ['Cô hàng xóm ___ bán trái cây ở chợ.', 'buôn', 'buông', 'choq', '“buôn bán” là mua vào rồi bán ra. “buông” là thả ra.']] },
   hoa: { n: 'viết hoa tên riêng', tip: 'Tên người, tên sông núi, thành phố của Việt Nam: viết hoa chữ cái đầu của tất cả các tiếng.', d: [
     ['Thủ đô của nước ta là ___.', 'Hà Nội', ['hà nội', 'Hà nội'], 'thap', 'Tên thủ đô có hai tiếng, viết hoa cả hai: Hà Nội.'],
     ['Cầu Trường Tiền ở thành phố ___.', 'Huế', 'huế', 'cau', 'Huế là tên thành phố nên phải viết hoa.'],
     ['Vịnh ___ có hàng nghìn đảo đá.', 'Hạ Long', ['hạ long', 'Hạ long'], 'bien', 'Tên vịnh có hai tiếng, viết hoa cả hai: Hạ Long.'],
     ['Lễ hội đền ___ ở tỉnh Phú Thọ.', 'Hùng', 'hùng', 'nha', 'Đền Hùng thờ các vua Hùng. Hùng là tên riêng nên viết hoa.'],
     ['Chị ___ là nữ anh hùng trẻ tuổi.', 'Võ Thị Sáu', ['võ thị sáu', 'Võ thị Sáu'], 'hoa', 'Tên người: viết hoa cả họ, chữ đệm và tên: Võ Thị Sáu.'],
-    ['Bạn thân của Nam tên là ___.', 'Mai', 'mai', 'be', 'Mai ở đây là tên người nên viết hoa.'],
+    ['Sông ___ chảy qua thành phố Đà Nẵng.', 'Hàn', 'hàn', 'cau', 'Hàn ở đây là tên con sông nên viết hoa.'],
     ['Sông ___ chảy qua Hà Nội.', 'Hồng', 'hồng', 'song', 'Hồng ở đây là tên con sông nên viết hoa.'],
-    ['Hè này, nhà Nam đi biển ___.', 'Nha Trang', ['nha trang', 'Nha trang'], 'bien', 'Tên thành phố biển có hai tiếng, viết hoa cả hai: Nha Trang.'],
+    ['Hè này, cả nhà đi biển ___.', 'Nha Trang', ['nha trang', 'Nha trang'], 'bien', 'Tên thành phố biển có hai tiếng, viết hoa cả hai: Nha Trang.'],
     ['Núi ___ ở tỉnh Tây Ninh.', 'Bà Đen', ['bà đen', 'Bà đen'], 'nui', 'Tên núi có hai tiếng, viết hoa cả hai: Bà Đen.'],
     ['Cầu Rồng ở thành phố ___.', 'Đà Nẵng', ['đà nẵng', 'Đà nẵng'], 'cau', 'Tên thành phố có hai tiếng, viết hoa cả hai: Đà Nẵng.'],
     ['Vua ___ dời đô về Thăng Long.', 'Lý Thái Tổ', ['lý thái tổ', 'Lý thái tổ'], 'thap', 'Tên vua có ba tiếng, viết hoa cả ba: Lý Thái Tổ.'],
-    ['Ngô Quyền thắng giặc trên sông ___.', 'Bạch Đằng', ['bạch đằng', 'Bạch đằng'], 'thuyen', 'Tên sông có hai tiếng, viết hoa cả hai: Bạch Đằng.'],
-    ['Chú ___ nhà bên hay sang chơi.', 'Tuấn', 'tuấn', 'ong', 'Tuấn là tên người nên viết hoa. Chữ “nhà bên” không phải tên nên không viết hoa.'],
+    ['Ngô Quyền thắng trận trên sông ___.', 'Bạch Đằng', ['bạch đằng', 'Bạch đằng'], 'thuyen', 'Tên sông có hai tiếng, viết hoa cả hai: Bạch Đằng.'],
+    ['Thánh ___ cưỡi ngựa sắt ra trận.', 'Gióng', 'gióng', 'ngua', 'Gióng là tên riêng của người anh hùng trong truyện Thánh Gióng nên viết hoa.'],
     ['Chợ nổi Cái Răng ở thành phố ___.', 'Cần Thơ', ['cần thơ', 'Cần thơ'], 'choq', 'Tên thành phố có hai tiếng, viết hoa cả hai: Cần Thơ.'],
-    ['Bạn ___ ngồi cạnh Nam trong lớp.', 'Thu Hà', ['thu hà', 'Thu hà'], 'be', 'Tên người có hai tiếng, viết hoa cả hai: Thu Hà.'],
+    ['Vua ___ là người anh hùng áo vải.', 'Quang Trung', ['quang trung', 'Quang trung'], 'co', 'Tên vua có hai tiếng, viết hoa cả hai: Quang Trung.'],
     ['Làng gốm ___ ở bên sông Hồng.', 'Bát Tràng', ['bát tràng', 'Bát tràng'], 'bat', 'Tên làng có hai tiếng, viết hoa cả hai: Bát Tràng.'],
     ['Đảo lớn nhất nước ta là đảo ___.', 'Phú Quốc', ['phú quốc', 'Phú quốc'], 'bien', 'Tên đảo có hai tiếng, viết hoa cả hai: Phú Quốc.'],
     ['Vua ___ trả gươm cho Rùa Vàng.', 'Lê Lợi', ['lê lợi', 'Lê lợi'], 'rua', 'Tên người: viết hoa cả họ và tên: Lê Lợi.'],
@@ -1120,13 +1124,13 @@ const GROUPS = {
     ['Mẹ là bác sĩ___', '.', ['?', '!'], 'bacsi', 'Câu này kể về mẹ nên cuối câu dùng dấu chấm.'],
     ['Ôi, bông hoa đẹp quá___', '!', ['.', '?'], 'hoa', 'Có “Ôi” và “quá” tỏ ý khen, ngạc nhiên nên dùng dấu chấm than.'],
     ['Mấy giờ rồi hả mẹ___', '?', ['.', '!'], 'me', 'Câu có từ để hỏi “mấy” nên cuối câu dùng dấu chấm hỏi.'],
-    ['Nam đi học bằng xe đạp___', '.', ['?', '!'], 'xe', 'Câu này kể việc Nam đi học nên cuối câu dùng dấu chấm.'],
+    ['Anh trai đi học bằng xe đạp___', '.', ['?', '!'], 'xe', 'Câu này kể việc anh trai đi học nên cuối câu dùng dấu chấm.'],
     ['A, mẹ đã về rồi___', '!', ['.', '?'], 'me', 'Có “A” là tiếng reo vui nên dùng dấu chấm than.'],
     ['Vì sao lá cây rụng vào mùa thu___', '?', ['.', '!'], 'la', 'Câu có từ để hỏi “vì sao” nên cuối câu dùng dấu chấm hỏi.'],
     ['Con mèo nằm sưởi nắng bên thềm___', '.', ['?', '!'], 'meo', 'Câu này kể về con mèo nên cuối câu dùng dấu chấm.'],
     ['Ôi trời, lạnh quá___', '!', ['.', '?'], 'gio', 'Có “Ôi trời” là tiếng kêu lên nên dùng dấu chấm than.'],
     ['Ai đang hát ngoài sân thế___', '?', ['.', '!'], 'nhac', 'Câu có từ để hỏi “ai” nên cuối câu dùng dấu chấm hỏi.'],
-    ['Nhà Nam có bốn người___', '.', ['?', '!'], 'nha', 'Câu này kể về nhà Nam nên cuối câu dùng dấu chấm.'],
+    ['Nhà em có bốn người___', '.', ['?', '!'], 'nha', 'Câu này kể về gia đình nên cuối câu dùng dấu chấm.'],
     ['Ôi chao, diều bay cao quá___', '!', ['.', '?'], 'dieu', 'Có “Ôi chao” tỏ ý ngạc nhiên nên dùng dấu chấm than.'],
     ['Bao giờ thì đến Tết hả bà___', '?', ['.', '!'], 'banhchung', 'Câu có từ để hỏi “bao giờ” nên cuối câu dùng dấu chấm hỏi.'],
     ['Mùa thu, lá bàng chuyển sang màu đỏ___', '.', ['?', '!'], 'la', 'Câu này kể về lá bàng nên cuối câu dùng dấu chấm.'],
@@ -1142,54 +1146,54 @@ const DOI = {
   a: [
     ['Đàn ___ bay qua dòng ___.', ['chim', 'trim'], ['sông', 'xông'], 'chim', '“chim” viết ch.', '“sông” viết s; “xông” là lao tới.'],
     ['Mẹ ___ rau, bà nấu ___.', ['xào', 'sào'], ['cháo', 'tráo'], 'noi', '“xào” là đảo trên chảo; “sào” là gậy dài.', '“cháo” là món ăn; “tráo” là lén đổi.'],
-    ['Nam đội ___ lá đi trong ___.', ['nón', 'lón'], ['nắng', 'lắng'], 'non', '“nón” là đồ đội đầu, viết n.', '“nắng” là ánh mặt trời; “lắng” có trong “lắng nghe”.'],
+    ['Bà đội ___ lá đi trong ___.', ['nón', 'lón'], ['nắng', 'lắng'], 'non', '“nón” là đồ đội đầu, viết n.', '“nắng” là ánh mặt trời; “lắng” có trong “lắng nghe”.'],
     ['Đêm rằm, ___ tròn, ___ lấp lánh.', ['trăng', 'chăng'], ['sao', 'xao'], 'trang', '“trăng” viết tr; “chăng” là kéo căng.', '“sao” viết s; “xao” có trong “xôn xao”.'],
     ['Bác lái đò ___ thuyền trên ___.', ['chèo', 'trèo'], ['sông', 'xông'], 'thuyen', '“chèo” thuyền viết ch; “trèo” là leo lên.', '“sông” viết s; “xông” là lao tới.'],
     ['Chú mèo ___ cây rình ___ sẻ.', ['trèo', 'chèo'], ['chim', 'trim'], 'meo', '“trèo” là leo lên; “chèo” là đẩy thuyền.', '“chim” viết ch.'],
     ['Ngoài vườn có ___, dưới ao có ___.', ['xoài', 'soài'], ['sen', 'xen'], 'sen', '“xoài” viết x.', '“sen” là loài hoa; “xen” là chen vào giữa.'],
-    ['Trời ___, Nam ăn quả ___ ngọt lịm.', ['nóng', 'lóng'], ['na', 'la'], 'na', '“nóng” trái với lạnh, viết n.', '“na” là tên quả; “la” là nói to.'],
+    ['Trời ___, cả nhà ăn quả ___ ngọt lịm.', ['nóng', 'lóng'], ['na', 'la'], 'na', '“nóng” trái với lạnh, viết n.', '“na” là tên quả; “la” là nói to.'],
     ['Cánh đồng ___ ngập ___ sau cơn mưa.', ['lúa', 'núa'], ['nước', 'lước'], 'lua', '“lúa” viết l.', '“nước” viết n.'],
-    ['Mẹ đi ___, mua cho Nam cái ___ đồ chơi.', ['chợ', 'trợ'], ['trống', 'chống'], 'trong', '“chợ” là nơi mua bán; “trợ” có trong “trợ giúp”.', '“trống” để đánh; “chống” là đỡ cho khỏi đổ.']],
+    ['Mẹ đi ___, mua cho em cái ___ đồ chơi.', ['chợ', 'trợ'], ['trống', 'chống'], 'trong', '“chợ” là nơi mua bán; “trợ” có trong “trợ giúp”.', '“trống” để đánh; “chống” là đỡ cho khỏi đổ.']],
   b: [
-    ['Nam ___ sạch mớ ___ muống.', ['rửa', 'dửa'], ['rau', 'dau'], 'rau', '“rửa” viết r.', '“rau” viết r.'],
-    ['Cô ___ Nam làm hoa bằng ___.', ['dạy', 'giạy'], ['giấy', 'dấy'], 'hoa', '“dạy” học viết d.', '“giấy” viết gi.'],
+    ['Chị gái ___ sạch mớ ___ muống.', ['rửa', 'dửa'], ['rau', 'dau'], 'rau', '“rửa” viết r.', '“rau” viết r.'],
+    ['Cô ___ cả lớp làm hoa bằng ___.', ['dạy', 'giạy'], ['giấy', 'dấy'], 'hoa', '“dạy” học viết d.', '“giấy” viết gi.'],
     ['Con ___ gáy vang, cả nhà thức ___.', ['gà', 'ghà'], ['dậy', 'giậy'], 'ga', 'Đứng trước a viết g, không viết gh.', '“thức dậy” viết d.'],
-    ['Nam ngồi trên ___ ăn que ___.', ['ghế', 'gế'], ['kem', 'cem'], 'kem', 'Đứng trước ê phải viết gh.', 'Đứng trước e phải viết k.'],
+    ['Bạn nhỏ ngồi trên ___ ăn que ___.', ['ghế', 'gế'], ['kem', 'cem'], 'kem', 'Đứng trước ê phải viết gh.', 'Đứng trước e phải viết k.'],
     ['Con ___ tha mồi qua ___ đá.', ['kiến', 'ciến'], ['kẽ', 'cẽ'], 'kien', 'Đứng trước i phải viết k.', '“kẽ” là khe nhỏ. Đứng trước e phải viết k.'],
-    ['Nam ngồi ___ bà ___ chuyện.', ['nghe', 'nge'], ['kể', 'cể'], 'ba', 'Đứng trước e phải viết ngh.', 'Đứng trước ê phải viết k.'],
+    ['Các cháu ngồi ___ bà ___ chuyện.', ['nghe', 'nge'], ['kể', 'cể'], 'ba', 'Đứng trước e phải viết ngh.', 'Đứng trước ê phải viết k.'],
     ['Chị dùng ___ cắt ___ màu.', ['kéo', 'céo'], ['giấy', 'dấy'], 'keo', 'Đứng trước e phải viết k.', '“giấy” viết gi.'],
     ['Con ___ gặm cỏ, con ___ bơi dưới ao.', ['nghé', 'ngé'], ['cá', 'ká'], 'trau', 'Đứng trước e phải viết ngh.', 'Đứng trước a thì viết c.'],
-    ['Nam về ___ vào dịp ___ hè.', ['quê', 'cuê'], ['nghỉ', 'ngỉ'], 'nha', 'Âm đầu “quờ” luôn viết là qu.', 'Đứng trước i phải viết ngh.'],
+    ['Em về ___ vào dịp ___ hè.', ['quê', 'cuê'], ['nghỉ', 'ngỉ'], 'nha', 'Âm đầu “quờ” luôn viết là qu.', 'Đứng trước i phải viết ngh.'],
     ['Bà ngồi trên ___ xâu ___.', ['ghế', 'gế'], ['kim', 'cim'], 'kim', 'Đứng trước ê phải viết gh.', 'Đứng trước i phải viết k.']],
   c: [
-    ['Nam ___ con mèo vào quyển ___.', ['vẽ', 'vẻ'], ['vở', 'vỡ'], 'tranh', '“vẽ” tranh dấu ngã; “vẻ” có trong “vui vẻ”.', '“vở” để viết bài; “vỡ” là tan ra nhiều mảnh.'],
+    ['Em ___ con mèo vào quyển ___.', ['vẽ', 'vẻ'], ['vở', 'vỡ'], 'tranh', '“vẽ” tranh dấu ngã; “vẻ” có trong “vui vẻ”.', '“vở” để viết bài; “vỡ” là tan ra nhiều mảnh.'],
     ['Bố ___ lại cánh ___ gỗ.', ['sửa', 'sữa'], ['cửa', 'cữa'], 'cuaso', '“sửa” là chữa lại; “sữa” là thức uống.', '“cửa” viết dấu hỏi.'],
-    ['Cô ___ sĩ dặn Nam uống ___.', ['bác', 'bát'], ['sữa', 'sửa'], 'bacsi', '“bác sĩ” chữa bệnh; “bát” để đựng cơm.', '“sữa” là thức uống; “sửa” là chữa lại.'],
+    ['Cô ___ sĩ dặn bạn nhỏ uống ___.', ['bác', 'bát'], ['sữa', 'sửa'], 'bacsi', '“bác sĩ” chữa bệnh; “bát” để đựng cơm.', '“sữa” là thức uống; “sửa” là chữa lại.'],
     ['Cả nhà ngồi quanh ___, mỗi người một ___ cơm.', ['bàn', 'bàng'], ['bát', 'bác'], 'bat', '“bàn” để ngồi ăn; “bàng” là tên cây.', '“bát” để đựng cơm; “bác” là anh, chị của bố mẹ.'],
     ['Cả lớp ___ vang, ai cũng vui ___.', ['hát', 'hác'], ['vẻ', 'vẽ'], 'nhac', '“hát” vần at.', '“vui vẻ” dấu hỏi; “vẽ” là vẽ tranh.'],
-    ['Nam nhặt ___ trên bãi ___.', ['rác', 'rát'], ['cát', 'các'], 'bien', '“rác” là đồ bỏ đi; “rát” là đau như bỏng.', '“cát” ở bãi biển; “các” chỉ số nhiều.'],
+    ['Cả lớp nhặt ___ trên bãi ___.', ['rác', 'rát'], ['cát', 'các'], 'bien', '“rác” là đồ bỏ đi; “rát” là đau như bỏng.', '“cát” ở bãi biển; “các” chỉ số nhiều.'],
     ['Nắng ___ trải khắp ngôi ___.', ['vàng', 'vàn'], ['làng', 'làn'], 'nha', '“vàng” là tên màu, vần ang.', '“làng” là nơi nhiều nhà ở; “làn” là giỏ xách.'],
     ['Gió biển ___ rượi, sóng ___ rì rào.', ['mát', 'mác'], ['vỗ', 'vổ'], 'bien', '“mát” vần at; “mác” là nhãn hàng.', '“vỗ” viết dấu ngã.'],
-    ['Nam ___ quà về, bà cười vui ___.', ['mang', 'man'], ['vẻ', 'vẽ'], 'ba', '“mang” là đem theo, vần ang.', '“vui vẻ” dấu hỏi; “vẽ” là vẽ tranh.'],
+    ['Bố ___ quà về, bà cười vui ___.', ['mang', 'man'], ['vẻ', 'vẽ'], 'ba', '“mang” là đem theo, vần ang.', '“vui vẻ” dấu hỏi; “vẽ” là vẽ tranh.'],
     ['Ngôi nhà ___ nằm cạnh cây ___.', ['nhỏ', 'nhõ'], ['bàng', 'bàn'], 'cay', '“nhỏ” viết dấu hỏi.', '“bàng” là tên cây; “bàn” là đồ dùng.']],
   d: [
     ['Con ___ nhảy tõm xuống ao, con ___ trườn vào bụi.', ['ếch', 'ết'], ['rắn', 'rắng'], 'ech', '“ếch” vần êch.', '“rắn” vần ăn.'],
     ['Rau ___ mọc xanh bên bờ ___.', ['muống', 'muốn'], ['ruộng', 'ruộn'], 'rau', '“muống” vần uông; “muốn” là mong được.', '“ruộng” vần uông.'],
     ['Con ___ lông xoăn ngủ trong ___.', ['cừu', 'cìu'], ['chuồng', 'chuồn'], 'cuu', '“cừu” vần ưu.', '“chuồng” là chỗ nhốt; “chuồn” có trong “chuồn chuồn”.'],
-    ['Đêm ___ sáng, Nam nằm trên ___ nghe bà kể chuyện.', ['trăng', 'trăn'], ['giường', 'giườn'], 'trang', '“trăng” ở trên trời; “trăn” là rắn lớn.', '“giường” vần ương.'],
+    ['Đêm ___ sáng, em nằm trên ___ nghe bà kể chuyện.', ['trăng', 'trăn'], ['giường', 'giườn'], 'trang', '“trăng” ở trên trời; “trăn” là rắn lớn.', '“giường” vần ương.'],
     ['Tiếng ___ reo vang khắp sân ___.', ['chuông', 'chuôn'], ['trường', 'trườn'], 'truong', '“chuông” vần uông.', '“trường” là nơi học; “trườn” là bò sát đất.'],
     ['Ông đeo ___, đọc ___ sách dày.', ['kính', 'kín'], ['cuốn', 'cuống'], 'kinh', '“kính” đeo mắt; “kín” là không hở.', '“cuốn” sách vần uôn; “cuống” là phần nối lá với cây.'],
     ['Quả mít ___ thơm khắp ___.', ['chín', 'chính'], ['vườn', 'vường'], 'cay', '“chín” trái với xanh; “chính” là quan trọng nhất.', '“vườn” vần ươn.'],
-    ['Ngày ___, Nam mặc chiếc áo ___ mới.', ['Tết', 'Tếch'], ['trắng', 'trắn'], 'ao', '“Tết” vần êt.', '“trắng” vần ăng.'],
+    ['Ngày ___, em mặc chiếc áo ___ mới.', ['Tết', 'Tếch'], ['trắng', 'trắn'], 'ao', '“Tết” vần êt.', '“trắng” vần ăng.'],
     ['Chim hót ___ lo, diều ___ trên cao.', ['líu', 'lứu'], ['lượn', 'lượng'], 'dieu', '“líu lo” vần iu.', '“lượn” là bay vòng; “lượng” có trong “số lượng”.'],
-    ['Nam ___ nước rồi ngồi ___ xuống cỏ.', ['uống', 'uốn'], ['bệt', 'bệch'], 'coc', '“uống” nước vần uông; “uốn” là làm cho cong.', '“ngồi bệt” là ngồi sát đất, vần êt.']]
+    ['Anh trai ___ nước rồi ngồi ___ xuống cỏ.', ['uống', 'uốn'], ['bệt', 'bệch'], 'coc', '“uống” nước vần uông; “uốn” là làm cho cong.', '“ngồi bệt” là ngồi sát đất, vần êt.']]
 };
 /* ---------- ghép âm đầu + vần: [lời đố, âm đầu, vần, âm đầu sai, vần sai, hình] ---------- */
 const GHEP = {
   a: [['Loài hoa mọc dưới ao, lá tròn to', 's', 'en', 'x', 'eng', 'sen'], ['Cây thân có đốt, dùng để đan rổ', 'tr', 'e', 'ch', 'ê', 'tre'], ['Đồ dùng để quét nhà', 'ch', 'ổi', 'tr', 'ỗi', 'choi'], ['Quả chua, vắt nước để uống', 'ch', 'anh', 'tr', 'an', 'chanh'], ['Đồ đội đầu làm bằng lá', 'n', 'ón', 'l', 'óng', 'non'],
     ['Cây cho hạt gạo', 'l', 'úa', 'n', 'ứa', 'lua'], ['Con vật giúp người kéo cày', 'tr', 'âu', 'ch', 'ao', 'trau'], ['Dòng nước lớn, thuyền bè qua lại', 's', 'ông', 'x', 'ôn', 'song'], ['Vật tròn, sáng trên trời đêm rằm', 'tr', 'ăng', 'ch', 'ăn', 'trang'], ['Có bánh lăn, dùng để đi lại', 'x', 'e', 's', 'ê', 'xe']],
   b: [['Đồ dùng để ngồi, có bốn chân', 'gh', 'ế', 'g', 'é', 'ghe'], ['Con của trâu', 'ngh', 'é', 'ng', 'ế', 'trau'], ['Con vật nhỏ xíu, hay tha mồi thành hàng', 'k', 'iến', 'c', 'iếng', 'kien'], ['Đồ dùng để cắt giấy', 'k', 'éo', 'c', 'áo', 'keo'], ['Việc làm bằng đôi tai', 'ngh', 'e', 'ng', 'ê', 'nhac'], ['Con vật gáy ò ó o', 'g', 'à', 'gh', 'àn', 'ga'],
-    ['Món ăn lạnh và ngọt của mùa hè', 'k', 'Nam', 'c', 'êm', 'kem'], ['Con vật có bờm, chạy rất nhanh', 'ng', 'ựa', 'ngh', 'ụa', 'ngua'], ['Nơi ông bà ở, có đồng lúa, lũy tre', 'qu', 'ê', 'c', 'e', 'nha'], ['Đồ mềm để kê đầu khi ngủ', 'g', 'ối', 'gh', 'ói', 'giuong'], ['Thổi mát rượi, làm lá cây lay động', 'gi', 'ó', 'd', 'ỏ', 'gio']],
+    ['Món ăn lạnh và ngọt của mùa hè', 'k', 'em', 'c', 'êm', 'kem'], ['Con vật có bờm, chạy rất nhanh', 'ng', 'ựa', 'ngh', 'ụa', 'ngua'], ['Nơi ông bà ở, có đồng lúa, lũy tre', 'qu', 'ê', 'c', 'e', 'nha'], ['Đồ mềm để kê đầu khi ngủ', 'g', 'ối', 'gh', 'ói', 'giuong'], ['Thổi mát rượi, làm lá cây lay động', 'gi', 'ó', 'd', 'ỏ', 'gio']],
   c: [['Miếng vải để lau mặt', 'kh', 'ăn', 'k', 'ăng', 'khan'], ['Dùng để nhai thức ăn', 'r', 'ăng', 'd', 'ăn', 'rang'], ['Con vật dài, không chân, biết trườn', 'r', 'ắn', 'd', 'ắng', 'ran'], ['Đồ đeo trước mắt để nhìn rõ hơn', 'k', 'ính', 'c', 'ín', 'kinh'], ['Quả đã ăn được, trái với xanh', 'ch', 'ín', 'tr', 'ính', 'chuoi'],
     ['Đan sợi thành vải', 'd', 'ệt', 'gi', 'ệch', 'khan'], ['Màu của bông, của mây', 'tr', 'ắng', 'ch', 'ắn', 'troi'], ['Que sắt nhọn đóng lên tường', 'đ', 'inh', 'd', 'in', 'bua'], ['Trái với dài', 'ng', 'ắn', 'ngh', 'ắng', 'but'], ['Không ngay ngắn, bị nghiêng', 'l', 'ệch', 'n', 'ệt', 'tranh'], ['Ánh sáng ấm áp của mặt trời', 'n', 'ắng', 'l', 'ắn', 'mattroi']],
   d: [['Đất trồng cây, trồng rau quanh nhà', 'v', 'ườn', 'd', 'ường', 'rau'], ['Nơi đến học mỗi ngày', 'tr', 'ường', 'ch', 'ườn', 'truong'], ['Gõ vào kêu boong boong ở chùa', 'ch', 'uông', 'tr', 'uôn', 'chuong'], ['Đất để cấy lúa', 'r', 'uộng', 'd', 'uộn', 'lua'], ['Con vật lông xoăn, cho len', 'c', 'ừu', 'k', 'ìu', 'cuu'],
@@ -1197,108 +1201,108 @@ const GHEP = {
 };
 /* ---------- xếp thành câu: các mảnh theo đúng thứ tự, hình; [2] = thứ tự khác cũng đúng ---------- */
 const XEP = {
-  a: [[['Chim sẻ', 'nhặt', 'thóc', 'trên sân.'], 'chim'], [['Nam', 'giúp', 'mẹ', 'nhặt rau.'], 'rau'], [['Bà', 'kể', 'chuyện', 'cho cháu nghe.'], 'ba'], [['Chú mèo', 'trèo', 'lên', 'cây cau.'], 'meo'], [['Mẹ', 'đi chợ', 'mua', 'rau muống.'], 'choq'], [['Ông', 'trồng', 'cây xoài', 'trước sân.'], 'xoai'], [['Dòng sông', 'chảy', 'quanh', 'làng.'], 'song'], [['Mặt trăng', 'tròn', 'như', 'quả bóng.'], 'trang'], [['Nam', 'tưới nước', 'cho', 'vườn hoa.'], 'hoa'], [['Cô giáo', 'dạy', 'cả lớp', 'tập viết.'], 'cogiao']],
+  a: [[['Chim sẻ', 'nhặt', 'thóc', 'trên sân.'], 'chim'], [['Em', 'giúp', 'mẹ', 'nhặt rau.'], 'rau'], [['Bà', 'kể', 'chuyện', 'cho cháu nghe.'], 'ba'], [['Chú mèo', 'trèo', 'lên', 'cây cau.'], 'meo'], [['Mẹ', 'đi chợ', 'mua', 'rau muống.'], 'choq'], [['Ông', 'trồng', 'cây xoài', 'trước sân.'], 'xoai'], [['Dòng sông', 'chảy', 'quanh', 'làng.'], 'song'], [['Mặt trăng', 'tròn', 'như', 'quả bóng.'], 'trang'], [['Cả lớp', 'tưới nước', 'cho', 'vườn hoa.'], 'hoa'], [['Cô giáo', 'dạy', 'cả lớp', 'tập viết.'], 'cogiao']],
   b: [[['Bác nông dân', 'gặt lúa', 'ngoài', 'đồng.'], 'lua'], [['Con thuyền', 'chở', 'đầy', 'dưa hấu.'], 'thuyen'], [['Các bạn', 'thả diều', 'trên', 'bờ đê.'], 'dieu'], [['Chú ếch', 'ngồi', 'trên', 'lá sen.'], 'ech'], [['Gà trống', 'gáy', 'vang', 'cả xóm.'], 'ga'], [['Bố', 'sửa', 'chiếc xe đạp', 'cho con.'], 'xe'], [['Mùa xuân', 'đến,', 'trăm hoa', 'đua nở.'], 'hoa'], [['Mưa', 'rơi', 'lộp độp', 'trên mái nhà.'], 'mua', [['Mưa', 'lộp độp', 'rơi', 'trên mái nhà.']]], [['Cả nhà', 'quây quần', 'bên', 'mâm cơm.'], 'bat'], [['Đèn lồng', 'thắp sáng', 'cả', 'con ngõ.'], 'den']],
-  c: [[['Ngày Tết,', 'cả nhà', 'cùng', 'gói', 'bánh chưng.'], 'banhchung'], [['Buổi chiều,', 'Nam', 'dắt trâu', 'về', 'chuồng.'], 'trau'], [['Những', 'cánh cò', 'bay', 'trên', 'đồng lúa.'], 'conco'], [['Đêm rằm,', 'cả lớp', 'rước đèn', 'quanh', 'làng.'], 'den'], [['Bạn Lan', 'tặng', 'Nam', 'một', 'quyển sách.'], 'sach'], [['Con đường', 'làng', 'rợp', 'bóng', 'tre.'], 'tre'], [['Bà', 'ngồi', 'đan', 'rổ', 'bên thềm.'], 'ro', [['Bà', 'đan', 'rổ', 'ngồi', 'bên thềm.']]], [['Đàn trâu', 'thong thả', 'gặm', 'cỏ', 'non.'], 'trau']]
+  c: [[['Ngày Tết,', 'cả nhà', 'cùng', 'gói', 'bánh chưng.'], 'banhchung'], [['Buổi chiều,', 'bạn nhỏ', 'dắt trâu', 'về', 'chuồng.'], 'trau'], [['Những', 'cánh cò', 'bay', 'trên', 'đồng lúa.'], 'conco'], [['Đêm rằm,', 'cả lớp', 'rước đèn', 'quanh', 'làng.'], 'den'], [['Bà', 'tặng', 'cháu', 'một', 'quyển sách.'], 'sach'], [['Con đường', 'làng', 'rợp', 'bóng', 'tre.'], 'tre'], [['Bà', 'ngồi', 'đan', 'rổ', 'bên thềm.'], 'ro', [['Bà', 'đan', 'rổ', 'ngồi', 'bên thềm.']]], [['Đàn trâu', 'thong thả', 'gặm', 'cỏ', 'non.'], 'trau']]
 };
 /* ---------- bảy chương: chỗ nào cũng chạm vào từ là nhận ngay, khác nhau ở việc bạn nhỏ làm ---------- */
 /* ---------- NGÂN HÀNG BỔ SUNG: câu | đúng | sai,sai | hình | giải thích ---------- */
 const MORE = {
 sx: `Con ốc ___ bò chậm trên lá.|sên|xên|oc|“ốc sên” viết với s.
-Mẹ mua cho Nam chiếc áo màu ___.|xám|sám|ao|“xám” là tên màu, viết với x.
+Mẹ mua cho em chiếc áo màu ___.|xám|sám|ao|“xám” là tên màu, viết với x.
 Bà ___ kim để vá áo.|xỏ|sỏ|kim|“xỏ” là luồn sợi chỉ qua lỗ kim, viết với x.
 Chiếc ___ nhựa đựng đầy nước.|xô|sô|coc|“xô” là đồ đựng nước, viết với x.
 Tiếng ___ nổ ầm ầm trong cơn mưa.|sấm|xấm|mua|“sấm” là tiếng nổ lớn trên trời, viết với s.
 Mặt hồ phẳng lặng, không một gợn ___.|sóng|xóng|song|“sóng” là nước nhấp nhô, viết với s.
-Nam ___ lỗi bạn vì làm gãy bút.|xin|sin|but|“xin lỗi” viết với x.
+Em ___ lỗi bạn vì làm gãy bút.|xin|sin|but|“xin lỗi” viết với x.
 Mẹ nấu canh chua với quả ___.|sấu|xấu|qua|“sấu” là quả chua để nấu canh. “xấu” là trái với đẹp.
-Nam làm ___ bài rồi mới đi chơi.|xong|song|vo|“xong” là đã làm hết. “song” có trong “song cửa sổ”.
+Bạn nhỏ làm ___ bài rồi mới đi chơi.|xong|song|vo|“xong” là đã làm hết. “song” có trong “song cửa sổ”.
 Chú thợ ___ nhà bằng gạch đỏ.|xây|sây|nha|“xây” là làm nhà, làm tường, viết với x.
 Cả lớp đá bóng trên ___ cỏ.|sân|xân|co|“sân” là khoảng đất rộng và phẳng, viết với s.`,
 chtr: `Bà có mái tóc ___ như mây.|trắng|chắng|ba|“trắng” là tên màu, viết với tr.
 Mẹ ___ quả bưởi cho cả nhà ăn.|chia|tria|qua|“chia” là tách ra thành phần, viết với ch.
-Bạn Hùng ___ nhanh nhất lớp.|chạy|trạy|giay|“chạy” là di chuyển nhanh bằng chân, viết với ch.
-Nam ngủ ngon ___ chăn ấm.|trong|chong|giuong|“trong” trái với ngoài, viết với tr.
+Bạn cùng bàn ___ nhanh nhất lớp.|chạy|trạy|giay|“chạy” là di chuyển nhanh bằng chân, viết với ch.
+Em ngủ ngon ___ chăn ấm.|trong|chong|giuong|“trong” trái với ngoài, viết với tr.
 Cái ___ phơi trước hiên đã khô.|chiếu|triếu|giuong|“chiếu” là đồ dùng trong nhà, viết với ch.
 Nước suối ___ vắt, nhìn thấy cả đáy.|trong|chong|song|“trong vắt” là rất trong, viết với tr.
-Nam ___ cô giáo khi vào lớp.|chào|trào|cogiao|“chào” là lời nói khi gặp nhau. “trào” là dâng lên và tràn ra.
+Học sinh ___ cô giáo khi vào lớp.|chào|trào|cogiao|“chào” là lời nói khi gặp nhau. “trào” là dâng lên và tràn ra.
 Mùa thu, bầu ___ xanh và cao.|trời|chời|la|“trời” viết với tr.`,
-ln: `Bàn tay mẹ ___ niu Nam mỗi tối.|nâng|lâng|me|“nâng niu” viết với n ở cả hai tiếng.
+ln: `Bàn tay mẹ ___ niu con mỗi tối.|nâng|lâng|me|“nâng niu” viết với n ở cả hai tiếng.
 Chú gà trống có bộ ___ rực rỡ.|lông|nông|ga|“lông” mọc trên mình con vật. “nông” là không sâu.
-Ao này ___ nên Nam lội được.|nông|lông|ca|“nông” là không sâu. “lông” mọc trên mình con vật.
+Ao này ___ nên bác nông dân lội được.|nông|lông|ca|“nông” là không sâu. “lông” mọc trên mình con vật.
 Quả bóng ___ tròn trên sân cỏ.|lăn|năn|co|“lăn” là quay tròn và di chuyển, viết với l.
 Trên bàn có một ___ hoa tươi.|lọ|nọ|hoa|“lọ” là đồ đựng nhỏ. “nọ” là kia, như hôm nọ.
-Hôm ___ là sinh nhật bạn Mai.|nay|lay|banh|“hôm nay” là ngày này. “lay” là làm rung nhẹ.
+Hôm ___ là sinh nhật bạn cùng bàn.|nay|lay|banh|“hôm nay” là ngày này. “lay” là làm rung nhẹ.
 Gió ___ nhẹ những cành hoa.|lay|nay|gio|“lay” là làm rung nhẹ. “nay” có trong “hôm nay”.
 Chú nghé ___ dần, biết đi rồi biết chạy.|lớn|nớn|trau|“lớn” trái với nhỏ, viết với l.
-Mẹ đan cho Nam chiếc áo ___.|len|nen|ao|“len” là sợi làm từ lông cừu, viết với l.
+Mẹ đan cho em chiếc áo ___.|len|nen|ao|“len” là sợi làm từ lông cừu, viết với l.
 Mặt hồ ___ lánh ánh nắng.|lấp|nấp|song|“lấp lánh” viết với l ở cả hai tiếng. “nấp” là trốn.
-Cả lớp chơi trò trốn tìm, Nam ___ sau cánh cửa.|nấp|lấp|cuaso|“nấp” là trốn. “lấp” là làm đầy chỗ trống.`,
+Cả lớp chơi trò trốn tìm, em ___ sau cánh cửa.|nấp|lấp|cuaso|“nấp” là trốn. “lấp” là làm đầy chỗ trống.`,
 rdgi: `Con ___ con nằm ngủ trong hang.|rắn|dắn,giắn|ran|“rắn” là con vật không chân, viết với r.
 Cô gái chải mái tóc ___.|dài|rài,giài|me|“dài” trái với ngắn, viết với d.
 Ông rất ___ làm vườn.|giỏi|dỏi,rỏi|ong|“giỏi” là làm rất tốt, viết với gi.
-Trời ___ nên Nam mặc áo ấm.|rét|dét,giét|ao|“rét” là lạnh, viết với r.
+Trời ___ nên em mặc áo ấm.|rét|dét,giét|ao|“rét” là lạnh, viết với r.
 Mỗi tuần, lớp 3A có hai ___ tập vẽ.|giờ|dờ,rờ|tranh|“giờ” chỉ thời gian, viết với gi.
-Bạn Nam ___ cả đoàn đi tham quan.|dẫn|giẫn,rẫn|truong|“dẫn” là đưa đi cùng, viết với d.
+Cô giáo ___ cả đoàn đi tham quan.|dẫn|giẫn,rẫn|truong|“dẫn” là đưa đi cùng, viết với d.
 Cánh ___ xanh có nhiều cây to.|rừng|dừng,giừng|cay|“rừng” là nơi có rất nhiều cây. “dừng” là đứng lại.
 Xe buýt ___ lại ở cổng trường.|dừng|rừng,giừng|xe|“dừng” là đứng lại. “rừng” là nơi có rất nhiều cây.
-Bà cho Nam một ___ cam đầy.|giỏ|dỏ,rỏ|cam|“giỏ” là đồ đựng có quai, viết với gi.`,
+Bà cho cháu một ___ cam đầy.|giỏ|dỏ,rỏ|cam|“giỏ” là đồ đựng có quai, viết với gi.`,
 hn: `Con đường này rất ___ đi.|dễ|dể|xe|“dễ” trái với khó, viết dấu ngã.
 Trời đang nắng ___ đổ mưa.|bỗng|bổng|mua|“bỗng” là đột nhiên, viết dấu ngã.
-Nam ___ tay thật kỹ trước khi ăn.|rửa|rữa|tay|“rửa” viết dấu hỏi.
+Em ___ tay thật kỹ trước khi ăn.|rửa|rữa|tay|“rửa” viết dấu hỏi.
 Những quả ổi chín ___ mùi thơm.|tỏa|tõa|qua|“tỏa” là bay ra khắp nơi, viết dấu hỏi.
 Ông năm nay đã bảy mươi ___.|tuổi|tuỗi|ong|“tuổi” viết dấu hỏi.
-Nam đã đọc hết quyển sách, giờ Nam đọc ___ khác.|quyển|quyễn|sach|“quyển” viết dấu hỏi: quyển sách, quyển vở.
+Chị gái đã đọc hết quyển sách, giờ chị đọc ___ khác.|quyển|quyễn|sach|“quyển” viết dấu hỏi: quyển sách, quyển vở.
 Cả lớp ___ phép với ông bà.|lễ|lể|ba|“lễ phép” viết dấu ngã.
 Xe chạy qua ___ ba rồi rẽ trái.|ngã|ngả|xe|“ngã ba” là chỗ đường tách ra, viết dấu ngã.`,
 an: `Bố trồng một ___ hoa trước nhà.|giàn|giàng|hoa|“giàn” là khung cho cây leo, vần an.
-Nam viết bài trên ___ đen.|bảng|bản|truong|“bảng” là chỗ viết phấn, vần ang. “bản” là làng ở miền núi.
+Bạn học sinh viết bài trên ___ đen.|bảng|bản|truong|“bảng” là chỗ viết phấn, vần ang. “bản” là làng ở miền núi.
 Người dân trong ___ sống ở nhà sàn.|bản|bảng|nha|“bản” là làng ở miền núi. “bảng” là chỗ viết phấn.
 Mẹ xếp quần áo thành từng ___.|hàng|hàn|ao|“hàng” là dãy thẳng, vần ang.
 Chú mèo có bộ lông màu ___.|vàng|vàn|meo|“vàng” là tên màu, vần ang.
-Nam đếm từ một đến một ___.|ngàn|ngàng|vo|“ngàn” là nghìn, vần an.
-Bạn Lan có giọng hát ___ vọng.|vang|van|nhac|“vang vọng” vần ang.
+Em đếm từ một đến một ___.|ngàn|ngàng|vo|“ngàn” là nghìn, vần an.
+Cô giáo có giọng hát ___ vọng.|vang|van|nhac|“vang vọng” vần ang.
 Chị ___ rổ rau ra bến sông rửa.|mang|man|rau|“mang” là cầm theo, vần ang.
 Các bạn đứng xếp thành hai hàng ___.|ngang|ngan|co|“ngang” trái với dọc. “ngan” là con vật giống vịt.
 Bầy ___ bơi trên ao cùng đàn vịt.|ngan|ngang|vit|“ngan” là con vật giống vịt. “ngang” là trái với dọc.`,
 ac: `Bà rang ___ rồi giã làm muối.|lạc|lạt|bat|“lạc” là đậu phộng, vần ac.
-Trời nóng, Nam bật quạt cho ___.|mát|mác|gio|“mát” trái với nóng, vần at.
+Trời nóng, bố bật quạt cho ___.|mát|mác|gio|“mát” trái với nóng, vần at.
 Chú ngựa vằn ___ nước bên suối.|khát|khác|ngua|“khát” là muốn uống nước. “khác” là không giống.
 Hai chiếc áo này có màu ___ nhau.|khác|khát|ao|“khác” là không giống. “khát” là muốn uống nước.
-Nam làm rơi cái ___ sứ xuống đất.|bát|bác|bat|“bát” để đựng cơm. “bác” là anh của bố hoặc mẹ.
+Anh trai làm rơi cái ___ sứ xuống đất.|bát|bác|bat|“bát” để đựng cơm. “bác” là anh của bố hoặc mẹ.
 Mẹ thái ___ cà rốt mỏng.|lát|lác|tho|“lát” là miếng mỏng, vần at.
 Dòng ___ đổ từ trên cao xuống trắng xóa.|thác|thát|song|“thác” là nước đổ từ trên cao xuống, vần ac.
 Chiếc nhẫn làm bằng ___.|bạc|bạt|no|“bạc” là kim loại trắng, quý. “bạt” là tấm vải dày.
 Mái lều che bằng tấm ___.|bạt|bạc|nha|“bạt” là tấm vải dày. “bạc” là kim loại trắng, quý.`,
-ck: `Bạn Lan ___ tay Nam qua đường.|cầm|kầm,qầm|tay
+ck: `Chị gái ___ tay em qua đường.|cầm|kầm,qầm|tay
 Chú ___ bò ngang trên cát.|cua|kua,qua|cua
 Quyển sách ___ rất hay.|cũ|kũ|sach
-Mai ẵm con búp bê và ___ chuyện cho nó nghe.|kể|cể|be
+Bạn nhỏ ẵm búp bê và ___ chuyện cổ tích.|kể|cể|be
 Chiếc ___ áo bị tuột chỉ.|cúc|kúc|ao
-Ông mua cho Nam gói ___ dừa.|kẹo|cẹo|keoan
+Ông mua cho cháu gói ___ dừa.|kẹo|cẹo|keoan
 Trên ___ có nhiều sách hay.|kệ|cệ|sach
 Con ___ đêm kêu “cú cú” trên cây.|cú|kú|chim
 Quả ___ có vị ngọt và màu cam.|quýt|cuýt,kuýt|cam|“quýt” viết với q đi liền u.`,
-gh: `Bạn Lan ___ chép bài cẩn thận.|ghi|gi|vo
+gh: `Bạn lớp trưởng ___ chép bài cẩn thận.|ghi|gi|vo
 Con ___ mái cục tác trong vườn.|gà|ghà|ga
-Nam ___ hai mảnh giấy lại với nhau.|ghép|gép|giay
+Em ___ hai mảnh giấy lại với nhau.|ghép|gép|giay
 Chú mèo ngồi trên chiếc ___ mây.|ghế|gế|meo
 Mẹ ___ quần áo thật phẳng.|gấp|ghấp|ao
 Đường lên núi rất ___ ghề.|gồ|ghồ|nui
 Con đường ___ ghềnh làm xe xóc nảy.|gập|ghập|xe
 Ông có chiếc ___ bằng trúc.|gậy|ghậy|ong
 Chiếc thuyền chở đầy khúc ___.|gỗ|ghỗ|thuyen
-Sáng nào chuông cũng ___ Nam dậy.|gọi|ghọi|chuong
-Bạn ấy rất ___ nói dối.|ghét|gét|be`,
+Sáng nào chuông cũng ___ em dậy.|gọi|ghọi|chuong
+Bác lái đò ___ thuyền vào bờ.|ghé|gé|thuyen`,
 ng: `Con ___ đang gặm cỏ bên đường.|ngựa|nghựa|ngua
 Chiếc thuyền ___ sang một bên.|nghiêng|ngiêng|thuyen
-Buổi tối, Nam ___ rất sớm.|ngủ|nghủ|giuong
+Buổi tối, em trai ___ rất sớm.|ngủ|nghủ|giuong
 Quả dưa này rất ___.|ngọt|nghọt|duahau
-Nam ___ cô giáo giảng bài.|nghe|nge|cogiao
-Nam ___ bên cửa sổ ngắm mưa.|ngồi|nghồi|cuaso
+Học sinh ___ cô giáo giảng bài.|nghe|nge|cogiao
+Bạn nhỏ ___ bên cửa sổ ngắm mưa.|ngồi|nghồi|cuaso
 Bác nông dân làm ___ trồng lúa.|nghề|ngề|lua
 Cả lớp được ___ hè ba tháng.|nghỉ|ngỉ|bien
-Nhà Nam ở cuối ___.|ngõ|nghõ|nha
+Nhà bác hàng xóm ở cuối ___.|ngõ|nghõ|nha
 Bà ___ một bài thơ cho cháu nghe.|ngâm|nghâm|ba`,
 iu: `Con chim ___ lo hót trên cành.|líu|lứu|chim|“líu lo” vần iu.
 Chú bộ đội ___ người bị nước cuốn.|cứu|cíu|bacsi|“cứu” là giúp thoát nguy hiểm, vần ưu.
@@ -1307,55 +1311,55 @@ Con ___ non rúc vào lòng mẹ.|cừu|cìu|cuu|“cừu” vần ưu.
 Những chùm vải chín ___ cành.|trĩu|trữu|qua|“trĩu cành” vần iu.
 Trên cây có một quả ___ đỏ.|lựu|lịu|luu|“lựu” vần ưu.
 Bác là một ___ chiến binh.|cựu|cịu|ong|“cựu” là đã từng, vần ưu.
-Nam ___ khó học bài mỗi tối.|chịu|chựu|vo|“chịu khó” vần iu.
+Anh trai ___ khó học bài mỗi tối.|chịu|chựu|vo|“chịu khó” vần iu.
 Gió thổi ___ hiu bên bờ ao.|hiu|hưu|gio|“hiu hiu” vần iu.`,
 uon: `Trong ___ có nhiều cây ăn quả.|vườn|vường|xoai|“vườn” vần ươn.
 Mẹ nêm chút ___ vào nồi canh.|tương|tươn|noi|“tương” là món chấm làm từ đậu, vần ương.
-Nam bị ngã, đầu gối có vết ___.|thương|thươn|thuoc|“vết thương” vần ương.
+Bạn nhỏ bị ngã, đầu gối có vết ___.|thương|thươn|thuoc|“vết thương” vần ương.
 Các bạn đi trên con ___ nhỏ.|đường|đườn|xe|“đường” vần ương.
 Mặt trời lên, ___ tan dần.|sương|sươn|mattroi|“sương” vần ương.
 Con mèo ___ mình rồi nhảy xuống.|vươn|vương|meo|“vươn” là duỗi dài ra, vần ươn.
-Nam ___ sách ở thư viện trường.|mượn|mượng|sach|“mượn” vần ươn.
+Cả lớp ___ sách ở thư viện trường.|mượn|mượng|sach|“mượn” vần ươn.
 Đàn chim ___ vòng trên cao.|lượn|lượng|chim|“lượn” là bay vòng, vần ươn.
-Bà cho Nam viên kẹo ___.|đường|đườn|keoan|“đường” là chất ngọt, vần ương.
+Bà cho em viên kẹo ___.|đường|đườn|keoan|“đường” là chất ngọt, vần ương.
 Hoa nhài có ___ thơm dịu.|hương|hươn|hoa|“hương” là mùi thơm, vần ương.`,
 aw: `Chú ___ trườn qua bụi cỏ.|rắn|rắng|ran|“rắn” vần ăn.
-Nam mặc áo ___ đến trường.|trắng|trắn|ao|“trắng” vần ăng.
-Mẹ lấy ___ lau mặt cho Nam.|khăn|khăng|khan|“khăn” vần ăn.
+Học sinh mặc áo ___ đến trường.|trắng|trắn|ao|“trắng” vần ăng.
+Mẹ lấy ___ lau mặt cho con.|khăn|khăng|khan|“khăn” vần ăn.
 Con đường này rất ___, đi một lúc là tới.|ngắn|ngắng|xe|“ngắn” trái với dài, vần ăn.
 Trưa hè, ___ chói chang.|nắng|nắn|mattroi|“nắng” vần ăng.
-Bà ___ Nam phải ngoan ngoãn.|dặn|dặng|ba|“dặn” là bảo cho nhớ, vần ăn.
-Nam cố ___ viết chữ thật đẹp.|gắng|gắn|vo|“cố gắng” vần ăng. “gắn” là làm cho dính lại.
+Bà ___ cháu phải ngoan ngoãn.|dặn|dặng|ba|“dặn” là bảo cho nhớ, vần ăn.
+Em cố ___ viết chữ thật đẹp.|gắng|gắn|vo|“cố gắng” vần ăng. “gắn” là làm cho dính lại.
 Mặt bàn được bào ___ lì.|phẳng|phẳn|ban|“phẳng” là không gồ ghề, vần ăng.`,
 et: `Chú ___ xanh ngồi trên lá sen.|ếch|ết|ech|“ếch” vần êch.
-Ngày ___, Nam được mặc áo mới.|Tết|Tếch|banhchung|“Tết” vần êt, viết hoa vì là tên ngày lễ.
+Ngày ___, em được mặc áo mới.|Tết|Tếch|banhchung|“Tết” vần êt, viết hoa vì là tên ngày lễ.
 Bà ngồi ___ vải bên khung cửi.|dệt|dệch|ao|“dệt” là làm ra vải, vần êt.
 Xe đi qua để lại ___ bánh trên cát.|vết|vếch|xe|“vết” vần êt.
 Chiếc mũ đội ___ trông rất buồn cười.|lệch|lệt|non|“lệch” là không ngay ngắn, vần êch.
 Kẹo đã ___, mẹ hẹn mai mua tiếp.|hết|hếch|keoan|“hết” là không còn, vần êt.
 Trò chơi ___ thúc, cả lớp vỗ tay.|kết|kếch|tay|“kết thúc” vần êt.
 Cái mũi ___ của chú hề thật vui.|hếch|hết|be|“hếch” là chếch lên phía trên, vần êch.
-Bạn Nam chạy một mạch nên ___ lả.|mệt|mệch|giay|“mệt” vần êt.
+Anh trai chạy một mạch nên ___ lả.|mệt|mệch|giay|“mệt” vần êt.
 Tính ___ của bạn ấy rất tốt.|nết|nếch|be|“tính nết” vần êt.`,
-inh: `Gia ___ Nam có bốn người.|đình|đìn|nha|“gia đình” vần inh.
-Nam ___ phép cô ra ngoài.|xin|xinh|cogiao|“xin” là hỏi để được cho. “xinh” là đẹp, dễ thương.
+inh: `Gia ___ em có bốn người.|đình|đìn|nha|“gia đình” vần inh.
+Bạn học sinh ___ phép cô ra ngoài.|xin|xinh|cogiao|“xin” là hỏi để được cho. “xinh” là đẹp, dễ thương.
 Cái nơ này ___ quá!|xinh|xin|no|“xinh” là đẹp, dễ thương. “xin” là hỏi để được cho.
 Mẹ cắm hoa vào chiếc ___ sứ.|bình|bìn|hoa|“bình” là lọ cắm hoa, vần inh.
 Bà đeo ___ để đọc báo.|kính|kín|kinh|“kính” là đồ đeo ở mắt. “kín” là không hở.
 Bố đóng ___ cửa cho đỡ gió.|kín|kính|cuaso|“kín” là không hở. “kính” là đồ đeo ở mắt.
-Nam làm phép ___ rất nhanh.|tính|tín|vo|“phép tính” vần inh.
+Bạn lớp trưởng làm phép ___ rất nhanh.|tính|tín|vo|“phép tính” vần inh.
 Chú ___ canh gác nơi biển đảo.|lính|lín|bien|“chú lính” vần inh.
 Bác thợ đóng cái ___ vào tường.|đinh|đin|bua|“đinh” là vật nhọn để đóng, vần inh.
 Đèn hết ___ nên không sáng.|pin|pinh|denpin|“pin” vần in.
 Quả na đã ___ mềm.|chín|chính|na|“chín” là đã ăn được. “chính” là quan trọng nhất.`,
 uong: `Tan học, tiếng ___ reo vang.|chuông|chuôn|chuong|“chuông” vần uông.
-Nam ___ một cốc nước cam.|uống|uốn|cam|“uống” vần uông. “uốn” là làm cho cong.
+Em ___ một cốc nước cam.|uống|uốn|cam|“uống” vần uông. “uốn” là làm cho cong.
 Bà tráng bánh ___ rất khéo.|cuốn|cuống|banh|“bánh cuốn” vần uôn. “cuống” là phần nối quả với cành.
 Con trâu cày ___ từ sáng sớm.|ruộng|ruộn|trau|“ruộng” vần uông.
 Con lợn ngủ trong ___.|chuồng|chuồn|lon|“chuồng” là chỗ nhốt con vật, vần uông.
 Chú khỉ nhảy ___ đất nhặt chuối.|xuống|xuốn|chuoi|“xuống” vần uông.
 Quả bí treo trên cái ___ dài.|cuống|cuốn|duahau|“cuống” là phần nối quả với cành. “cuốn” là quấn tròn lại.
-Nam thấy ___ khi bạn chuyển trường.|buồn|buồng|be|“buồn” trái với vui, vần uôn.
+Cả lớp thấy ___ khi bạn chuyển trường.|buồn|buồng|be|“buồn” trái với vui, vần uôn.
 Bố hái một ___ cau.|buồng|buồn|dua|“buồng cau” vần uông. “buồn” là trái với vui.
 Dòng nước chảy ra từ đầu ___.|nguồn|nguồng|nui|“nguồn” là nơi nước bắt đầu chảy, vần uôn.`,
 hoa: `Sông ___ chảy ra biển bằng nhiều cửa.|Cửu Long|cửu long,Cửu long|song|Cửu Long là tên sông, viết hoa cả hai tiếng.
@@ -1364,13 +1368,13 @@ Sông ___ chảy qua thành phố Huế.|Hương|hương|cau|Sông Hương là t
 Bà sống ở tỉnh ___.|Nghệ An|nghệ an,Nghệ an|ba|Nghệ An là tên tỉnh, viết hoa cả hai tiếng.
 Bác ___ rất yêu các cháu thiếu nhi.|Hồ|hồ|hoa|Bác Hồ là cách gọi Chủ tịch Hồ Chí Minh nên viết hoa.
 Anh ___ là đội trưởng đầu tiên của Đội.|Kim Đồng|kim đồng,Kim đồng|khan|Kim Đồng là tên người, viết hoa cả hai tiếng.
-Nam được đi chơi ở ___.|Sa Pa|sa pa,Sa pa|nui|Sa Pa là tên vùng đất, viết hoa cả hai tiếng.
+Cả lớp được đi chơi ở ___.|Sa Pa|sa pa,Sa pa|nui|Sa Pa là tên vùng đất, viết hoa cả hai tiếng.
 Chợ ___ ở thành phố Hồ Chí Minh.|Bến Thành|bến thành,Bến thành|choq|Bến Thành là tên chợ, viết hoa cả hai tiếng.
 Hai Bà ___ cưỡi voi ra trận.|Trưng|trưng|voi|Hai Bà Trưng là tên riêng của hai vị nữ tướng nên viết hoa.
 Cầu ___ bắc qua sông Hồng.|Long Biên|long biên,Long biên|cau|Long Biên là tên cây cầu, viết hoa cả hai tiếng.`,
 dau: `Ôi, cầu vồng đẹp quá___|!|.,?|troi|Từ “Ôi” và “quá” cho thấy sự ngạc nhiên nên dùng dấu chấm than.
 Khi nào chúng ta được nghỉ hè___|?|.,!|bien|“Khi nào” là lời hỏi nên cuối câu dùng dấu chấm hỏi.
-Nhà Nam có một cái ao nhỏ___|.|?,!|ca|Câu này kể về ngôi nhà nên dùng dấu chấm.
+Nhà ông có một cái ao nhỏ___|.|?,!|ca|Câu này kể về ngôi nhà nên dùng dấu chấm.
 A, mẹ về rồi___|!|.,?|me|Tiếng reo “A” cho thấy sự vui mừng nên dùng dấu chấm than.
 Vì sao bạn khóc___|?|.,!|be|“Vì sao” là lời hỏi nên cuối câu dùng dấu chấm hỏi.
 Bác nông dân dắt trâu ra đồng___|.|?,!|trau|Câu này kể việc bác nông dân làm nên dùng dấu chấm.
@@ -1378,18 +1382,18 @@ Ai đã trồng cây xoài này___|?|.,!|xoai|“Ai” là từ để hỏi nên
 Con voi to quá đi thôi___|!|.,?|voi|“quá đi thôi” cho thấy sự ngạc nhiên nên dùng dấu chấm than.`
 };
 for (const k in MORE) for (const l of MORE[k].trim().split('\n')) { const [s, ok, bad, ic, note] = l.split('|'); GROUPS[k].d.push([s, ok, bad.split(','), ic, note || '']); }
-DOI.a.push(['Con ___ nhặt hạt dẻ trong ___.', ['sóc', 'xóc'], ['rừng', 'dừng'], 'soc', '“sóc” viết s.', '“rừng” có nhiều cây; “dừng” là đứng lại.'], ['Bà ___ kim cho Nam khâu chiếc áo ___.', ['xỏ', 'sỏ'], ['len', 'nen'], 'kim', '“xỏ” kim viết x.', '“len” viết l.'], ['Trời ___ rồi, ___ báo thức reo vang.', ['sáng', 'xáng'], ['chuông', 'chuôn'], 'chuong', '“sáng” trái với tối, viết s.', '“chuông” vần uông.'], ['Con ___ có bộ ___ dày ấm áp.', ['cừu', 'cìu'], ['lông', 'nông'], 'cuu', '“cừu” vần ưu.', '“lông” mọc trên mình con vật; “nông” là không sâu.'], ['Mẹ ___ cho Nam quyển ___ hay.', ['chọn', 'trọn'], ['sách', 'xách'], 'sach', '“chọn” là lấy ra cái mình thích; “trọn” là đủ cả.', '“sách” để đọc; “xách” là cầm lên.'], ['Cô ___ quà cho từng bạn ___ lớp.', ['chia', 'tria'], ['trong', 'chong'], 'cogiao', '“chia” viết ch.', '“trong” trái với ngoài, viết tr.']);
-DOI.b.push(['Nam ___ trên ___ đọc truyện.', ['ngồi', 'nghồi'], ['ghế', 'gế'], 'ghe', 'Đứng trước ô viết ng.', 'Đứng trước ê phải viết gh.'], ['Con ___ đi chậm, con thỏ ___ nhanh.', ['rùa', 'dùa'], ['chạy', 'trạy'], 'rua', '“rùa” viết r.', '“chạy” viết ch.'], ['Nam ___ lời chúc lên thiệp rồi ___ lại.', ['ghi', 'gi'], ['gấp', 'ghấp'], 'thu', 'Đứng trước i phải viết gh.', 'Đứng trước â viết g.'], ['Bác Năm làm ___ đóng bàn ___.', ['nghề', 'ngề'], ['ghế', 'gế'], 'ban', 'Đứng trước ê phải viết ngh.', 'Đứng trước ê phải viết gh.'], ['Dưới ao có ___ chép và ___ đồng.', ['cá', 'ká'], ['cua', 'kua'], 'ca', 'Đứng trước a viết c.', 'Đứng trước u viết c.'], ['Chị ___ Nam ___ dây diều.', ['giúp', 'dúp'], ['kéo', 'céo'], 'dieu', '“giúp” viết gi.', 'Đứng trước e phải viết k.']);
-DOI.c.push(['Nam ___ tay rồi ___ khô bằng khăn.', ['rửa', 'rữa'], ['lau', 'nau'], 'khan', '“rửa” viết dấu hỏi.', '“lau” viết l.'], ['Cả lớp ___ tay khen bạn ___ hay.', ['vỗ', 'vổ'], ['hát', 'hác'], 'nhac', '“vỗ” tay viết dấu ngã.', '“hát” vần at.'], ['Quả bầu ___ lủng lẳng trên ___.', ['treo', 'cheo'], ['giàn', 'giàng'], 'qua', '“treo” viết tr.', '“giàn” là khung cho cây leo, vần an.'], ['Mẹ lấy ___ lau cái ___ sứ.', ['khăn', 'khăng'], ['bát', 'bác'], 'bat', '“khăn” vần ăn.', '“bát” để đựng cơm; “bác” là người.'], ['Gió ___ mạnh, cánh ___ đóng sầm lại.', ['thổi', 'thỗi'], ['cửa', 'cữa'], 'cuaso', '“thổi” viết dấu hỏi.', '“cửa” viết dấu hỏi.'], ['Trời ___ nên Nam đội ___.', ['nắng', 'nắn'], ['mũ', 'mủ'], 'mattroi', '“nắng” vần ăng.', '“mũ” để đội đầu, viết dấu ngã.']);
-DOI.d.push(['Đàn chim ___ trên bầu trời mờ ___.', ['lượn', 'lượng'], ['sương', 'sươn'], 'chim', '“lượn” là bay vòng, vần ươn.', '“sương” vần ương.'], ['Bác ___ trồng rau trong ___.', ['Hương', 'hương'], ['vườn', 'vường'], 'rau', 'Hương là tên người nên viết hoa.', '“vườn” vần ươn.'], ['Nam ___ khó dậy sớm đến ___.', ['chịu', 'chựu'], ['trường', 'trườn'], 'truong', '“chịu” vần iu.', '“trường” vần ương; “trườn” là bò sát đất.'], ['Mẹ ___ rau, Nam ___ nước mát.', ['luộc', 'luột'], ['uống', 'uốn'], 'coc', '“luộc” vần uôc.', '“uống” vần uông; “uốn” là làm cho cong.'], ['Đàn lợn ___ ngủ trong ___.', ['nhỏ', 'nhõ'], ['chuồng', 'chuồn'], 'lon', '“nhỏ” viết dấu hỏi.', '“chuồng” là chỗ nhốt con vật, vần uông.'], ['Chú ___ nhảy ___ ao.', ['ếch', 'ết'], ['xuống', 'xuốn'], 'ech', '“ếch” vần êch.', '“xuống” vần uông.']);
+DOI.a.push(['Con ___ nhặt hạt dẻ trong ___.', ['sóc', 'xóc'], ['rừng', 'dừng'], 'soc', '“sóc” viết s.', '“rừng” có nhiều cây; “dừng” là đứng lại.'], ['Bà ___ kim cho cháu khâu chiếc áo ___.', ['xỏ', 'sỏ'], ['len', 'nen'], 'kim', '“xỏ” kim viết x.', '“len” viết l.'], ['Trời ___ rồi, ___ báo thức reo vang.', ['sáng', 'xáng'], ['chuông', 'chuôn'], 'chuong', '“sáng” trái với tối, viết s.', '“chuông” vần uông.'], ['Con ___ có bộ ___ dày ấm áp.', ['cừu', 'cìu'], ['lông', 'nông'], 'cuu', '“cừu” vần ưu.', '“lông” mọc trên mình con vật; “nông” là không sâu.'], ['Mẹ ___ cho em quyển ___ hay.', ['chọn', 'trọn'], ['sách', 'xách'], 'sach', '“chọn” là lấy ra cái mình thích; “trọn” là đủ cả.', '“sách” để đọc; “xách” là cầm lên.'], ['Cô ___ quà cho từng bạn ___ lớp.', ['chia', 'tria'], ['trong', 'chong'], 'cogiao', '“chia” viết ch.', '“trong” trái với ngoài, viết tr.']);
+DOI.b.push(['Em ___ trên ___ đọc truyện.', ['ngồi', 'nghồi'], ['ghế', 'gế'], 'ghe', 'Đứng trước ô viết ng.', 'Đứng trước ê phải viết gh.'], ['Con ___ đi chậm, con thỏ ___ nhanh.', ['rùa', 'dùa'], ['chạy', 'trạy'], 'rua', '“rùa” viết r.', '“chạy” viết ch.'], ['Bạn nhỏ ___ lời chúc lên thiệp rồi ___ lại.', ['ghi', 'gi'], ['gấp', 'ghấp'], 'thu', 'Đứng trước i phải viết gh.', 'Đứng trước â viết g.'], ['Bác hàng xóm làm ___ đóng bàn ___.', ['nghề', 'ngề'], ['ghế', 'gế'], 'ban', 'Đứng trước ê phải viết ngh.', 'Đứng trước ê phải viết gh.'], ['Dưới ao có ___ chép và ___ đồng.', ['cá', 'ká'], ['cua', 'kua'], 'ca', 'Đứng trước a viết c.', 'Đứng trước u viết c.'], ['Chị ___ em ___ dây diều.', ['giúp', 'dúp'], ['kéo', 'céo'], 'dieu', '“giúp” viết gi.', 'Đứng trước e phải viết k.']);
+DOI.c.push(['Em ___ tay rồi ___ khô bằng khăn.', ['rửa', 'rữa'], ['lau', 'nau'], 'khan', '“rửa” viết dấu hỏi.', '“lau” viết l.'], ['Cả lớp ___ tay khen bạn ___ hay.', ['vỗ', 'vổ'], ['hát', 'hác'], 'nhac', '“vỗ” tay viết dấu ngã.', '“hát” vần at.'], ['Quả bầu ___ lủng lẳng trên ___.', ['treo', 'cheo'], ['giàn', 'giàng'], 'qua', '“treo” viết tr.', '“giàn” là khung cho cây leo, vần an.'], ['Mẹ lấy ___ lau cái ___ sứ.', ['khăn', 'khăng'], ['bát', 'bác'], 'bat', '“khăn” vần ăn.', '“bát” để đựng cơm; “bác” là người.'], ['Gió ___ mạnh, cánh ___ đóng sầm lại.', ['thổi', 'thỗi'], ['cửa', 'cữa'], 'cuaso', '“thổi” viết dấu hỏi.', '“cửa” viết dấu hỏi.'], ['Trời ___ nên bạn nhỏ đội ___.', ['nắng', 'nắn'], ['mũ', 'mủ'], 'mattroi', '“nắng” vần ăng.', '“mũ” để đội đầu, viết dấu ngã.']);
+DOI.d.push(['Đàn chim ___ trên bầu trời mờ ___.', ['lượn', 'lượng'], ['sương', 'sươn'], 'chim', '“lượn” là bay vòng, vần ươn.', '“sương” vần ương.'], ['Bên sông ___ có những khu ___ xanh mát.', ['Hương', 'hương'], ['vườn', 'vường'], 'song', 'Sông Hương là tên riêng nên viết hoa.', '“vườn” vần ươn.'], ['Em ___ khó dậy sớm đến ___.', ['chịu', 'chựu'], ['trường', 'trườn'], 'truong', '“chịu” vần iu.', '“trường” vần ương; “trườn” là bò sát đất.'], ['Mẹ ___ rau, bố ___ nước mát.', ['luộc', 'luột'], ['uống', 'uốn'], 'coc', '“luộc” vần uôc.', '“uống” vần uông; “uốn” là làm cho cong.'], ['Đàn lợn ___ ngủ trong ___.', ['nhỏ', 'nhõ'], ['chuồng', 'chuồn'], 'lon', '“nhỏ” viết dấu hỏi.', '“chuồng” là chỗ nhốt con vật, vần uông.'], ['Chú ___ nhảy ___ ao.', ['ếch', 'ết'], ['xuống', 'xuốn'], 'ech', '“ếch” vần êch.', '“xuống” vần uông.']);
 GHEP.a.push(['Con vật chuyền cành, đuôi xù', 's', 'óc', 'x', 'ót', 'soc'], ['Quả vàng, hạt to, ăn rất ngọt', 'x', 'oài', 's', 'oày', 'xoai'], ['Con vật kêu ủn ỉn trong chuồng', 'l', 'ợn', 'n', 'ợng', 'lon'], ['Đồ dùng để nấu canh, kho cá', 'n', 'ồi', 'l', 'ồy', 'noi'], ['Đánh lên kêu tùng tùng', 'tr', 'ống', 'ch', 'ốn', 'trong'], ['Con vật có cánh, biết hót', 'ch', 'im', 'tr', 'in', 'chim'], ['Có nhiều trang giấy, dùng để đọc', 's', 'ách', 'x', 'át', 'sach']);
 GHEP.b.push(['Con vật bò ngang, có hai càng', 'c', 'ua', 'k', 'uô', 'cua'], ['Con vật cổ dài, giống vịt nhưng to hơn', 'ng', 'ỗng', 'ngh', 'ổng', 'vit'], ['Thứ ăn ngọt, bọc giấy nhiều màu', 'k', 'ẹo', 'c', 'ẹp', 'keoan'], ['Thân cây xẻ ra để đóng bàn ghế', 'g', 'ỗ', 'gh', 'ổ', 'ban'], ['Củ màu vàng, dùng làm gia vị', 'ngh', 'ệ', 'ng', 'ễ', 'rau'], ['Dùng để khâu, có lỗ xỏ chỉ', 'k', 'im', 'c', 'inh', 'kim'], ['Con vật chậm chạp, có mai cứng', 'r', 'ùa', 'gi', 'ùng', 'rua']);
 GHEP.c.push(['Đồ dùng có bốn chân, để ngồi học', 'b', 'àn', 'p', 'àng', 'ban'], ['Con vật kêu meo meo, giỏi bắt chuột', 'm', 'èo', 'n', 'ẻo', 'meo'], ['Do họa sĩ vẽ, treo trên tường', 'tr', 'anh', 'ch', 'an', 'tranh'], ['Thức uống màu trắng lấy từ con bò', 's', 'ữa', 'x', 'ửa', 'sua'], ['Nước rơi từ trên trời xuống', 'm', 'ưa', 'n', 'ươ', 'mua'], ['Bác thợ mộc dùng để đóng đinh', 'b', 'úa', 'p', 'ứa', 'bua'], ['Nơi thấp nhất trong nhà, để đi lên', 's', 'àn', 'x', 'àng', 'nha']);
 GHEP.c.pop();
 GHEP.d.push(['Quả to, vỏ xanh ruột đỏ, ăn mùa hè', 'd', 'ưa', 'gi', 'ươ', 'duahau'], ['Con vật có sừng, sống trong rừng', 'h', 'ươu', 'kh', 'iêu', 'nui'], ['Màn hơi nước trắng mờ lúc sáng sớm', 's', 'ương', 'x', 'ươn', 'troi'], ['Loại rau thân rỗng, hay đem luộc', 'm', 'uống', 'n', 'uốn', 'rau'], ['Phần nối quả với cành', 'c', 'uống', 'k', 'uốn', 'qua'], ['Đồ dùng để uống nước', 'c', 'ốc', 'k', 'ốt', 'coc']);
-XEP.a.push([['Nam', 'quét', 'nhà', 'giúp mẹ.'], 'choi'], [['Chú thỏ', 'gặm', 'củ cà rốt', 'trong vườn.'], 'tho'], [['Chị', 'cất', 'quần áo', 'vào tủ.'], 'ao'], [['Cô giáo', 'khen', 'cả lớp', 'học chăm.'], 'cogiao'], [['Ông', 'sửa', 'cái ghế', 'cho bà.'], 'ghe'], [['Con ong', 'hút', 'mật', 'trên bông hoa.'], 'hoa']);
+XEP.a.push([['Anh trai', 'quét', 'nhà', 'giúp mẹ.'], 'choi'], [['Chú thỏ', 'gặm', 'củ cà rốt', 'trong vườn.'], 'tho'], [['Chị', 'cất', 'quần áo', 'vào tủ.'], 'ao'], [['Cô giáo', 'khen', 'cả lớp', 'học chăm.'], 'cogiao'], [['Ông', 'sửa', 'cái ghế', 'cho bà.'], 'ghe'], [['Con ong', 'hút', 'mật', 'trên bông hoa.'], 'hoa']);
 XEP.b.push([['Chiếc xe đạp', 'dựng', 'cạnh', 'gốc cây.'], 'xe'], [['Đàn cá', 'bơi lội', 'dưới', 'ao sen.'], 'ca'], [['Các bạn nhỏ', 'nhảy dây', 'trên', 'sân trường.'], 'truong'], [['Chú mèo', 'nằm ngủ', 'bên', 'bếp lửa.'], 'meo'], [['Mặt trời', 'mọc', 'sau', 'dãy núi.'], 'nui'], [['Bà nội', 'phơi', 'thóc vàng', 'ngoài sân.'], 'lua']);
-XEP.c.push([['Mỗi tối,', 'Nam', 'đọc sách', 'cùng', 'bố.'], 'sach'], [['Sáng nay,', 'cả lớp', 'trồng cây', 'ở', 'sân trường.'], 'cay'], [['Khi trời mưa,', 'đàn kiến', 'tha mồi', 'về', 'tổ.'], 'kien'], [['Vào mùa hè,', 'hoa phượng', 'nở đỏ', 'khắp', 'góc sân.'], 'hoa'], [['Trên cành,', 'chú chim', 'non', 'hót', 'líu lo.'], 'chim'], [['Cuối tuần,', 'bố mẹ', 'đưa con', 'về quê', 'thăm ông bà.'], 'cau'], [['Ở công viên,', 'các bạn', 'chơi', 'đuổi bắt', 'rất vui.'], 'be']);
+XEP.c.push([['Mỗi tối,', 'em', 'đọc sách', 'cùng', 'bố.'], 'sach'], [['Sáng nay,', 'cả lớp', 'trồng cây', 'ở', 'sân trường.'], 'cay'], [['Khi trời mưa,', 'đàn kiến', 'tha mồi', 'về', 'tổ.'], 'kien'], [['Vào mùa hè,', 'hoa phượng', 'nở đỏ', 'khắp', 'góc sân.'], 'hoa'], [['Trên cành,', 'chú chim', 'non', 'hót', 'líu lo.'], 'chim'], [['Cuối tuần,', 'bố mẹ', 'đưa con', 'về quê', 'thăm ông bà.'], 'cau'], [['Ở công viên,', 'các bạn', 'chơi', 'đuổi bắt', 'rất vui.'], 'be']);
 /* ---------- RỔ TỪ CÙNG HỌ: phần trong [ ] là chỗ trống ---------- */
 const RO = [
   { l: ['s', 'x'], tip: 'Nhiều tên cây và con vật viết với s. Chữ x không có quy tắc chung nên phải nhớ mặt chữ.', w: ['hoa [s]en|sen', 'quả [x]oài|xoai', 'chim [s]ẻ|chim', 'chiếc [x]e|xe', 'ngôi [s]ao|sao', 'màu [x]anh|la', 'dòng [s]ông|song', 'quyển [s]ách|sach', '[x]ương rồng|cay', 'con [s]óc|soc', '[x]inh xắn|no', 'đĩa [x]ôi|bat', 'buổi [s]áng|mattroi', 'mùa [x]uân|hoa'] },
@@ -1397,29 +1401,29 @@ const RO = [
   { l: ['dấu hỏi', 'dấu ngã'], tip: 'Từ láy có tiếng kia không dấu hoặc dấu sắc thì viết dấu hỏi. Tiếng kia dấu huyền, dấu nặng thì viết dấu ngã.', w: ['k[ể] chuyện|ba', 'quy[ể]n sách|sach', 'c[ử]a sổ|cuaso', 'con th[ỏ]|tho', 'đôi đ[ũ]a|bat', 'v[ẽ] tranh|tranh', 'vui v[ẻ]|be', 'mạnh m[ẽ]|voi', 'cốc s[ữ]a|sua', 'b[ả]ng đen|truong', 'ch[ữ] viết|but', 's[ử]a xe|xe', 'v[ỗ] tay|tay', 't[ủ] áo|ao'] },
   { l: ['l', 'n'], tip: 'Hai tiếng của từ láy thường cùng âm đầu: lấp lánh, long lanh; no nê, nâng niu.', w: ['con [l]ợn|lon', 'quả [n]a|na', 'chiếc [l]á|la', 'cái [n]ón|non', 'bông [l]úa|lua', 'cái [n]ồi|noi', '[n]úi cao|nui', 'hạt [l]ạc|qua', 'áo [l]en|ao', 'trời [n]ắng|mattroi', '[n]ải chuối|chuoi', 'quả [l]ựu|luu', 'đèn [l]ồng|den', 'cái [n]ơ|no'] },
   { l: ['ươn', 'ương'], tip: 'Hết tiếng, đầu lưỡi chạm lên trên là ươn. Miệng vẫn mở là ương.', w: ['khu v[ườn]|rau', 'con đ[ường]|xe', 'hạt s[ương]|la', 'con l[ươn]|ran', 'cái gi[ường]|giuong', 'soi g[ương]|guong', 'v[ươn] vai|be', 'm[ượn] sách|sach', 'mái tr[ường]|truong', 's[ườn] núi|nui', 'h[ương] thơm|hoa', 'bay l[ượn]|conco', 'yêu th[ương]|me', 'con rắn tr[ườn]|ran'] },
-  { l: ['viết hoa', 'viết thường'], tip: 'Tên riêng của người, sông núi, vùng đất thì viết hoa. Tên chung của đồ vật, cây cối, con vật thì viết thường.', w: ['bạn [L]an|be', 'hoa [l]an|hoa', 'sông [H]ồng|song', 'hoa [h]ồng|hoa', 'thành phố [H]uế|thap', 'cơn [m]ưa|mua', 'chị [M]ai|me', 'hoa [m]ai|hoa', 'hồ [G]ươm|cau', 'soi [g]ương|guong', 'đền [H]ùng|nha', 'quả [b]óng|co', 'quả [c]am|cam', 'vịnh Hạ [L]ong|bien'] },
+  { l: ['viết hoa', 'viết thường'], tip: 'Tên riêng của người, sông núi, vùng đất thì viết hoa. Tên chung của đồ vật, cây cối, con vật thì viết thường.', w: ['vua [L]ê Lợi|rua', 'hoa [l]an|hoa', 'sông [H]ồng|song', 'hoa [h]ồng|hoa', 'thành phố [H]uế|thap', 'cơn [m]ưa|mua', 'chùa [M]ột Cột|thap', 'hoa [m]ai|hoa', 'hồ [G]ươm|cau', 'soi [g]ương|guong', 'đền [H]ùng|nha', 'quả [b]óng|co', 'quả [c]am|cam', 'vịnh Hạ [L]ong|bien'] },
   { l: ['ch', 'tr'], tip: 'Đồ dùng trong nhà thường viết với ch: chăn, chiếu, chảo, chổi, chum, chén.', w: ['hàng [tr]e|tre', 'cái [ch]ổi|choi', 'con [tr]âu|trau', 'quả [ch]anh|chanh', '[tr]ường học|truong', 'bánh [ch]ưng|banhchung', 'mặt [tr]ăng|trang', 'con [ch]im|chim', 'bức [tr]anh|tranh', 'cái [ch]uông|chuong', 'cái [tr]ống|trong', 'cái [ch]ăn|giuong', 'cây [tr]úc|tre', 'quả [ch]uối|chuoi'] }
 ];
 /* ---------- ĐOẠN VĂN TỰ SOÁT: {đúng|sai|vì sao} ---------- */
 const DOAN = [
   [['Vườn của ông', 'xoai', 'Sáng sớm, ông ra {vườn|vường|“vườn” vần ươn} tưới cây. Mấy quả {xoài|soài|“xoài” viết với x} chín vàng, thơm phức. Đàn {chim|trim|“chim” viết với ch} hót líu lo trên cành.'],
    ['Chú sóc nhỏ', 'soc', 'Trên cây {sồi|xồi|“sồi” viết với s} có một chú sóc nhỏ. Chú nhặt hạt dẻ, cất vào hốc cây. Mùa đông {lạnh|nạnh|“lạnh” viết với l}, chú có đủ thức ăn trong tổ.'],
-   ['Hàng tre', 'tre', 'Đầu làng có một hàng {tre|che|“tre” là tên cây, viết với tr} xanh mát. Trưa hè, đàn {trâu|châu|“trâu” viết với tr} nằm nghỉ dưới bóng cây. Bà ngồi đan {nón|lón|“nón” viết với n}, kể chuyện ngày {xưa|sưa|“ngày xưa” viết với x} cho Nam nghe.']],
+   ['Hàng tre', 'tre', 'Đầu làng có một hàng {tre|che|“tre” là tên cây, viết với tr} xanh mát. Trưa hè, đàn {trâu|châu|“trâu” viết với tr} nằm nghỉ dưới bóng cây. Bà ngồi đan {nón|lón|“nón” viết với n}, kể chuyện ngày {xưa|sưa|“ngày xưa” viết với x} cho các cháu nghe.']],
   [['Ao sen', 'sen', 'Mùa hè, sen nở đầy ao. Chú ếch {ngồi|nghồi|Đứng trước ô viết ng} trên lá, kêu ộp ộp. Đàn {cá|ká|Đứng trước a viết c} lội tung tăng, quẫy nước làm rung cả bông hoa.'],
    ['Rùa và Thỏ', 'rua', '{Rùa|Dùa|“rùa” viết với r} bò rất chậm nhưng không bỏ cuộc. Thỏ chạy nhanh nhưng lại {nghỉ|ngỉ|Đứng trước i phải viết ngh} dọc đường. Cuối cùng, Rùa về đích trước. Ai cũng khen Rùa {kiên|ciên|Đứng trước i phải viết k} trì.'],
-   ['Bữa cơm nhà Nam', 'noi', 'Chiều nay, mẹ kho {cá|ká|Đứng trước a viết c}, bà nấu canh rau. Nam dọn bàn {ghế|gế|Đứng trước ê phải viết gh} và so đũa. Bố đi làm về, khen cơm {dẻo|giẻo|“dẻo” viết với d}, canh {ngọt|nghọt|Đứng trước o viết ng}. Cả nhà ăn rất vui.']],
+   ['Bữa cơm gia đình', 'noi', 'Chiều nay, mẹ kho {cá|ká|Đứng trước a viết c}, bà nấu canh rau. Chị gái dọn bàn {ghế|gế|Đứng trước ê phải viết gh} và so đũa. Bố đi làm về, khen cơm {dẻo|giẻo|“dẻo” viết với d}, canh {ngọt|nghọt|Đứng trước o viết ng}. Cả nhà ăn rất vui.']],
   [['Cánh diều', 'dieu', 'Chiều hè, gió thổi mát rượi. Các bạn nhỏ rủ nhau ra bờ đê {thả|thã|“thả” viết dấu hỏi} diều. Cánh diều {vàng|vàn|“vàng” vần ang} bay cao, tiếng sáo vi vu nghe như tiếng {hát|hác|“hát” vần at}.'],
    ['Đàn trâu về làng', 'trau', 'Mặt trời sắp lặn. Đàn trâu no cỏ {thong|thon|“thong thả” viết với ong} thả về làng. Cậu nhỏ ngồi trên lưng trâu, {thổi|thỗi|“thổi” viết dấu hỏi} sáo. {Bác|Bát|“bác” là người; “bát” để đựng cơm} nông dân vác cuốc đi phía sau.'],
    ['Cơn mưa', 'mua', 'Mây đen kéo đến che kín bầu trời. Gió {thổi|thỗi|“thổi” viết dấu hỏi} mạnh, lá {bàng|bàn|“bàng” là tên cây; “bàn” là đồ dùng} bay khắp sân. Rồi mưa đổ xuống ào ào. Một lát sau, trời tạnh, không khí thật {mát|mác|“mát” vần at} {mẻ|mẽ|“mát mẻ” viết dấu hỏi}.']],
-  [['Đi chợ cùng mẹ', 'choq', 'Sáng chủ nhật, Nam theo mẹ đi chợ. Mẹ mua rau, cà chua và mấy quả cam {chín|chính|“chín” là đã ăn được; “chính” là quan trọng nhất}. Nam xách giúp mẹ chiếc làn {nặng|nặn|“nặng” vần ăng}. Về đến nhà, Nam hơi {mệt|mệch|“mệt” vần êt} nhưng rất vui.'],
-   ['Ngày Tết', 'banhchung', 'Tết đến, bà gói bánh chưng {xanh|sanh|“xanh” là tên màu, viết với x}. Bố lau bàn thờ, mẹ cắm hoa vào {bình|bìn|“bình” vần inh}. Mai mặc áo mới, đi chúc Tết họ hàng.'],
-   ['Bà ngoại', 'ba', 'Tóc bà đã bạc {trắng|trắn|“trắng” vần ăng}. Bà đeo {kính|kín|“kính” đeo ở mắt; “kín” là không hở}, ngồi khâu áo bên cửa {sổ|xổ|“cửa sổ” viết với s}. Tối nào bà cũng kể chuyện và {dặn|dặng|“dặn” vần ăn} Nam phải chăm ngoan.']],
+  [['Đi chợ cùng mẹ', 'choq', 'Sáng chủ nhật, em theo mẹ đi chợ. Mẹ mua rau, cà chua và mấy quả cam {chín|chính|“chín” là đã ăn được; “chính” là quan trọng nhất}. Em xách giúp mẹ chiếc làn {nặng|nặn|“nặng” vần ăng}. Về đến nhà, em hơi {mệt|mệch|“mệt” vần êt} nhưng rất vui.'],
+   ['Ngày Tết', 'banhchung', 'Tết đến, bà gói bánh chưng {xanh|sanh|“xanh” là tên màu, viết với x}. Bố lau bàn thờ, mẹ cắm hoa vào {bình|bìn|“bình” vần inh}. Hai chị em mặc áo mới, đi chúc Tết họ hàng.'],
+   ['Bà ngoại', 'ba', 'Tóc bà đã bạc {trắng|trắn|“trắng” vần ăng}. Bà đeo {kính|kín|“kính” đeo ở mắt; “kín” là không hở}, ngồi khâu áo bên cửa {sổ|xổ|“cửa sổ” viết với s}. Tối nào bà cũng kể chuyện và {dặn|dặng|“dặn” vần ăn} cháu phải chăm ngoan.']],
   [['Đêm trung thu', 'trang', 'Đêm rằm, trăng tròn và sáng. Cả lớp rước đèn quanh {xóm|sóm|“xóm” viết với x}. Tiếng trống múa lân vang khắp con {đường|đườn|“đường” vần ương}. Ai cũng cười nói {ríu|rứu|“ríu rít” vần iu} rít.'],
-   ['Con mèo mướp', 'meo', 'Nhà Nam nuôi một con mèo mướp. Ban ngày, nó nằm {cuộn|cuộng|“cuộn” vần uôn} tròn trên ghế. Ban đêm, nó rình bắt {chuột|truột|“chuột” viết với ch}. Nam rất {thương|thươn|“thương” vần ương} con mèo của mình.'],
-   ['Bầu trời đêm', 'sao', 'Nam ngồi ngoài hiên ngắm bầu trời. Hàng {nghìn|ngìn|Đứng trước i phải viết ngh} ngôi {sao|xao|“sao” trên trời viết với s} lấp {lánh|nánh|“lấp lánh” viết với l ở cả hai tiếng}. Gió hiu {hiu|hưu|“hiu hiu” vần iu} thổi. Tiếng {chuông|chuôn|“chuông” vần uông} chùa ngân xa.']],
-  [['Dòng sông quê', 'song', 'Quê Nam có con sông {Hương|hương|Sông Hương là tên riêng nên viết hoa} hiền hòa. Buổi sáng, thuyền bè đi lại đông vui. Bác lái đò {chèo|trèo|“chèo” là đẩy thuyền; “trèo” là leo lên} thuyền đưa khách sang bờ bên kia.'],
-   ['Thăm Thủ đô', 'thap', 'Hè này, Nam được ra Hà {Nội|nội|Hà Nội là tên riêng, viết hoa cả hai tiếng}. Nam đi dạo quanh hồ {Gươm|gươm|Hồ Gươm là tên riêng nên viết hoa}, ngắm Tháp {Rùa|Dùa|“rùa” viết với r}. Bố mua cho Nam một cây {kem|cem|Đứng trước e phải viết k} mát lạnh.'],
-   ['Chuyến đi biển', 'bien', 'Cả nhà đi chơi ở Nha {Trang|trang|Nha Trang là tên riêng, viết hoa cả hai tiếng}. Biển xanh, {sóng|xóng|“sóng” viết với s} vỗ rì rào. Nam và chị {Mai|mai|Mai là tên người nên viết hoa} nhặt vỏ ốc, {xây|sây|“xây” viết với x} lâu đài cát.']],
+   ['Con mèo mướp', 'meo', 'Nhà em nuôi một con mèo mướp. Ban ngày, mèo nằm {cuộn|cuộng|“cuộn” vần uôn} tròn trên ghế. Ban đêm, mèo rình bắt {chuột|truột|“chuột” viết với ch}. Em rất {thương|thươn|“thương” vần ương} con mèo của mình.'],
+   ['Bầu trời đêm', 'sao', 'Bạn nhỏ ngồi ngoài hiên ngắm bầu trời. Hàng {nghìn|ngìn|Đứng trước i phải viết ngh} ngôi {sao|xao|“sao” trên trời viết với s} lấp {lánh|nánh|“lấp lánh” viết với l ở cả hai tiếng}. Gió hiu {hiu|hưu|“hiu hiu” vần iu} thổi. Tiếng {chuông|chuôn|“chuông” vần uông} chùa ngân xa.']],
+  [['Dòng sông quê', 'song', 'Quê em có con sông {Hương|hương|Sông Hương là tên riêng nên viết hoa} hiền hòa. Buổi sáng, thuyền bè đi lại đông vui. Bác lái đò {chèo|trèo|“chèo” là đẩy thuyền; “trèo” là leo lên} thuyền đưa khách sang bờ bên kia.'],
+   ['Thăm Thủ đô', 'thap', 'Hè này, em được ra Hà {Nội|nội|Hà Nội là tên riêng, viết hoa cả hai tiếng}. Em đi dạo quanh hồ {Gươm|gươm|Hồ Gươm là tên riêng nên viết hoa}, ngắm Tháp {Rùa|Dùa|“rùa” viết với r}. Bố mua cho em một cây {kem|cem|Đứng trước e phải viết k} mát lạnh.'],
+   ['Chuyến đi biển', 'bien', 'Cả nhà đi chơi ở Nha {Trang|trang|Nha Trang là tên riêng, viết hoa cả hai tiếng}. Biển xanh, {sóng|xóng|“sóng” viết với s} vỗ rì rào. Hai chị em ra đảo Hòn {Tre|tre|Hòn Tre là tên đảo nên viết hoa}, nhặt vỏ ốc, {xây|sây|“xây” viết với x} lâu đài cát.']],
   [['Mùa gặt', 'lua', 'Lúa đã chín vàng khắp cánh đồng. Các bác nông dân ra {ruộng|ruộn|“ruộng” vần uông} từ sáng sớm. Người {gặt|ghặt|Đứng trước ă viết g} lúa, người gánh về sân phơi. Ai cũng vui vì được mùa.'],
    ['Bữa sáng của gà', 'ga', 'Trời vừa {sáng|xáng|“sáng” viết với s}, gà trống đã gáy vang. Gà mẹ {dẫn|giẫn|“dẫn” viết với d} đàn con ra vườn kiếm ăn. Thấy con giun to, gà mẹ gọi cục cục. Đàn con {chạy|trạy|“chạy” viết với ch} lại, kêu {chiêm|triêm|“chiêm chiếp” viết với ch} chiếp.'],
    ['Ngày hội làng', 'co', 'Hôm nay, làng quê mở hội. Cờ đỏ bay phấp phới trước {sân|xân|“sân” viết với s} đình. Tiếng {trống|chống|“trống” để đánh; “chống” là đỡ cho khỏi đổ} vang lên rộn {rã|rả|“rộn rã” viết dấu ngã}. Cả lớp chen nhau xem kéo co, đấu vật.']]
@@ -1451,7 +1455,7 @@ const NEWLV = [
   [['viet', ['aw', 'et', 'inh'], 'Hàng áo mới', 'Áo mới thơm mùi vải, chờ ngày Tết.', 'ao'], ['ro', [3], 'Hàng quả đầu chợ', 'Quả nào cũng tươi, cô bán hàng cười tươi hơn.', 'qua'], ['doan', [3], 'Quầy bánh thơm', 'Mùi bánh nóng gọi bước chân dừng lại.', 'banh']],
   [['viet', ['iu', 'uon', 'uong'], 'Thỏ ngọc dưới trăng', 'Thỏ con ngồi ngắm trăng, tai vểnh lên.', 'tho'], ['ro', [4], 'Đàn kiến rước đèn', 'Kiến nối đuôi nhau dưới ánh đèn.', 'kien'], ['doan', [4], 'Tiếng đàn đêm hè', 'Tiếng đàn bầu ngân nga trong gió.', 'dan']],
   [['viet', ['rdgi', 'ng', 'gh', 'uon', 'uong'], 'Gió trên sông', 'Gió đưa tiếng hò từ bến sông xa.', 'gio'], ['ro', [5], 'Tháp cổ ven sông', 'Tháp cổ soi bóng xuống dòng nước.', 'thap'], ['doan', [5], 'Ra tới biển', 'Sông chảy mãi rồi gặp biển rộng.', 'bien']],
-  [['viet', ['sx', 'chtr', 'ln', 'rdgi', 'hn', 'an', 'ac', 'iu', 'uon', 'aw', 'et', 'inh', 'uong'], 'Mặt trời mùa gặt', 'Nắng sớm rải vàng trên cánh đồng.', 'mattroi'], ['ro', [6], 'Chiếc chổi rơm', 'Rơm mới bện chổi, sân nhà sạch bong.', 'choi'], ['doan', [6], 'Chú cún theo ra đồng', 'Cún chạy trước, Nam chạy theo sau.', 'cun']]];
+  [['viet', ['sx', 'chtr', 'ln', 'rdgi', 'hn', 'an', 'ac', 'iu', 'uon', 'aw', 'et', 'inh', 'uong'], 'Mặt trời mùa gặt', 'Nắng sớm rải vàng trên cánh đồng.', 'mattroi'], ['ro', [6], 'Chiếc chổi rơm', 'Rơm mới bện chổi, sân nhà sạch bong.', 'choi'], ['doan', [6], 'Chú cún theo ra đồng', 'Cún chạy trước, bạn nhỏ chạy theo sau.', 'cun']]];
 const LVMAP = [], LEVELS = [];
 LV0.forEach((a, i) => { if (a[1] === 'trum') NEWLV[a[0]].forEach(b => LEVELS.push([a[0], ...b])); LVMAP[i] = LEVELS.length; LEVELS.push(a); });
 LEVELS.forEach((a, i) => { LEVELS[i] = { ch: a[0], mode: a[1], g: a[2], card: a[3], cap: a[4], ic: a[5] }; });
