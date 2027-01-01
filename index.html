@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="e4c5efd7fa9b">
+<meta name="build" content="a61f9d332c83">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#4f9fe0">
 <title>Chính Tả Nhanh Tay – Chuyến Đi Hứng Chữ</title>
@@ -82,6 +82,7 @@
   /* ---- Giảm tải cho điện thoại, để trình duyệt không đóng trang giữa chừng ----
      1. giới hạn độ phân giải khi vẽ (mắt thường không thấy khác), 2. không vẽ quá 60 hình/giây, mở bảng lâu thì 30,
      3. trang bị đóng đột ngột: ghi lại, lần sau tự chạy nhẹ hơn và mở lại đúng màn đang chơi. */
+  let been = false; try { been = localStorage.getItem('apf_run_' + SLUG) !== null; } catch (e) { } // đã từng mở game này trên máy
   if (!isHome) {
     const RUN = 'apf_run_' + SLUG, old = LS.get(RUN, null), small = Math.min(screen.width, screen.height) < 1100 && matchMedia('(pointer: coarse)').matches;
     LS.set(RUN, null);
@@ -271,17 +272,21 @@
   const myBuild = () => { const m = document.querySelector('meta[name="build"]'); return m ? m.content : ''; };
   let lastChk = 0, shown = false;
   async function check() {
-    const mine = myBuild(); if (!mine || shown || !/github\.io$/.test(location.hostname) && !window.APF_TEST) return; if (Date.now() - lastChk < 4 * 60e3) return; lastChk = Date.now();
+    const mine = myBuild(); if (!mine || shown || !/github\.io$/.test(location.hostname) && !window.APF_TEST) return; if (Date.now() - lastChk < 45e3) return; lastChk = Date.now();
     try { const r = await fetch(location.pathname, { cache: 'no-store', headers: { Range: 'bytes=0-2047' } }); const tx = await r.text(); const m = tx.match(/<meta name="build" content="([^"]+)"/);
       if (m && m[1] !== mine) showUpd(); } catch (e) { }
   }
-  function showUpd() { if (shown) return; shown = true; const b = document.createElement('button'); b.id = 'apfUpd'; if (isHome) b.className = 'home';
+  function showUpd() { if (shown) return; shown = true; const o = document.getElementById('apfUpd'); if (o) o.remove(); const b = document.createElement('button'); b.id = 'apfUpd'; if (isHome) b.className = 'home';
     b.innerHTML = `${BONG('happy')}<span>✨ Có bản mới – chạm để cập nhật</span>`; document.body.appendChild(b); requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add('show')));
     b.onclick = async () => { b.querySelector('span').textContent = '⏳ Đang cập nhật…';
       try { if (window.caches) for (const k of await caches.keys()) { const c = await caches.open(k); await c.delete(location.pathname); } await fetch(location.pathname, { cache: 'reload' }); } catch (e) { }
       location.reload(); }; }
   window.apfShowUpdate = showUpd;
-  addEventListener('load', () => setTimeout(check, 2500));
+  /* trang đã tự lấy bản mới lúc mở: báo cho biết, rồi tự ẩn */
+  function saidUpd() { const mine = myBuild(); if (!mine || isHome) return; const k = 'apf_build_' + SLUG, old = LS.get(k, null); LS.set(k, mine); if (shown || (old ? old === mine : !been)) return;
+    const b = document.createElement('button'); b.id = 'apfUpd'; b.innerHTML = `${BONG('happy')}<span>✨ Đã cập nhật bản mới</span>`; document.body.appendChild(b); const bye = () => { b.classList.remove('show'); setTimeout(() => b.remove(), 500); }; b.onclick = bye; setTimeout(() => b.classList.add('show'), 60); setTimeout(bye, 6000); }
+  addEventListener('load', () => { setTimeout(saidUpd, 1500); setTimeout(check, 2500); });
+  setInterval(() => { if (!document.hidden) check(); }, 60e3); // trang mở sẵn lâu vẫn biết có bản mới
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
 
   /* ---- Thanh nút trong game: luôn gọn trên một dòng ----
@@ -1436,7 +1441,7 @@ const CHAPS = [
   { ic: '🏮', n: 'Đêm trăng', how: 'Chạm chiếc đèn mang chữ đúng để thắp sáng' },
   { ic: '🌊', n: 'Bến sông', how: 'Chạm phao mang chữ đúng để ném thia lia' },
   { ic: '🌾', n: 'Mùa gặt', how: 'Chạm khóm lúa có chữ đúng để gặt' }];
-const MODES = { hung: 'Tìm từ đúng', doi: 'Hai chỗ trống', ghep: 'Ghép âm và vần', loi: 'Bắt lỗi chính tả', xep: 'Xếp thành câu', viet: 'Nhìn, che, viết', ro: 'Xếp từ vào rổ', doan: 'Soát lỗi đoạn văn', trum: 'Màn trùm ôn tập', on: 'Ôn từ cần nhớ' };
+const MODES = { hung: 'Tìm từ đúng', doi: 'Hai chỗ trống', ghep: 'Ghép âm và vần', loi: 'Bắt lỗi chính tả', xep: 'Xếp thành câu', viet: 'Nhìn, che, viết', ro: 'Xếp từ vào rổ', doan: 'Soát lỗi đoạn văn', trum: 'Màn ôn tập cuối vùng', on: 'Ôn từ cần nhớ' };
 /* màn: [chương, kiểu, nhóm, tên bưu thiếp, lời bưu thiếp, hình] */
 const LV0 = [
   [0, 'hung', ['sx'], 'Vườn xoài buổi sớm', 'Nắng lên, quả xoài vàng thơm cả góc vườn.', 'xoai'], [0, 'hung', ['chtr'], 'Hàng tre đầu ngõ', 'Tre xanh rì rào kể chuyện làng.', 'tre'], [0, 'doi', ['a'], 'Tổ chim trên cành', 'Chim mẹ mang mồi về cho đàn con.', 'chim'], [0, 'hung', ['ln'], 'Quả na mở mắt', 'Na chín, vỏ nứt ra như mở mắt nhìn.', 'na'], [0, 'ghep', ['a'], 'Chú sóc hái quả', 'Sóc nhỏ chuyền cành, đuôi xù rung rinh.', 'soc'], [0, 'trum', ['sx', 'chtr', 'ln'], 'Ngôi nhà giữa vườn', 'Mái ngói đỏ nép sau tán lá xanh.', 'nha'],
